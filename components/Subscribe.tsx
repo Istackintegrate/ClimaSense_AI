@@ -67,7 +67,10 @@ export function Subscribe({ lang, units, query, place }: Props) {
       </h2>
       <p className="m-0 mb-3 text-[.95rem] text-ink2">{t.intro(place)}</p>
       {state.kind === "sent" ? (
-        <p role="status" className="m-0 rounded-xl bg-paper px-3 py-2.5 font-semibold">
+        <p role="status" className="cs-rise m-0 flex items-start gap-2 rounded-xl bg-paper px-3 py-2.5 font-semibold">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#15803d]" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <path className="cs-draw" d="M5 12l4 4 10-10" />
+          </svg>
           {state.text}
         </p>
       ) : (

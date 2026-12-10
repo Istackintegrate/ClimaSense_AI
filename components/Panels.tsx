@@ -22,7 +22,7 @@ export function Report({ data, lang, onRefresh, tools }: { data: WeatherReport; 
       <h2 id="h-report" className="m-0 mb-1.5 text-base font-semibold">
         {m.ui.inShort}
       </h2>
-      <p lang={data.lang} className="m-0 max-w-[62ch] text-[1.2rem] leading-[1.6]">
+      <p lang={data.lang} className="cs-fade m-0 max-w-[62ch] text-[1.2rem] leading-[1.6]">
         {data.summary}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[.875rem] text-ink2">
@@ -63,7 +63,11 @@ export function HourlyStrip({ hours, lang }: { hours: HourFact[]; lang: Lang }) 
                   {rd(h.temp)}°
                 </span>
                 <span aria-hidden="true" className="flex h-[84px] w-full items-end justify-center">
-                  <i data-bar className="block w-full max-w-[26px] rounded-t-lg rounded-b bg-accent opacity-85" style={{ height: `${(18 + (62 * (h.temp - lo)) / span).toFixed(0)}px` }} />
+                  <i
+                    data-bar
+                    className="cs-grow-y block w-full max-w-[26px] rounded-t-lg rounded-b bg-accent opacity-85"
+                    style={{ height: `${(18 + (62 * (h.temp - lo)) / span).toFixed(0)}px`, animationDelay: `${hours.indexOf(h) * 70}ms` }}
+                  />
                 </span>
                 <span aria-hidden="true" className={rain >= 40 ? "font-semibold text-accent" : "text-ink2"}>
                   {rain}%
@@ -99,7 +103,11 @@ export function DailyRange({ days, lang }: { days: DayFact[]; lang: Lang }) {
               <div aria-hidden="true" className="flex min-w-0 flex-[3_1_9rem] items-center gap-1.5 font-semibold sm:gap-2">
                 <b className="min-w-[2.4rem] text-center font-semibold">{rd(d.low)}°</b>
                 <span data-track-bg className="relative h-2 min-w-6 flex-1 rounded bg-line">
-                  <i data-track className="absolute inset-y-0 rounded bg-[linear-gradient(90deg,#4aa3df,#f2a33a)]" style={{ left: `${left.toFixed(1)}%`, width: `${width.toFixed(1)}%` }} />
+                  <i
+                    data-track
+                    className="cs-grow-x absolute inset-y-0 rounded bg-[linear-gradient(90deg,#4aa3df,#f2a33a)]"
+                    style={{ left: `${left.toFixed(1)}%`, width: `${width.toFixed(1)}%`, animationDelay: `${200 + i * 120}ms` }}
+                  />
                 </span>
                 <b className="min-w-[2.4rem] text-center font-semibold">{rd(d.high)}°</b>
               </div>
@@ -139,7 +147,12 @@ export function Details({ data, lang }: { data: WeatherReport; lang: Lang }) {
           label={m.ui.wind}
           value={
             <>
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="mr-1.5 inline-block size-4 fill-current align-[-2px]" style={{ transform: `rotate(${windArrowDegrees(n.windFrom)}deg)` }}>
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="cs-turn mr-1.5 inline-block size-4 fill-current align-[-2px]"
+                style={{ transform: `rotate(${windArrowDegrees(n.windFrom)}deg)`, ["--to" as string]: `${windArrowDegrees(n.windFrom)}deg`, ["--from" as string]: `${windArrowDegrees(n.windFrom) - 180}deg` }}
+              >
                 <path d="M12 3l6 10h-4.5v8h-3v-8H6z" />
               </svg>
               {m.windFrom(`${n.windSpeed} ${u.speed}`, direction(n.windFrom, lang))}

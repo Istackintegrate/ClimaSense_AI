@@ -259,6 +259,8 @@ export function WeatherApp() {
     writeStore("cs.motion", !motion);
   };
   const problem = errorStatus === null ? null : explain(errorStatus, lang);
+  // A new key for each new reading re-mounts the panels, so their one-time motion plays again.
+  const readingKey = data ? `${data.place}|${data.units.temp}|${data.lang}|${data.localTime}` : "none";
   const noticeText = offlineFrom ? m.offline(time12(offlineFrom, lang)) : notice ? m.ui[notice] : null;
 
   // One short line for screen readers whenever the weather on screen changes.
@@ -310,19 +312,23 @@ export function WeatherApp() {
         <div className="grid gap-6 min-[900px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-8">
           <div className="grid content-start gap-5">
             {data ? (
-              <Report data={data} lang={lang} onRefresh={refresh} tools={<ReportTools data={data} lang={lang} label={currentLabel} />} />
+              <Report key={`r-${readingKey}`} data={data} lang={lang} onRefresh={refresh} tools={<ReportTools data={data} lang={lang} label={currentLabel} />} />
             ) : busy ? (
-              <p className="m-0 text-[1.2rem] text-ink2">{m.ui.loading}</p>
+              <div aria-hidden="true" className="grid gap-5">
+                <div className="cs-skeleton h-32" />
+                <div className="cs-skeleton h-52" />
+                <div className="cs-skeleton h-40" />
+              </div>
             ) : null}
-            {data && <Alerts data={data} lang={lang} />}
-            {data && <Decisions data={data} lang={lang} />}
-            {data && <HourlyStrip hours={data.next6} lang={lang} />}
-            {data && <DailyRange days={data.days} lang={lang} />}
+            {data && <Alerts key={`a-${readingKey}`} data={data} lang={lang} />}
+            {data && <Decisions key={`d-${readingKey}`} data={data} lang={lang} />}
+            {data && <HourlyStrip key={`h-${readingKey}`} hours={data.next6} lang={lang} />}
+            {data && <DailyRange key={`w-${readingKey}`} days={data.days} lang={lang} />}
           </div>
           <aside className="grid content-start gap-5">
-            {data && <Details data={data} lang={lang} />}
+            {data && <Details key={`n-${readingKey}`} data={data} lang={lang} />}
             {data && <Subscribe lang={lang} units={units} query={query} place={shortPlace(currentLabel)} />}
-            {data && <Farm data={data} lang={lang} />}
+            {data && <Farm key={`f-${readingKey}`} data={data} lang={lang} />}
             <SavedPlaces places={saved} current={query} lang={lang} onGo={goSaved} onRemove={removeSaved} />
             <ConnectorPanel lang={lang} />
           </aside>

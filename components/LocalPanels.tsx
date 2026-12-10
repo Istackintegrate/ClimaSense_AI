@@ -9,10 +9,10 @@ const LEVEL_STYLE: Record<Level, { badge: string; icon: string }> = {
   bad: { badge: "bg-[#fde4e1] text-[#8a1c12] dark:bg-[#3d1612] dark:text-[#ffb4aa]", icon: "M7 7l10 10M17 7L7 17" },
 };
 
-function Verdict({ level, text }: { level: Level; text: string }) {
+function Verdict({ level, text, order = 0 }: { level: Level; text: string; order?: number }) {
   const s = LEVEL_STYLE[level];
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[.85rem] font-semibold ${s.badge}`}>
+    <span className={`cs-pop inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[.85rem] font-semibold ${s.badge}`} style={{ animationDelay: `${250 + order * 110}ms` }}>
       <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         <path d={s.icon} />
       </svg>
@@ -21,13 +21,13 @@ function Verdict({ level, text }: { level: Level; text: string }) {
   );
 }
 
-function CardRow({ card, data, lang }: { card: Card; data: WeatherReport; lang: Lang }) {
+function CardRow({ card, data, lang, order = 0 }: { card: Card; data: WeatherReport; lang: Lang; order?: number }) {
   const t = cardText(card, lang, data.units);
   return (
     <li className="border-t border-line py-3 first:border-t-0 first:pt-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="m-0 text-base font-semibold">{t.title}</h3>
-        <Verdict level={card.level} text={t.verdict} />
+        <Verdict level={card.level} text={t.verdict} order={order} />
       </div>
       <p className="m-0 mt-1 text-[.95rem] text-ink2">{t.reason}</p>
     </li>
@@ -43,9 +43,9 @@ export function Alerts({ data, lang }: { data: WeatherReport; lang: Lang }) {
   return (
     <div className="grid gap-3">
       {heat.level !== "none" && (
-        <section aria-labelledby="h-heat" className="rounded-2xl border-2 border-[#c2410c] bg-panel px-[18px] py-4">
+        <section aria-labelledby="h-heat" className="cs-rise rounded-2xl border-2 border-[#c2410c] bg-panel px-[18px] py-4">
           <h2 id="h-heat" className="m-0 flex items-center gap-2 text-lg font-semibold">
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 text-[#c2410c]" fill="currentColor">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="cs-thermo size-5 text-[#c2410c]" fill="currentColor">
               <path d="M12 2a3 3 0 0 0-3 3v8.3a5 5 0 1 0 6 0V5a3 3 0 0 0-3-3zm0 18a3 3 0 0 1-1-5.8V5a1 1 0 0 1 2 0v9.2A3 3 0 0 1 12 20z" />
             </svg>
             {m.heat.level[heat.level]}
@@ -60,9 +60,9 @@ export function Alerts({ data, lang }: { data: WeatherReport; lang: Lang }) {
         </section>
       )}
       {air && dusty && (
-        <section aria-labelledby="h-dust" className="rounded-2xl border-2 border-[#a16207] bg-panel px-[18px] py-4">
+        <section aria-labelledby="h-dust" className="cs-rise rounded-2xl border-2 border-[#a16207] bg-panel px-[18px] py-4" style={{ animationDelay: "120ms" }}>
           <h2 id="h-dust" className="m-0 flex items-center gap-2 text-lg font-semibold">
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 text-[#a16207]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="cs-gust size-5 text-[#a16207]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7" />
             </svg>
             {m.air.haze[air.haze]}
@@ -83,8 +83,8 @@ export function Decisions({ data, lang }: { data: WeatherReport; lang: Lang }) {
   return (
     <Panel title={msg(lang).ui.decisions} id="h-decisions">
       <ul className="m-0 list-none p-0">
-        {data.local.cards.map((c) => (
-          <CardRow key={c.id} card={c} data={data} lang={lang} />
+        {data.local.cards.map((c, i) => (
+          <CardRow key={c.id} card={c} data={data} lang={lang} order={i} />
         ))}
       </ul>
     </Panel>
@@ -103,8 +103,8 @@ export function Farm({ data, lang }: { data: WeatherReport; lang: Lang }) {
         {f.soilMoisturePct !== null && <Row label={m.ui.soil} value={`${f.soilMoisturePct}%`} />}
       </dl>
       <ul className="m-0 list-none border-t border-line p-0 pt-3">
-        {[f.planting, f.spraying, f.drying].map((c) => (
-          <CardRow key={c.id} card={c} data={data} lang={lang} />
+        {[f.planting, f.spraying, f.drying].map((c, i) => (
+          <CardRow key={c.id} card={c} data={data} lang={lang} order={i} />
         ))}
       </ul>
       <p className="m-0 mt-2 text-[.85rem] text-ink2">{m.ui.farmNote}</p>

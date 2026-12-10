@@ -10,6 +10,7 @@ import { sceneFor } from "../src/ui/scene";
 import { minutesBetween } from "../src/ui/clock";
 import { SunArc } from "./SunArc";
 import { WeatherScene } from "./WeatherScene";
+import { useCountUp } from "../hooks/useCountUp";
 
 interface Props {
   data: WeatherReport | null;
@@ -73,6 +74,9 @@ export function Hero({ data, label, clock, busy, units, lang, saved, motion, onT
   const live = clock ?? data?.localTime ?? "";
   const minutesOld = data && clock ? minutesBetween(data.localTime, clock) : 0;
   const sun = data ? sunInfo({ ...data, localTime: live }, lang) : null;
+  // Starts from 0 on the first reading, then from the previous reading when it changes.
+  const shownTemp = useCountUp(data ? rd(data.now.temp) : 0);
+  const readingKey = data ? `${data.place}|${data.units.temp}|${data.lang}|${data.localTime}` : "none";
 
   return (
     <header
@@ -174,11 +178,16 @@ export function Hero({ data, label, clock, busy, units, lang, saved, motion, onT
                 <p className="m-0 text-[.85rem] opacity-90">{m.updated(minutesOld)}</p>
                 <div className="fade mt-2.5 flex items-start transition-opacity">
                   <span className="sr-only">{m.ui.temperature} </span>
-                  <span className="text-[clamp(5rem,24vw,9.75rem)] font-extralight leading-[.88] tracking-[-0.045em]">{rd(data.now.temp)}</span>
+                  <span aria-hidden="true" className="text-[clamp(5rem,24vw,9.75rem)] font-extralight leading-[.88] tracking-[-0.045em]">
+                    {shownTemp}
+                  </span>
+                  <span className="sr-only">{rd(data.now.temp)}</span>
                   <span className="ml-1 mt-1.5 text-[clamp(1.75rem,7vw,2.75rem)] font-light">{data.units.temp}</span>
                 </div>
-                <p className="fade mt-2.5 text-2xl font-medium tracking-[-0.01em] transition-opacity">{condition(data.now.conditions, lang)}</p>
-                <div className="mt-3.5 flex flex-wrap gap-x-7 gap-y-2">
+                <p key={`c-${readingKey}`} className="fade cs-fade mt-2.5 text-2xl font-medium tracking-[-0.01em] transition-opacity">
+                  {condition(data.now.conditions, lang)}
+                </p>
+                <div key={`t-${readingKey}`} className="cs-rise mt-3.5 flex flex-wrap gap-x-7 gap-y-2" style={{ animationDelay: "150ms" }}>
                   <div>
                     <span className="mr-1.5">{m.ui.feelsLike}</span>
                     <b className="font-semibold">{rd(data.now.feelsLike)}°</b>

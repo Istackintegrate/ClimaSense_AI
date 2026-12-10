@@ -92,3 +92,35 @@
 
 /* Pause button in the header. */
 [data-motion="off"] .ws * { animation-play-state: paused !important; }
+
+/* ---- Page motion: plays once when new weather arrives (elements are re-mounted per reading) ---- */
+@keyframes cs-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes cs-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cs-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes cs-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes cs-pop { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes cs-turn { from { transform: rotate(var(--from, 0deg)); } to { transform: rotate(var(--to, 0deg)); } }
+@keyframes cs-thermo { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.18); } }
+@keyframes cs-gust { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+@keyframes cs-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes cs-draw { to { stroke-dashoffset: 0; } }
+
+.cs-rise { animation: cs-rise .5s cubic-bezier(.2, .7, .2, 1) both; }
+.cs-fade { animation: cs-fade .4s ease-out both; }
+.cs-grow-y { transform-origin: bottom; animation: cs-grow-y .7s cubic-bezier(.2, .7, .2, 1) both; }
+.cs-grow-x { transform-origin: left; animation: cs-grow-x .8s cubic-bezier(.2, .7, .2, 1) both; }
+.cs-pop { animation: cs-pop .45s cubic-bezier(.2, .7, .2, 1) both; }
+.cs-turn { animation: cs-turn .9s cubic-bezier(.2, .7, .2, 1) both; }
+.cs-thermo { transform-origin: 50% 80%; animation: cs-thermo .9s ease-in-out 2; }
+.cs-gust { animation: cs-gust .8s ease-in-out 3; }
+.cs-draw { stroke-dasharray: 40; stroke-dashoffset: 40; animation: cs-draw .5s .1s ease-out forwards; }
+.cs-skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--line) 25%, color-mix(in srgb, var(--line) 50%, var(--panel)) 50%, var(--line) 75%);
+  background-size: 200% 100%;
+  animation: cs-shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-skeleton { background: var(--line); }
+  .cs-draw { stroke-dashoffset: 0; }
+}
