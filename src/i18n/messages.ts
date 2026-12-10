@@ -20,6 +20,7 @@ export interface Messages {
   >;
   localTime(day: string, time: string): string;
   readingAt(time: string): string;
+  updated(minutes: number): string;
   sunriseIn(d: string): string;
   sunsetIn(d: string): string;
   windFrom(speed: string, dir: string): string;
@@ -87,6 +88,7 @@ const en: Messages = {
   },
   localTime: (day, time) => `${day} at ${time} local time`,
   readingAt: (time) => `Reading taken at ${time} local time`,
+  updated: (n) => (n < 1 ? "Weather updated just now" : n === 1 ? "Weather updated 1 minute ago" : `Weather updated ${n} minutes ago`),
   sunriseIn: (d) => `Sunrise in ${d}`,
   sunsetIn: (d) => `Sunset in ${d}`,
   windFrom: (speed, dir) => `${speed} from ${dir}`,
@@ -224,6 +226,7 @@ const ha: Messages = {
   },
   localTime: (day, time) => `${day}, ${time} agogon wurin`,
   readingAt: (time) => `An ɗauki bayani da ${time} agogon wurin`,
+  updated: (n) => (n < 1 ? "An sabunta yanayi yanzu-yanzu" : `An sabunta yanayi minti ${n} da suka wuce`),
   sunriseIn: (d) => `Fitowar rana nan da ${d}`,
   sunsetIn: (d) => `Faɗuwar rana nan da ${d}`,
   windFrom: (speed, dir) => `${speed} daga ${dir}`,

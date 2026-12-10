@@ -144,3 +144,26 @@ test("speech: reads units as words", () => {
   assert.ok(!s.includes("°C") && s.includes("31.4 degrees") && s.includes("kilometres per hour"));
   assert.ok(speechText(r, "ha").includes("digiri"));
 });
+
+import { minutesBetween, placeTime } from "../../src/ui/clock";
+
+test("clock: shows the place's own time, whatever the phone's time zone", () => {
+  const instant = new Date("2026-12-10T21:50:30Z");
+  assert.equal(placeTime("Africa/Lagos", instant), "2026-12-10 22:50");
+  assert.equal(placeTime("Asia/Tokyo", instant), "2026-12-11 06:50");
+  assert.equal(placeTime("Not/AZone", instant), null);
+});
+
+test("clock: minutes since the reading, across midnight, never negative", () => {
+  assert.equal(minutesBetween("2026-12-10 22:45", "2026-12-10 22:50"), 5);
+  assert.equal(minutesBetween("2026-12-10 23:45", "2026-12-11 00:10"), 25);
+  assert.equal(minutesBetween("2026-12-10 22:50", "2026-12-10 22:45"), 0);
+});
+
+test("updated line reads naturally", async () => {
+  const { msg } = await import("../../src/i18n/messages");
+  assert.equal(msg("en").updated(0), "Weather updated just now");
+  assert.equal(msg("en").updated(1), "Weather updated 1 minute ago");
+  assert.equal(msg("en").updated(7), "Weather updated 7 minutes ago");
+  assert.equal(msg("ha").updated(7), "An sabunta yanayi minti 7 da suka wuce");
+});

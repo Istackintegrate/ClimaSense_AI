@@ -6,6 +6,7 @@ import { time12 } from "../src/i18n/time";
 import type { Lang, Units, WeatherReport } from "../src/models/types";
 import { ApiError, explain, fetchWeather } from "../src/ui/api";
 import { rd, shortPlace, skyFor, SKY_COLOR } from "../src/ui/format";
+import { placeTime } from "../src/ui/clock";
 import { fromHash, parseSearch, queryKey, toHash, type Query } from "../src/ui/query";
 import { Hero } from "./Hero";
 import { Alerts, Decisions, Farm } from "./LocalPanels";
@@ -65,6 +66,8 @@ export function WeatherApp() {
   const [saved, setSaved] = useState<SavedPlace[]>([]);
   const [ready, setReady] = useState(false);
   const [motion, setMotion] = useState(true);
+  const [now, setNow] = useState<Date | null>(null);
+  const lastFetch = useRef(0);
   const inflight = useRef<AbortController | null>(null);
 
   const load = useCallback(async (q: Query, u: Units, l: Lang, silent = false) => {
@@ -75,6 +78,7 @@ export function WeatherApp() {
     try {
       const d = await fetchWeather(q, u, l, ctl.signal);
       setData(d);
+      lastFetch.current = Date.now();
       setErrorStatus(null);
       setOfflineFrom(null);
       setNotice(null);
@@ -125,6 +129,28 @@ export function WeatherApp() {
     return () => clearInterval(id);
   }, [ready, query, units, lang, load]);
 
+  // The clock keeps time every second, independently of the weather reading.
+  useEffect(() => {
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Phones pause hidden pages. When the person comes back, catch up straight away if the reading is old.
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState !== "visible") return;
+      setNow(new Date());
+      if (Date.now() - lastFetch.current > 5 * 60 * 1000) void load(query, units, lang, true);
+    };
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("focus", back);
+    return () => {
+      document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("focus", back);
+    };
+  }, [query, units, lang, load]);
+
   // Try again as soon as the phone is back online.
   useEffect(() => {
     const again = () => void load(query, units, lang, true);
@@ -135,6 +161,7 @@ export function WeatherApp() {
   const m = msg(lang);
   const sky = data ? skyFor(data) : "clear-day";
   const currentLabel = label ?? data?.place ?? "";
+  const clock = data && now ? placeTime(data.timezone, now) : null;
 
   // Keep the address bar, tab title, page language and phone toolbar colour in step with the screen.
   useEffect(() => {
@@ -234,6 +261,7 @@ export function WeatherApp() {
       <Hero
         data={data}
         label={currentLabel}
+        clock={clock}
         busy={busy}
         units={units}
         lang={lang}

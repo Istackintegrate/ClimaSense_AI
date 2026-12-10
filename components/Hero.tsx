@@ -7,12 +7,15 @@ import type { Lang, Units, WeatherReport } from "../src/models/types";
 import { formatWhen, rd, sunInfo } from "../src/ui/format";
 import { MAX_PLACE_LENGTH } from "../src/ui/query";
 import { sceneFor } from "../src/ui/scene";
+import { minutesBetween } from "../src/ui/clock";
 import { SunArc } from "./SunArc";
 import { WeatherScene } from "./WeatherScene";
 
 interface Props {
   data: WeatherReport | null;
   label: string;
+  /** The place's current local time, ticking. Falls back to the reading time. */
+  clock: string | null;
   busy: boolean;
   units: Units;
   lang: Lang;
@@ -57,7 +60,7 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
   );
 }
 
-export function Hero({ data, label, busy, units, lang, saved, motion, onToggleMotion, onSearch, onLocate, onUnits, onLang, onToggleSave }: Props) {
+export function Hero({ data, label, clock, busy, units, lang, saved, motion, onToggleMotion, onSearch, onLocate, onUnits, onLang, onToggleSave }: Props) {
   const [value, setValue] = useState("");
   const m = msg(lang);
 
@@ -67,7 +70,9 @@ export function Hero({ data, label, busy, units, lang, saved, motion, onToggleMo
     if (v) onSearch(v);
   }
 
-  const sun = data ? sunInfo(data, lang) : null;
+  const live = clock ?? data?.localTime ?? "";
+  const minutesOld = data && clock ? minutesBetween(data.localTime, clock) : 0;
+  const sun = data ? sunInfo({ ...data, localTime: live }, lang) : null;
 
   return (
     <header
@@ -163,7 +168,10 @@ export function Hero({ data, label, busy, units, lang, saved, motion, onToggleMo
             </div>
             {data ? (
               <>
-                <p className="mt-0.5 text-[.95rem]">{formatWhen(data.localTime, lang)}</p>
+                <p className="mt-0.5 text-[.95rem]">
+                  <time dateTime={live.replace(" ", "T")}>{formatWhen(live, lang)}</time>
+                </p>
+                <p className="m-0 text-[.85rem] opacity-90">{m.updated(minutesOld)}</p>
                 <div className="fade mt-2.5 flex items-start transition-opacity">
                   <span className="sr-only">{m.ui.temperature} </span>
                   <span className="text-[clamp(5rem,24vw,9.75rem)] font-extralight leading-[.88] tracking-[-0.045em]">{rd(data.now.temp)}</span>
