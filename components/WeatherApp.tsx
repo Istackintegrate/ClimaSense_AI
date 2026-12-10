@@ -46,6 +46,7 @@ export function WeatherApp() {
   const [busy, setBusy] = useState(true);
   const [saved, setSaved] = useState<SavedPlace[]>([]);
   const [ready, setReady] = useState(false);
+  const [motion, setMotion] = useState(true);
   const inflight = useRef<AbortController | null>(null);
 
   const load = useCallback(async (q: Query, u: Units, silent = false) => {
@@ -75,6 +76,7 @@ export function WeatherApp() {
     setUnits(u);
     setQuery(q);
     setSaved(validSaved(readStore<unknown>("cs.places", [])));
+    setMotion(readStore<boolean>("cs.motion", true) !== false);
     setReady(true);
     void load(q, u);
     return () => inflight.current?.abort();
@@ -157,6 +159,10 @@ export function WeatherApp() {
   };
 
   const refresh = () => void load(query, units);
+  const toggleMotion = () => {
+    setMotion(!motion);
+    writeStore("cs.motion", !motion);
+  };
   const problem = errorStatus === null ? null : explain(errorStatus);
 
   // One short line for screen readers whenever the weather on screen changes.
@@ -175,7 +181,7 @@ export function WeatherApp() {
         Skip to the report
       </a>
 
-      <Hero data={data} label={currentLabel} busy={busy} units={units} saved={isSaved} onSearch={search} onLocate={locate} onUnits={changeUnits} onToggleSave={toggleSave} />
+      <Hero data={data} label={currentLabel} busy={busy} units={units} saved={isSaved} motion={motion} onToggleMotion={toggleMotion} onSearch={search} onLocate={locate} onUnits={changeUnits} onToggleSave={toggleSave} />
 
       <main aria-busy={busy} className="mx-auto max-w-[1080px] px-4 pb-14 pt-6 sm:px-5">
         {(problem || notice) && (

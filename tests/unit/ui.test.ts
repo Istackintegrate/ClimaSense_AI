@@ -83,3 +83,30 @@ test("errors: each failure gets a plain message and the right retry advice", () 
   assert.equal(explain(502).canRetry, true);
   assert.equal(explain(0).canRetry, true);
 });
+
+import { sceneFor, spread } from "../../src/ui/scene";
+
+test("scene: each kind of weather gets its own animation", () => {
+  assert.equal(sceneFor(report()).kind, "sunny");
+  assert.equal(sceneFor(report({ is_day: 0 })).kind, "night");
+  assert.equal(sceneFor(report({ weather_code: 3, cloud_cover: 100 })).kind, "cloudy");
+  assert.equal(sceneFor(report({ weather_code: 61 })).kind, "rain");
+  assert.equal(sceneFor(report({ weather_code: 65 })).intensity, 3);
+  assert.equal(sceneFor(report({ weather_code: 95 })).kind, "storm");
+  assert.equal(sceneFor(report({ weather_code: 73 })).kind, "snow");
+  assert.equal(sceneFor(report({ weather_code: 45 })).kind, "fog");
+  assert.equal(sceneFor(report({ weather_code: 1, precipitation: 0.6 })).kind, "rain", "measured rain wins over a clear code");
+});
+
+test("scene: cold and hot layers follow the feels-like temperature, in either unit", () => {
+  assert.equal(sceneFor(report({ apparent_temperature: 6 })).feel, "cold");
+  assert.equal(sceneFor(report({ apparent_temperature: 38 })).feel, "hot");
+  assert.equal(sceneFor(report({ apparent_temperature: 24 })).feel, null);
+  const f = { ...report({ apparent_temperature: 41 }), units: { temp: "°F", speed: "mph", precip: "in" } };
+  assert.equal(sceneFor(f).feel, "cold", "41°F is 5°C");
+});
+
+test("scene: positions are stable between renders and inside 0..1", () => {
+  assert.deepEqual(spread(5, 3), spread(5, 3));
+  assert.ok(spread(200, 11).every((v) => v >= 0 && v < 1));
+});

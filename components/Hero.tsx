@@ -5,6 +5,8 @@ import type { Units, WeatherReport } from "../src/models/types";
 import { MAX_PLACE_LENGTH } from "../src/ui/query";
 import { formatWhen, rd, sunInfo } from "../src/ui/format";
 import { SunArc } from "./SunArc";
+import { WeatherScene } from "./WeatherScene";
+import { sceneFor } from "../src/ui/scene";
 
 interface Props {
   data: WeatherReport | null;
@@ -12,6 +14,8 @@ interface Props {
   busy: boolean;
   units: Units;
   saved: boolean;
+  motion: boolean;
+  onToggleMotion(): void;
   onSearch(value: string): void;
   onLocate(): void;
   onUnits(u: Units): void;
@@ -22,7 +26,7 @@ interface Props {
 const ghost =
   "inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/60 bg-transparent px-3 py-2 text-white hover:bg-white/15";
 
-export function Hero({ data, label, busy, units, saved, onSearch, onLocate, onUnits, onToggleSave }: Props) {
+export function Hero({ data, label, busy, units, saved, motion, onToggleMotion, onSearch, onLocate, onUnits, onToggleSave }: Props) {
   const [value, setValue] = useState("");
 
   function submit(e: FormEvent) {
@@ -36,9 +40,11 @@ export function Hero({ data, label, busy, units, saved, onSearch, onLocate, onUn
   return (
     <header
       data-hero
-      className="rounded-b-[28px] bg-[linear-gradient(170deg,var(--sky-top),var(--sky-bot))] px-4 pb-8 pt-[max(14px,env(safe-area-inset-top))] sm:px-5 text-white"
+      data-motion={motion ? "on" : "off"}
+      className="relative overflow-hidden rounded-b-[28px] bg-[linear-gradient(170deg,var(--sky-top),var(--sky-bot))] px-4 pb-8 pt-[max(14px,env(safe-area-inset-top))] sm:px-5 text-white"
     >
-      <div className="mx-auto max-w-[1080px]">
+      {data && <WeatherScene scene={sceneFor(data)} />}
+      <div className="relative mx-auto max-w-[1080px]">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="mr-auto flex items-center gap-2 text-[1.1rem] font-semibold tracking-[-0.01em] min-[860px]:mr-0">
             <svg viewBox="0 0 26 26" aria-hidden="true" className="size-[26px]">
@@ -84,6 +90,14 @@ export function Hero({ data, label, busy, units, saved, onSearch, onLocate, onUn
               </svg>
               My location
             </button>
+            {data && (
+              <button type="button" onClick={onToggleMotion} aria-pressed={!motion} className={ghost}>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-[18px]">
+                  {motion ? <path d="M7 5h3v14H7zM14 5h3v14h-3z" /> : <path d="M8 5v14l11-7z" />}
+                </svg>
+                <span className="max-sm:sr-only">{motion ? "Pause animation" : "Play animation"}</span>
+              </button>
+            )}
             <div role="group" aria-label="Temperature units" className="inline-flex overflow-hidden rounded-xl border border-white/60">
               {(["metric", "imperial"] as const).map((u) => (
                 <button
