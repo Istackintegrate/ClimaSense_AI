@@ -1,28 +1,51 @@
 # ClimaSense AI
 
-Checks live weather and tells you exactly what it is right now.
+Live weather for any city, with a plain-language report, plus an MCP connector so Claude can answer "what's the weather in Katsina?" from real readings.
 
-- **Data:** [Open-Meteo](https://open-meteo.com) (free, no key). Real measurements, not model guesses.
-- **AI:** Claude writes the report using *only* the numbers returned by the API. Without an API key it falls back to a rule-based report from the same data.
-- **Default location:** Katsina, Nigeria. Search any city or use "My location".
-- Auto-refreshes every 10 minutes.
+Next.js (App Router) + Tailwind CSS. Weather data: Open-Meteo (no key). Report writer: Claude via the Anthropic API (optional).
 
-## Deploy (Vercel)
+## Structure
 
-1. Import this repo in Vercel (no build step).
-2. Optional, for the AI report: add env var `ANTHROPIC_API_KEY` (and `ANTHROPIC_MODEL` to override the default `claude-haiku-5-5`).
+Built on the backend guideline: thin handlers, logic in services, data access in repositories, shared plumbing in `core`.
 
-## API
+```
+app/                    pages and thin route files (api/weather, api/mcp, api/health)
+components/             React + Tailwind UI
+src/
+  handlers/             request in -> checks -> service -> response out
+  services/             weather, report (+ grounding check), MCP protocol
+  repositories/         Open-Meteo, Anthropic, report cache (all outside access)
+  schemas/              input validation (unknown fields rejected)
+  models/               shared types
+  core/                 config, errors, logger, rate limit, http helpers
+  ui/                   pure helpers used by the page
+tests/unit  tests/integration  tests/eval
+docs/openapi.json       API reference
+```
 
-`GET /api/weather?q=Kano` or `?lat=12.99&lon=7.6`, plus `&units=imperial` for °F/mph.
+## Run
 
-## Use as a Claude connector (MCP)
+```
+npm install
+cp .env.example .env.local   # optional: add ANTHROPIC_API_KEY
+npm run dev
+npm test                     # unit + integration + eval
+npm run typecheck
+```
 
-Remote MCP server at `/api/mcp` (Streamable HTTP). In Claude: Settings > Connectors > Add custom connector, URL `https://<your-domain>/api/mcp`.
+## Environment
 
-Tools: `get_current_weather`, `get_forecast` (inputs: `location` or `latitude`+`longitude`, optional `units`).
-Optional: set `MCP_TOKEN` in Vercel to require `Authorization: Bearer <token>`.
+See `.env.example`. Nothing is required. Without `ANTHROPIC_API_KEY` the page shows an "Auto report" written from the same data. Set the key in the Vercel dashboard only, never in git.
 
-## Test
+## The AI report
 
-`npm test` (uses mocked data, no network).
+Claude cannot be trained from this repo. The report is controlled instead:
+the prompt only allows numbers from the data, every AI answer must pass a grounding check (any number or clock time not in the data rejects it), and any failure falls back to the rule-based report. `npm run eval` runs the scenarios and prints a scorecard.
+
+## Security
+
+Input validated with strict schemas; per-caller rate limits (429); body and batch caps on MCP; fixed upstream hosts (no SSRF); consistent errors with no internals; request ids in logs; secrets never logged; no CORS on the MCP endpoint; security headers and CSP in `next.config.mjs`; optional `MCP_TOKEN`. There are no user accounts or database, so ownership checks and migrations do not apply.
+
+## Claude connector
+
+Add `https://<your-domain>/api/mcp` as a custom connector (no sign-in). Tools: `get_current_weather`, `get_forecast`. `/mcp` also works.

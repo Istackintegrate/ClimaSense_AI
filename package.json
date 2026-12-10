@@ -1,10 +1,30 @@
 {
   "name": "climasense-ai",
-  "version": "1.0.0",
-  "description": "AI weather assistant: live Open-Meteo data, reported exactly by Claude",
+  "version": "2.0.0",
+  "description": "AI weather assistant: live Open-Meteo data, reported exactly by Claude. Next.js, Tailwind CSS and an MCP connector.",
   "private": true,
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=20.9.0" },
   "scripts": {
-    "test": "node test/weather.test.js && node test/mcp.test.js"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/unit/*.test.ts tests/integration/*.test.ts tests/eval/*.test.ts",
+    "eval": "tsx --test tests/eval/*.test.ts"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.19.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "postcss": "8.5.34",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
   }
 }
