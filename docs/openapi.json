@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "ClimaSense API",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "description": "Live weather, heat and Harmattan dust alerts, everyday decisions and farm advice, in English or Hausa. Times in reports are on the 12-hour clock; raw fields stay HH:MM 24-hour. Errors always use {\"error\":{\"code\",\"message\"}}."
   },
   "paths": {
@@ -115,6 +115,178 @@
           },
           "429": {
             "description": "Rate limited (120 per minute per caller by default)"
+          }
+        }
+      }
+    },
+    "/api/subscriptions": {
+      "get": {
+        "summary": "Whether email alerts are switched on",
+        "responses": {
+          "200": {
+            "description": "{\"enabled\": true|false}"
+          }
+        }
+      },
+      "post": {
+        "summary": "Sign up for the morning email (double opt-in)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
+                  },
+                  "q": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "units": {
+                    "type": "string",
+                    "enum": [
+                      "metric",
+                      "imperial"
+                    ]
+                  },
+                  "lang": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "ha"
+                    ]
+                  },
+                  "sendHour": {
+                    "type": "integer",
+                    "enum": [
+                      5,
+                      6,
+                      7
+                    ]
+                  },
+                  "website": {
+                    "type": "string",
+                    "description": "Leave empty (bot trap)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Always the same answer: check your email. Sends a confirmation link valid for 48 hours (at most one every 2 minutes per address); an already-active address gets a notice instead."
+          },
+          "400": {
+            "description": "validation_error"
+          },
+          "404": {
+            "description": "not_found (unknown place)"
+          },
+          "413": {
+            "description": "payload_too_large"
+          },
+          "429": {
+            "description": "rate_limited (5 per hour per caller by default)"
+          },
+          "503": {
+            "description": "feature_disabled"
+          }
+        }
+      }
+    },
+    "/api/subscriptions/confirm": {
+      "get": {
+        "summary": "Confirmation link from the email",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Back to the site with ?subscribed=1 or ?sub_error=link|server"
+          }
+        }
+      }
+    },
+    "/api/subscriptions/unsubscribe": {
+      "get": {
+        "summary": "Unsubscribe link in every email (deletes the address)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sig",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Back to the site with ?unsubscribed=1"
+          }
+        }
+      },
+      "post": {
+        "summary": "One-click unsubscribe (RFC 8058), same parameters",
+        "responses": {
+          "200": {
+            "description": "{\"status\":\"unsubscribed\"}"
+          },
+          "400": {
+            "description": "invalid link"
+          }
+        }
+      }
+    },
+    "/api/cron/morning": {
+      "get": {
+        "summary": "Sends due morning emails. Run by Vercel Cron.",
+        "description": "Requires Authorization: Bearer <CRON_SECRET>. Sends to active subscribers whose local time is at or past their chosen hour (up to 4 hours late) and who have not had today's email. Capped at 450 per run.",
+        "responses": {
+          "200": {
+            "description": "{checked, due, sent, failed, removedPending}"
+          },
+          "401": {
+            "description": "unauthorized"
+          },
+          "503": {
+            "description": "feature_disabled"
           }
         }
       }

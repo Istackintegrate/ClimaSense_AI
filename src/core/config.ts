@@ -7,7 +7,21 @@ export interface Config {
   aiMaxPerHour: number;
   aiCacheTtlMs: number;
   upstreamTimeoutMs: number;
+  /** Postgres connection string (Neon). Email alerts are off without it. */
+  databaseUrl: string | undefined;
+  mail: MailConfig | null;
+  /** Secret for signing unsubscribe links. */
+  appSecret: string | undefined;
+  /** Vercel sends this as a Bearer token when it runs the scheduled jobs. */
+  cronSecret: string | undefined;
+  /** Public address used in email links. Never taken from the request, so links cannot be redirected. */
+  appUrl: string;
+  subscribeRateLimit: number;
 }
+
+export type MailConfig =
+  | { kind: "gmail"; user: string; appPassword: string }
+  | { kind: "resend"; apiKey: string; from: string };
 
 export class ConfigError extends Error {
   constructor(message: string) {
@@ -33,6 +47,43 @@ function textFrom(env: Env, name: string): string | undefined {
   return raw ? raw : undefined;
 }
 
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+
+function secretFrom(env: Env, name: string): string | undefined {
+  const v = textFrom(env, name);
+  if (v !== undefined && v.length < 16) throw new ConfigError(`${name} must be at least 16 characters.`);
+  return v;
+}
+
+function urlFrom(env: Env, name: string, fallback: string): string {
+  const v = textFrom(env, name) ?? fallback;
+  let u: URL;
+  try {
+    u = new URL(v);
+  } catch {
+    throw new ConfigError(`${name} must be a full https:// address.`);
+  }
+  if (u.protocol !== "https:" && u.hostname !== "localhost") throw new ConfigError(`${name} must use https.`);
+  return u.origin;
+}
+
+function mailFrom(env: Env): MailConfig | null {
+  const gUser = textFrom(env, "GMAIL_USER");
+  const gPass = textFrom(env, "GMAIL_APP_PASSWORD");
+  if (gUser || gPass) {
+    if (!gUser || !gPass) throw new ConfigError("Set both GMAIL_USER and GMAIL_APP_PASSWORD, or neither.");
+    if (!EMAIL.test(gUser)) throw new ConfigError("GMAIL_USER must be an email address.");
+    return { kind: "gmail", user: gUser, appPassword: gPass.replace(/\s+/g, "") };
+  }
+  const key = textFrom(env, "RESEND_API_KEY");
+  if (key) {
+    const from = textFrom(env, "MAIL_FROM");
+    if (!from) throw new ConfigError("MAIL_FROM is required with RESEND_API_KEY.");
+    return { kind: "resend", apiKey: key, from };
+  }
+  return null;
+}
+
 /** Reads and validates every setting in one place so a bad value fails at startup, not mid-request. */
 export function loadConfig(env: Env = process.env): Config {
   const model = textFrom(env, "ANTHROPIC_MODEL") ?? "claude-haiku-5-5";
@@ -48,5 +99,11 @@ export function loadConfig(env: Env = process.env): Config {
     aiMaxPerHour: intFrom(env, "AI_MAX_PER_HOUR", 200, 0, 100000),
     aiCacheTtlMs: intFrom(env, "AI_CACHE_TTL_SECONDS", 600, 0, 86400) * 1000,
     upstreamTimeoutMs: intFrom(env, "UPSTREAM_TIMEOUT_MS", 8000, 500, 60000),
+    databaseUrl: textFrom(env, "DATABASE_URL") ?? textFrom(env, "POSTGRES_URL"),
+    mail: mailFrom(env),
+    appSecret: secretFrom(env, "APP_SECRET"),
+    cronSecret: secretFrom(env, "CRON_SECRET"),
+    appUrl: urlFrom(env, "APP_URL", "https://climasense-ai-theta.vercel.app"),
+    subscribeRateLimit: intFrom(env, "SUBSCRIBE_RATE_LIMIT", 5, 1, 1000),
   };
 }

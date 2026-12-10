@@ -9,7 +9,7 @@ Next.js (App Router) + Tailwind CSS. Weather data: Open-Meteo (no key). Report w
 Built on the backend guideline: thin handlers, logic in services, data access in repositories, shared plumbing in `core`.
 
 ```
-app/                    pages and thin route files (api/weather, api/mcp, api/health)
+app/                    pages and thin route files (api/weather, api/mcp, api/health, api/subscriptions, api/cron)
 components/             React + Tailwind UI
 src/
   handlers/             request in -> checks -> service -> response out
@@ -63,6 +63,22 @@ Built to work for everyone: colour contrast at least 4.5:1 (search box is solid 
 - **In Claude**: the connector adds `get_local_advice` for all of the above.
 
 All advice is plain rules on the live data in `src/services/localAdvice.ts`, covered by tests, so it never invents values.
+
+## Morning weather by email
+
+Anyone can subscribe on the page: email, time (5, 6 or 7 AM), and the place, units and language they are viewing.
+
+- **Double opt-in**: a confirmation link (valid 48 hours, only its SHA-256 hash is stored) must be tapped before anything is sent. The form always answers "check your email", so it cannot reveal who is subscribed, and an address gets at most one confirmation email every 2 minutes.
+- **Every email** has a signed one-tap unsubscribe link and `List-Unsubscribe` headers. Unsubscribing deletes the row.
+- **Sending**: Vercel Cron calls `/api/cron/morning` at 04:00, 05:00 and 06:00 UTC (5, 6, 7 AM in Nigeria) with `CRON_SECRET`. Each run sends to subscribers whose local time has reached their hour and who have not had today's email, looks the weather up once per place, and stops at 450 emails (Gmail's limit is about 500 a day). On the Hobby plan each run can start any time within its hour. Unconfirmed sign-ups are deleted after 7 days.
+- **Storage**: Neon Postgres (`subscribers` table, created by the migration in `src/repositories/subscriberRepo.ts` on first use, with constraints on every column). All queries are parameterised.
+
+### Switching it on
+
+1. Vercel → climasense-ai → Storage → Create Database → Neon → connect it to the project (adds `DATABASE_URL`).
+2. Gmail: turn on 2-Step Verification, create an App Password, and add `GMAIL_USER` and `GMAIL_APP_PASSWORD` in Vercel → Settings → Environment Variables. (Or `RESEND_API_KEY` and `MAIL_FROM` with a verified domain.)
+3. `APP_SECRET` and `CRON_SECRET`: long random values (already set for this project).
+4. Redeploy. The sign-up form appears by itself once everything is set.
 
 ## Weather animations
 

@@ -1,4 +1,4 @@
-import { buildContainer, type Container } from "../../src/container";
+import { buildContainer, type Container, type Overrides } from "../../src/container";
 import { loadConfig, type Config } from "../../src/core/config";
 import type { RawAir, RawForecast } from "../../src/models/types";
 
@@ -127,8 +127,8 @@ export function anthropicReply(text: string): Responder {
   return () => json({ content: [{ type: "text", text }] });
 }
 
-export function containerWith(env: Env, ff: FakeFetch): Container {
-  const c = buildContainer(testConfig(env), ff.fetch);
+export function containerWith(env: Env, ff: FakeFetch, over: Overrides = {}): Container {
+  const c = buildContainer(testConfig(env), ff.fetch, over);
   // Keep test output quiet.
   return { ...c, log: { info() {}, warn() {}, error() {} } };
 }

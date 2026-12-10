@@ -12,6 +12,8 @@ import { Hero } from "./Hero";
 import { Alerts, Decisions, Farm } from "./LocalPanels";
 import { DailyRange, Details, HourlyStrip, Report } from "./Panels";
 import { ConnectorPanel, ReportTools, SavedPlaces, type SavedPlace } from "./SideBits";
+import { Subscribe } from "./Subscribe";
+import { SUBSCRIBE_TEXT } from "../src/i18n/subscribe";
 
 const REFRESH_MS = 10 * 60 * 1000;
 const MAX_SAVED = 12;
@@ -62,6 +64,7 @@ export function WeatherApp() {
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const [offlineFrom, setOfflineFrom] = useState<string | null>(null);
   const [notice, setNotice] = useState<"locationFail" | "noGeo" | null>(null);
+  const [subNotice, setSubNotice] = useState<"subscribed" | "unsubscribed" | "badLink" | "serverError" | null>(null);
   const [busy, setBusy] = useState(true);
   const [saved, setSaved] = useState<SavedPlace[]>([]);
   const [ready, setReady] = useState(false);
@@ -112,6 +115,18 @@ export function WeatherApp() {
     setQuery(q);
     setSaved(validSaved(readStore<unknown>("cs.places", [])));
     setMotion(readStore<boolean>("cs.motion", true) !== false);
+
+    // Coming back from a link in an email: show the result once, then tidy the address bar.
+    const sp = new URLSearchParams(window.location.search);
+    const result = sp.get("subscribed") ? "subscribed" : sp.get("unsubscribed") ? "unsubscribed" : sp.get("sub_error") === "link" ? "badLink" : sp.get("sub_error") ? "serverError" : null;
+    if (result) {
+      setSubNotice(result);
+      try {
+        window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+      } catch {
+        // not important
+      }
+    }
     setReady(true);
     void load(q, u, l);
 
@@ -276,6 +291,11 @@ export function WeatherApp() {
       />
 
       <main aria-busy={busy} className="mx-auto max-w-[1080px] px-4 pb-14 pt-6 sm:px-5">
+        {subNotice && (
+          <div role="status" className={`mb-5 rounded-r-xl border-l-4 bg-panel px-4 py-3 font-semibold ${subNotice === "subscribed" || subNotice === "unsubscribed" ? "border-[#15803d]" : "border-warn"}`}>
+            {SUBSCRIBE_TEXT[lang][subNotice]}
+          </div>
+        )}
         {(problem || noticeText) && (
           <div role="alert" className="mb-5 rounded-r-xl border-l-4 border-warn bg-panel px-4 py-3">
             <p className="m-0 mb-1.5">{problem?.message ?? noticeText}</p>
@@ -301,6 +321,7 @@ export function WeatherApp() {
           </div>
           <aside className="grid content-start gap-5">
             {data && <Details data={data} lang={lang} />}
+            {data && <Subscribe lang={lang} units={units} query={query} place={shortPlace(currentLabel)} />}
             {data && <Farm data={data} lang={lang} />}
             <SavedPlaces places={saved} current={query} lang={lang} onGo={goSaved} onRemove={removeSaved} />
             <ConnectorPanel lang={lang} />

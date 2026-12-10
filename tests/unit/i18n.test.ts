@@ -57,3 +57,10 @@ test("rule report in Hausa keeps the exact numbers", () => {
   const r = ruleReport(f, "ha");
   for (const s of ["A yanzu a Katsina", "31.4°C", "29.8°C", "18%", "Arewa maso Gabas", "6:12 na yamma", "3:00 na rana"]) assert.ok(r.includes(s), `missing ${s}`);
 });
+
+import { SUBSCRIBE_TEXT } from "../../src/i18n/subscribe";
+
+test("sign-up form text exists in both languages", () => {
+  assert.deepEqual(Object.keys(SUBSCRIBE_TEXT.ha).sort(), Object.keys(SUBSCRIBE_TEXT.en).sort());
+  assert.match(SUBSCRIBE_TEXT.ha.intro("Katsina"), /Katsina/);
+});
