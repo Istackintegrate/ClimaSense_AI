@@ -16,7 +16,7 @@ delete process.env.ANTHROPIC_API_KEY;
 (async () => {
   let status, body;
   const res = { setHeader() {}, status(s) { status = s; return this; }, json(b) { body = b; } };
-  await handler({ url: "/api/weather?q=Katsina" }, res);
+  await handler({ method: "GET", headers: {}, url: "/api/weather?q=Katsina" }, res);
   assert.strictEqual(status, 200);
   assert.strictEqual(body.now.temp, 24.1);
   assert.strictEqual(body.now.conditions, "Mainly clear");
@@ -25,7 +25,21 @@ delete process.env.ANTHROPIC_API_KEY;
   assert.strictEqual(body.next6[0].time, "20:00");
   assert.strictEqual(body.summarySource, "rules");
   assert.ok(body.summary.includes("24.1°C"));
-  await handler({ url: "/api/weather?lat=999&lon=1" }, res);
+  await handler({ method: "GET", headers: {}, url: "/api/weather?lat=999&lon=1" }, res);
   assert.strictEqual(status, 400);
   console.log("All tests passed");
+})();
+
+// Rate limiting: the 61st request in a minute from one IP is refused.
+(async () => {
+  await new Promise((r) => setTimeout(r, 50));
+  require("../lib/guard")._reset();
+  let status;
+  const res = { setHeader() {}, status(s) { status = s; return this; }, json() { return this; } };
+  for (let i = 0; i < 61; i++) await handler({ method: "GET", headers: { "x-real-ip": "1.2.3.4" }, url: "/api/weather?q=Katsina" }, res);
+  assert.strictEqual(status, 429);
+  const r2 = { setHeader() {}, status(s) { status = s; return this; }, json() { return this; } };
+  await handler({ method: "POST", headers: {}, url: "/api/weather" }, r2);
+  assert.strictEqual(status, 405);
+  console.log("Guard tests passed");
 })();

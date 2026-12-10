@@ -1,6 +1,12 @@
 const { getWeather } = require("../lib/weather");
+const { rateLimit } = require("../lib/guard");
 
 module.exports = async (req, res) => {
+  if (req.method && req.method !== "GET" && req.method !== "HEAD") {
+    res.setHeader("Allow", "GET, HEAD");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+  if (!rateLimit(req, res, { limit: 60 })) return;
   try {
     const p = new URL(req.url, "http://localhost").searchParams;
     const data = await getWeather({

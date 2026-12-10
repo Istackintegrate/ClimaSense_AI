@@ -3,6 +3,7 @@
 // Optional: set MCP_TOKEN in Vercel to require "Authorization: Bearer <token>".
 
 const { getWeather } = require("../lib/weather");
+const { rateLimit } = require("../lib/guard");
 
 const PROTOCOL = "2025-03-26";
 const SUPPORTED = ["2025-06-18", "2025-03-26", "2024-11-05"];
@@ -32,7 +33,7 @@ const TOOLS = [
 ];
 
 function toWeatherArgs(a = {}) {
-  return { q: a.location, lat: a.latitude, lon: a.longitude, units: a.units, useAI: false };
+  return { q: typeof a.location === "string" ? a.location : undefined, lat: a.latitude, lon: a.longitude, units: a.units, useAI: false };
 }
 
 function currentText(d) {
@@ -104,13 +105,15 @@ async function handleRpc(msg) {
 }
 
 module.exports = async (req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Headers", "content-type, authorization, mcp-session-id, mcp-protocol-version, accept");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  if (req.method === "OPTIONS") return res.status(204).end();
+  // No CORS headers on purpose: Claude calls this server-to-server, so browsers on other sites are not allowed in.
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Use POST (Streamable HTTP)" } });
+  }
+
+  if (!rateLimit(req, res, { limit: 120 })) return;
+  if (Number(req.headers && req.headers["content-length"]) > 20000) {
+    return res.status(413).json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Request too large" } });
   }
 
   const token = process.env.MCP_TOKEN;
@@ -127,6 +130,9 @@ module.exports = async (req, res) => {
   }
 
   const batch = Array.isArray(body);
+  if (batch && body.length > 10) {
+    return res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Batch too large" } });
+  }
   const out = (await Promise.all((batch ? body : [body]).map(handleRpc))).filter(Boolean);
   if (out.length === 0) return res.status(202).end();
   return res.status(200).json(batch ? out : out[0]);
