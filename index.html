@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClimaSense AI</title>
+<style>
+  :root { --bg:#0b1220; --card:#121b2e; --line:#1f2b45; --text:#e8eefc; --mute:#8fa0c4; --acc:#4cc9f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:20px; margin:0 0 14px; letter-spacing:.3px; }
+  h1 span { color:var(--acc); }
+  form { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  input { flex:1 1 200px; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:15px; }
+  button { padding:11px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:14px; cursor:pointer; }
+  button.primary { background:var(--acc); color:#04121a; border-color:var(--acc); font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .big { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .temp { font-size:56px; font-weight:700; line-height:1; }
+  .cond { font-size:18px; }
+  .mute { color:var(--mute); font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-top:14px; }
+  .stat { background:#0e1627; border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .stat b { display:block; font-size:17px; margin-top:2px; }
+  .ai p { margin:6px 0 0; line-height:1.55; }
+  .tag { font-size:11px; border:1px solid var(--line); border-radius:999px; padding:2px 8px; color:var(--mute); }
+  .row { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+  .hr { min-width:78px; text-align:center; background:#0e1627; border:1px solid var(--line); border-radius:10px; padding:8px; font-size:13px; }
+  .days div { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid var(--line); font-size:14px; }
+  .days div:first-child { border-top:0; }
+  .err { color:#ff8a8a; }
+  select { padding:11px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Clima<span>Sense</span> AI</h1>
+  <form id="f">
+    <input id="q" placeholder="Search a city (default: Katsina)" autocomplete="off">
+    <button class="primary" type="submit">Check</button>
+    <button type="button" id="loc">My location</button>
+    <select id="units"><option value="metric">°C</option><option value="imperial">°F</option></select>
+  </form>
+  <div id="out"><div class="card mute">Loading…</div></div>
+  <p class="mute">Live data: Open-Meteo. Auto-refreshes every 10 minutes.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let last = { q: "" };
+
+async function load(params) {
+  last = params;
+  const qs = new URLSearchParams({ ...params, units: $("units").value });
+  $("out").innerHTML = '<div class="card mute">Checking the weather…</div>';
+  try {
+    const r = await fetch("/api/weather?" + qs);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Request failed");
+    render(d);
+  } catch (e) {
+    $("out").innerHTML = `<div class="card err">${esc(e.message)}</div>`;
+  }
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function render(d) {
+  const n = d.now, u = d.units;
+  const stat = (l, v) => `<div class="stat"><span class="mute">${l}</span><b>${esc(v)}</b></div>`;
+  $("out").innerHTML = `
+    <div class="card">
+      <div class="mute">${esc(d.place)} · ${esc(d.localTime)} local</div>
+      <div class="big"><span class="temp">${n.temp}${u.temp}</span><span class="cond">${esc(n.conditions)}</span></div>
+      <div class="grid">
+        ${stat("Feels like", n.feelsLike + u.temp)}
+        ${stat("Humidity", n.humidity + "%")}
+        ${stat("Wind", n.windSpeed + " " + u.speed + " " + n.windFrom)}
+        ${stat("Gusts", n.windGusts + " " + u.speed)}
+        ${stat("Cloud cover", n.cloudCover + "%")}
+        ${stat("Pressure", n.pressure + " hPa")}
+        ${stat("Rain now", n.precipitationNow + " " + u.precip)}
+        ${stat("UV today", d.days[0].uvMax)}
+      </div>
+    </div>
+    <div class="card ai">
+      <span class="tag">${d.summarySource === "ai" ? "AI report" : "Auto report"}</span>
+      <p>${esc(d.summary)}</p>
+    </div>
+    <div class="card"><div class="mute" style="margin-bottom:8px">Next 6 hours</div>
+      <div class="row">${d.next6.map((h) => `<div class="hr">${esc(h.time)}<br><b>${h.temp}${u.temp}</b><br><span class="mute">${h.rainChance ?? 0}% rain</span></div>`).join("")}</div>
+    </div>
+    <div class="card days">${d.days.map((x) => `<div><span>${esc(x.date)} · ${esc(x.conditions)}</span><span>${x.high}${u.temp} / ${x.low}${u.temp} · ${x.rainChance ?? 0}% rain</span></div>`).join("")}</div>`;
+}
+
+$("f").addEventListener("submit", (e) => { e.preventDefault(); load({ q: $("q").value.trim() }); });
+$("units").addEventListener("change", () => load(last));
+$("loc").addEventListener("click", () => {
+  if (!navigator.geolocation) return alert("Geolocation isn't supported on this device.");
+  navigator.geolocation.getCurrentPosition(
+    (p) => load({ lat: p.coords.latitude, lon: p.coords.longitude }),
+    () => alert("Couldn't get your location. Search for a city instead.")
+  );
+});
+load({ q: "" });
+setInterval(() => load(last), 10 * 60 * 1000);
+</script>
+</body>
+</html>

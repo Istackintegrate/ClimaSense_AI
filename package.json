@@ -1,0 +1,10 @@
+{
+  "name": "climasense-ai",
+  "version": "1.0.0",
+  "description": "AI weather assistant: live Open-Meteo data, reported exactly by Claude",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node test/weather.test.js && node test/mcp.test.js"
+  }
+}
