@@ -105,6 +105,8 @@ async function handleRpc(msg) {
 }
 
 module.exports = async (req, res) => {
+  const h = req.headers || {};
+  console.log(JSON.stringify({ mcp: true, method: req.method, url: req.url, ua: String(h["user-agent"] || "").slice(0, 80), accept: String(h.accept || "").slice(0, 80) }));
   // No CORS headers on purpose: Claude calls this server-to-server, so browsers on other sites are not allowed in.
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
