@@ -1,24 +1,28 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { Units, WeatherReport } from "../src/models/types";
-import { MAX_PLACE_LENGTH } from "../src/ui/query";
+import { condition, msg } from "../src/i18n/messages";
+import { time12 } from "../src/i18n/time";
+import type { Lang, Units, WeatherReport } from "../src/models/types";
 import { formatWhen, rd, sunInfo } from "../src/ui/format";
+import { MAX_PLACE_LENGTH } from "../src/ui/query";
+import { sceneFor } from "../src/ui/scene";
 import { SunArc } from "./SunArc";
 import { WeatherScene } from "./WeatherScene";
-import { sceneFor } from "../src/ui/scene";
 
 interface Props {
   data: WeatherReport | null;
   label: string;
   busy: boolean;
   units: Units;
+  lang: Lang;
   saved: boolean;
   motion: boolean;
   onToggleMotion(): void;
   onSearch(value: string): void;
   onLocate(): void;
   onUnits(u: Units): void;
+  onLang(l: Lang): void;
   onToggleSave(): void;
 }
 
@@ -26,8 +30,36 @@ interface Props {
 const ghost =
   "inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/60 bg-transparent px-3 py-2 text-white hover:bg-white/15";
 
-export function Hero({ data, label, busy, units, saved, motion, onToggleMotion, onSearch, onLocate, onUnits, onToggleSave }: Props) {
+interface Option<T> {
+  v: T;
+  text: string;
+  name: string;
+  lang?: string;
+}
+
+function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: Option<T>[]; onChange(v: T): void }) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex overflow-hidden rounded-xl border border-white/60">
+      {options.map((o) => (
+        <button
+          key={o.v}
+          type="button"
+          lang={o.lang}
+          aria-pressed={value === o.v}
+          aria-label={o.name}
+          onClick={() => onChange(o.v)}
+          className={`min-h-11 min-w-11 border-0 px-3 py-2 font-semibold ${value === o.v ? "bg-white text-[#122033]" : "bg-transparent text-white"}`}
+        >
+          {o.text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Hero({ data, label, busy, units, lang, saved, motion, onToggleMotion, onSearch, onLocate, onUnits, onLang, onToggleSave }: Props) {
   const [value, setValue] = useState("");
+  const m = msg(lang);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -35,13 +67,13 @@ export function Hero({ data, label, busy, units, saved, motion, onToggleMotion, 
     if (v) onSearch(v);
   }
 
-  const sun = data ? sunInfo(data) : null;
+  const sun = data ? sunInfo(data, lang) : null;
 
   return (
     <header
       data-hero
       data-motion={motion ? "on" : "off"}
-      className="relative overflow-hidden rounded-b-[28px] bg-[linear-gradient(170deg,var(--sky-top),var(--sky-bot))] px-4 pb-8 pt-[max(14px,env(safe-area-inset-top))] sm:px-5 text-white"
+      className="relative overflow-hidden rounded-b-[28px] bg-[linear-gradient(170deg,var(--sky-top),var(--sky-bot))] px-4 pb-8 pt-[max(14px,env(safe-area-inset-top))] text-white sm:px-5"
     >
       {data && <WeatherScene scene={sceneFor(data)} />}
       <div className="relative mx-auto max-w-[1080px]">
@@ -60,17 +92,17 @@ export function Hero({ data, label, busy, units, saved, motion, onToggleMotion, 
             className="order-3 flex min-w-0 flex-[1_1_100%] flex-wrap gap-2 min-[860px]:order-none min-[860px]:ml-3 min-[860px]:max-w-[380px] min-[860px]:flex-[0_1_380px]"
           >
             <label htmlFor="place-search" className="sr-only">
-              City or place
+              {m.ui.searchLabel}
             </label>
             <span id="search-hint" className="sr-only">
-              You can also type coordinates, like 12.99, 7.60
+              {m.ui.searchHint}
             </span>
             <input
               id="place-search"
               type="search"
               value={value}
-              onChange={(e) => setValue(e.target.value)}
-              placeholder="Search a city"
+              onChange={(e: { target: { value: string } }) => setValue(e.target.value)}
+              placeholder={m.ui.search}
               autoComplete="off"
               enterKeyHint="search"
               maxLength={MAX_PLACE_LENGTH}
@@ -78,7 +110,7 @@ export function Hero({ data, label, busy, units, saved, motion, onToggleMotion, 
               className="min-h-11 w-0 min-w-0 flex-[1_1_8rem] rounded-xl border-2 border-white bg-white px-3.5 py-2 text-[#122033] placeholder:text-[#4a5a6e]"
             />
             <button type="submit" className="min-h-11 rounded-xl border-2 border-white bg-[#122033] px-4 py-2 font-semibold text-white">
-              Search
+              {m.ui.searchButton}
             </button>
           </form>
 
@@ -88,72 +120,85 @@ export function Hero({ data, label, busy, units, saved, motion, onToggleMotion, 
                 <circle cx="12" cy="12" r="3" />
                 <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
               </svg>
-              My location
+              {m.ui.myLocation}
             </button>
             {data && (
               <button type="button" onClick={onToggleMotion} aria-pressed={!motion} className={ghost}>
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-[18px]">
                   {motion ? <path d="M7 5h3v14H7zM14 5h3v14h-3z" /> : <path d="M8 5v14l11-7z" />}
                 </svg>
-                <span className="max-sm:sr-only">{motion ? "Pause animation" : "Play animation"}</span>
+                <span className="max-sm:sr-only">{motion ? m.ui.pause : m.ui.play}</span>
               </button>
             )}
-            <div role="group" aria-label="Temperature units" className="inline-flex overflow-hidden rounded-xl border border-white/60">
-              {(["metric", "imperial"] as const).map((u) => (
-                <button
-                  key={u}
-                  type="button"
-                  aria-pressed={units === u}
-                  aria-label={u === "metric" ? "Celsius" : "Fahrenheit"}
-                  onClick={() => onUnits(u)}
-                  className={`min-h-11 min-w-11 border-0 px-3 py-2 font-semibold ${units === u ? "bg-white text-[#122033]" : "bg-transparent text-white"}`}
-                >
-                  {u === "metric" ? "°C" : "°F"}
-                </button>
-              ))}
-            </div>
+            <Segmented
+              label={m.ui.unitsLabel}
+              value={units}
+              onChange={onUnits}
+              options={[
+                { v: "metric", text: "°C", name: m.ui.celsius },
+                { v: "imperial", text: "°F", name: m.ui.fahrenheit },
+              ]}
+            />
+            <Segmented
+              label={m.ui.language}
+              value={lang}
+              onChange={onLang}
+              options={[
+                { v: "en", text: "EN", name: "English", lang: "en" },
+                { v: "ha", text: "HA", name: "Hausa", lang: "ha" },
+              ]}
+            />
           </div>
         </div>
 
         <div className={`mt-8 grid gap-7 ${data ? "md:grid-cols-[1.15fr_1fr] md:items-end md:gap-12" : ""}`}>
           <div className={busy ? "[&_.fade]:opacity-55" : ""}>
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
-              <h1 className="m-0 text-[1.35rem] font-semibold tracking-[-0.01em]">{data ? label : busy ? "Checking the weather" : "No weather to show"}</h1>
+              <h1 className="m-0 text-[1.35rem] font-semibold tracking-[-0.01em]">{data ? label : busy ? m.ui.checking : m.ui.noWeather}</h1>
               {data && (
                 <button type="button" aria-pressed={saved} onClick={onToggleSave} className={`${ghost} text-[.875rem] ${saved ? "border-white! bg-white/20" : ""}`}>
-                  {saved ? "Saved" : "Save place"}
+                  {saved ? m.ui.saved : m.ui.savePlace}
                 </button>
               )}
             </div>
             {data ? (
               <>
-                <p className="mt-0.5 text-[.95rem]">{formatWhen(data.localTime)}</p>
+                <p className="mt-0.5 text-[.95rem]">{formatWhen(data.localTime, lang)}</p>
                 <div className="fade mt-2.5 flex items-start transition-opacity">
-                  <span className="sr-only">Temperature </span>
+                  <span className="sr-only">{m.ui.temperature} </span>
                   <span className="text-[clamp(5rem,24vw,9.75rem)] font-extralight leading-[.88] tracking-[-0.045em]">{rd(data.now.temp)}</span>
                   <span className="ml-1 mt-1.5 text-[clamp(1.75rem,7vw,2.75rem)] font-light">{data.units.temp}</span>
                 </div>
-                <p className="fade mt-2.5 text-2xl font-medium tracking-[-0.01em] transition-opacity">{data.now.conditions}</p>
+                <p className="fade mt-2.5 text-2xl font-medium tracking-[-0.01em] transition-opacity">{condition(data.now.conditions, lang)}</p>
                 <div className="mt-3.5 flex flex-wrap gap-x-7 gap-y-2">
                   <div>
-                    <span className="mr-1.5">Feels like</span>
+                    <span className="mr-1.5">{m.ui.feelsLike}</span>
                     <b className="font-semibold">{rd(data.now.feelsLike)}°</b>
                   </div>
                   <div>
-                    <span className="mr-1.5">High</span>
+                    <span className="mr-1.5">{m.ui.high}</span>
                     <b className="font-semibold">{rd(data.days[0]!.high)}°</b>
                   </div>
                   <div>
-                    <span className="mr-1.5">Low</span>
+                    <span className="mr-1.5">{m.ui.low}</span>
                     <b className="font-semibold">{rd(data.days[0]!.low)}°</b>
                   </div>
                 </div>
               </>
             ) : (
-              <p className="mt-2 text-lg">{busy ? "Loading the latest readings." : "Search for a city to get started."}</p>
+              <p className="mt-2 text-lg">{busy ? m.ui.loading : m.ui.searchToStart}</p>
             )}
           </div>
-          {data && sun && <SunArc info={sun} isDay={data.now.isDay} sunrise={data.days[0]!.sunrise} sunset={data.days[0]!.sunset} />}
+          {data && sun && (
+            <SunArc
+              info={sun}
+              isDay={data.now.isDay}
+              sunrise={time12(data.days[0]!.sunrise, lang)}
+              sunset={time12(data.days[0]!.sunset, lang)}
+              sunriseLabel={m.ui.sunrise}
+              sunsetLabel={m.ui.sunset}
+            />
+          )}
         </div>
       </div>
     </header>

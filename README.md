@@ -1,6 +1,6 @@
 # ClimaSense AI
 
-Live weather for any city, with a plain-language report, plus an MCP connector so Claude can answer "what's the weather in Katsina?" from real readings.
+Weather that tells people in Northern Nigeria what to do, not only what the numbers are: live readings, heat and Harmattan dust alerts, yes/no decisions for the day, farm advice, English and Hausa with read-aloud, offline use, WhatsApp sharing, and an MCP connector for Claude.
 
 Next.js (App Router) + Tailwind CSS. Weather data: Open-Meteo (no key). Report writer: Claude via the Anthropic API (optional).
 
@@ -49,6 +49,20 @@ Input validated with strict schemas; per-caller rate limits (429); body and batc
 ## Accessibility
 
 Built to work for everyone: colour contrast at least 4.5:1 (search box is solid white), every control at least 44px tall, text in rem so it grows with the phone's text size (checked at 200%), no sideways scrolling from 320px phones to wide screens, screen-reader descriptions for the hourly and 3-day charts, a status line announced when the weather changes, a skip link, visible keyboard focus, reduced-motion and high-contrast mode support. The search box also takes coordinates ("12.99, 7.60"), and shared links with tracking extras (utm_, fbclid, gclid, ref) still work.
+
+## What makes it different
+
+- **Harmattan dust and air quality**: dust (µg/m³) and US AQI from Open-Meteo's air-quality service, with plain advice (cover nose and mouth, keep people with asthma indoors, drive with headlights). Haze bands: under 50 clear, 50–150 light, 150–400 heavy, 400+ very heavy.
+- **Heat safety**: warns when it feels 32°C or more (41°C danger, 54°C extreme) and lists the cooler daylight hours today and tomorrow.
+- **Today's decisions**: yes / take care / no, with a reason, for drying clothes, working or exercising outside, road travel and solar panels.
+- **For farmers**: rain in the last and next 7 days, topsoil moisture, and advice on planting (about 20 mm of rain with more coming), spraying (calm, dry, not too hot) and drying harvest. General guidance, not a replacement for an extension officer.
+- **English and Hausa** for the whole page and the report, with a Listen button (uses the phone's voice; Hausa voices are rare, so the default voice may read). Hausa wording needs a review by a native speaker.
+- **12-hour clock** everywhere people read times (6:12 PM, 6:12 na yamma). API fields keep HH:MM.
+- **Works on weak connections**: installs like an app, opens offline after the first visit, and shows the last reading labelled as offline.
+- **Send on WhatsApp** (and the phone's share sheet) with a short summary and a link.
+- **In Claude**: the connector adds `get_local_advice` for all of the above.
+
+All advice is plain rules on the live data in `src/services/localAdvice.ts`, covered by tests, so it never invents values.
 
 ## Weather animations
 

@@ -4,7 +4,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "ClimaSense",
-  description: "Live weather for any city, with a plain-language report of what it is like right now.",
+  description: "Live weather, heat and Harmattan dust alerts, and daily decisions for Northern Nigeria, in English and Hausa.",
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "ClimaSense", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildFacts, compass, describe } from "../../src/services/facts";
-import { rawForecast } from "../helpers/fixtures";
+import { H0, rawForecast } from "../helpers/fixtures";
 
 const place = { name: "Katsina", region: "Katsina", country: "Nigeria", lat: 12.99, lon: 7.6 };
 
@@ -44,7 +44,7 @@ test("facts: imperial units change the labels only", () => {
 
 test("facts: missing rain probability becomes null, not zero", () => {
   const raw = rawForecast();
-  raw.hourly.precipitation_probability[16] = null;
+  raw.hourly.precipitation_probability[H0 + 16] = null;
   const f = buildFacts(place, raw, "metric");
   assert.equal(f.next6[0]!.rainChance, null);
 });
@@ -53,4 +53,11 @@ test("facts: a current hour that is missing from the hourly list falls back to t
   const raw = rawForecast({ time: "2027-01-01T03:00" });
   const f = buildFacts(place, raw, "metric");
   assert.equal(f.next6[0]!.time, "01:00");
+  assert.equal(f.days[0]!.date, "2026-12-03", "an unknown day falls back to the first one");
+});
+
+test("facts: the three days shown start today, not at the start of the past-week data", () => {
+  const f = buildFacts(place, rawForecast(), "metric");
+  assert.deepEqual(f.days.map((d) => d.date), ["2026-12-10", "2026-12-11", "2026-12-12"]);
+  assert.equal(f.days[0]!.high, 33.1);
 });

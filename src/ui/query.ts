@@ -1,4 +1,4 @@
-import type { Units } from "../models/types";
+import type { Lang, Units } from "../models/types";
 
 /** What the page asks the API for: a city name, or coordinates, or nothing (the default place). */
 export interface Query {
@@ -30,7 +30,7 @@ export function queryKey(q: Query): string {
   return "default";
 }
 
-export function toApiParams(q: Query, units: Units): URLSearchParams {
+export function toApiParams(q: Query, units: Units, lang: Lang = "en"): URLSearchParams {
   const p = new URLSearchParams();
   if (q.q) p.set("q", q.q);
   else if (q.lat !== undefined && q.lon !== undefined) {
@@ -38,11 +38,12 @@ export function toApiParams(q: Query, units: Units): URLSearchParams {
     p.set("lon", q.lon);
   }
   p.set("units", units);
+  if (lang !== "en") p.set("lang", lang);
   return p;
 }
 
 /** The address-bar state, e.g. "#q=Kano&u=imperial", so a place can be shared as a link. */
-export function toHash(q: Query, units: Units): string {
+export function toHash(q: Query, units: Units, lang: Lang = "en"): string {
   const p = new URLSearchParams();
   if (q.q) p.set("q", q.q);
   else if (q.lat !== undefined && q.lon !== undefined) {
@@ -50,18 +51,21 @@ export function toHash(q: Query, units: Units): string {
     p.set("lon", q.lon);
   }
   if (units === "imperial") p.set("u", "imperial");
+  if (lang !== "en") p.set("l", lang);
   const s = p.toString();
   return s ? `#${s}` : "";
 }
 
-export function fromHash(hash: string): { query: Query | null; units: Units | null } {
+export function fromHash(hash: string): { query: Query | null; units: Units | null; lang: Lang | null } {
   const p = new URLSearchParams(hash.replace(/^#/, ""));
   const u = p.get("u");
   const units: Units | null = u === "imperial" || u === "metric" ? u : null;
+  const l = p.get("l");
+  const lang: Lang | null = l === "ha" || l === "en" ? l : null;
   const q = p.get("q");
-  if (q) return { query: { q: q.slice(0, MAX_PLACE_LENGTH) }, units };
+  if (q) return { query: { q: q.slice(0, MAX_PLACE_LENGTH) }, units, lang };
   const lat = p.get("lat");
   const lon = p.get("lon");
-  if (lat && lon && Number.isFinite(Number(lat)) && Number.isFinite(Number(lon))) return { query: { lat, lon }, units };
-  return { query: null, units };
+  if (lat && lon && Number.isFinite(Number(lat)) && Number.isFinite(Number(lon))) return { query: { lat, lon }, units, lang };
+  return { query: null, units, lang };
 }

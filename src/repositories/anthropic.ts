@@ -1,5 +1,10 @@
 import { errors } from "../core/errors";
-import type { WeatherFacts } from "../models/types";
+import type { Lang, WeatherFacts } from "../models/types";
+
+const LANGUAGE_NOTE: Record<Lang, string> = {
+  en: "",
+  ha: " Write the whole report in Hausa, in plain words a Northern Nigerian reader uses. Write times like 6:12 na yamma (na safe, na rana, na yamma, na dare).",
+};
 import type { HttpDeps } from "./openMeteo";
 
 const MESSAGES_URL = "https://api.anthropic.com/v1/messages";
@@ -9,7 +14,7 @@ export const REPORT_SYSTEM_PROMPT =
   "You are ClimaSense, a precise weather assistant. You receive live measurements as JSON. " +
   "Tell the user exactly what the weather is right now, then what to expect over the next few hours and today. " +
   "Use ONLY numbers and conditions present in the JSON, with their units; never guess, convert or invent values. " +
-  "Write clock times exactly as they appear in the JSON (24-hour, like 18:12). " +
+  "Write clock times from the JSON on the 12-hour clock (18:12 becomes 6:12 PM). " +
   "If something is not in the data, say you don't have it. Be direct, 4-6 sentences, plain text with no markdown, " +
   "and end with one practical tip (umbrella, sunscreen, hydration, etc.) only if the data supports it.";
 
@@ -19,7 +24,7 @@ export interface AnthropicSettings {
 }
 
 /** Returns the model's text, or null if it sent none. Throws an upstream error on any failure. */
-export async function requestReport(facts: WeatherFacts, settings: AnthropicSettings, deps: HttpDeps): Promise<string | null> {
+export async function requestReport(facts: WeatherFacts, settings: AnthropicSettings, deps: HttpDeps, lang: Lang = "en"): Promise<string | null> {
   let res: Response;
   try {
     res = await deps.fetch(MESSAGES_URL, {
@@ -28,7 +33,7 @@ export async function requestReport(facts: WeatherFacts, settings: AnthropicSett
       body: JSON.stringify({
         model: settings.model,
         max_tokens: 400,
-        system: REPORT_SYSTEM_PROMPT,
+        system: REPORT_SYSTEM_PROMPT + LANGUAGE_NOTE[lang],
         messages: [{ role: "user", content: JSON.stringify(facts) }],
       }),
       signal: AbortSignal.timeout(deps.timeoutMs),

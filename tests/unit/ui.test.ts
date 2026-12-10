@@ -2,13 +2,21 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { WeatherReport } from "../../src/models/types";
 import { buildFacts } from "../../src/services/facts";
-import { arcPoint, duration, mins, shortPlace, skyFor, sunInfo, uvLabel, windArrowDegrees } from "../../src/ui/format";
+import { arcPoint, dateLabel, duration, formatWhen, mins, shortPlace, skyFor, sunInfo, uvLabel, windArrowDegrees } from "../../src/ui/format";
 import { explain } from "../../src/ui/api";
 import { fromHash, parseSearch, queryKey, toApiParams, toHash } from "../../src/ui/query";
-import { rawForecast } from "../helpers/fixtures";
+import { rawAir, rawForecast } from "../helpers/fixtures";
+import { buildLocalAdvice } from "../../src/services/localAdvice";
 
 const place = { name: "Katsina", region: "Katsina", country: "Nigeria", lat: 12.99, lon: 7.6 };
-const report = (over = {}): WeatherReport => ({ ...buildFacts(place, rawForecast(over), "metric"), summary: "s", summarySource: "rules", source: "Open-Meteo" });
+const report = (over = {}): WeatherReport => ({ ...buildFacts(place, rawForecast(over), "metric"), summary: "s", summarySource: "rules", lang: "en", local: buildLocalAdvice(rawForecast(over), rawAir(), "metric"), source: "Open-Meteo" });
+
+test("format: dates come from the date itself, in either language", () => {
+  assert.equal(dateLabel("2026-12-12"), "Sat, 12 Dec");
+  assert.equal(dateLabel("2026-12-12", "ha"), "Asabar, 12 Disamba");
+  assert.equal(formatWhen("2026-12-10 15:00"), "Thursday, 10 Dec at 3:00 PM local time");
+  assert.equal(formatWhen("2026-12-10 15:00", "ha"), "Alhamis, 10 Disamba, 3:00 na rana agogon wurin");
+});
 
 test("format: time helpers", () => {
   assert.equal(mins("06:41"), 401);
@@ -32,8 +40,9 @@ test("sun: counts down to sunset by day and to the next sunrise at night", () =>
   assert.equal(sunInfo(report()).up, true);
   const night = sunInfo(report({ time: "2026-12-10T23:00" }));
   assert.equal(night.up, false);
-  assert.equal(night.message, "Sunrise in 7h 42m");
+  assert.equal(night.message, "Sunrise in 7h 41m");
   assert.equal(sunInfo(report({ time: "2026-12-10T05:00" })).message, "Sunrise in 1h 41m");
+  assert.equal(sunInfo(report(), "ha").message, "Faɗuwar rana nan da awa 3 da minti 12");
 });
 
 test("sun arc: runs from the left end to the right end through the top", () => {
@@ -57,8 +66,10 @@ test("query: keys, api params and the address bar round-trip", () => {
   assert.equal(toApiParams({ lat: "1", lon: "2" }, "metric").toString(), "lat=1&lon=2&units=metric");
   assert.equal(toHash({ q: "Kano" }, "imperial"), "#q=Kano&u=imperial");
   assert.equal(toHash({}, "metric"), "");
-  assert.deepEqual(fromHash("#q=Kano&u=imperial"), { query: { q: "Kano" }, units: "imperial" });
-  assert.deepEqual(fromHash("#lat=1.5&lon=2.5"), { query: { lat: "1.5", lon: "2.5" }, units: null });
+  assert.deepEqual(fromHash("#q=Kano&u=imperial"), { query: { q: "Kano" }, units: "imperial", lang: null });
+  assert.deepEqual(fromHash("#lat=1.5&lon=2.5&l=ha"), { query: { lat: "1.5", lon: "2.5" }, units: null, lang: "ha" });
+  assert.equal(toHash({ q: "Kano" }, "metric", "ha"), "#q=Kano&l=ha");
+  assert.equal(toApiParams({ q: "Kano" }, "metric", "ha").toString(), "q=Kano&units=metric&lang=ha");
 });
 
 test("query: a hostile address-bar value cannot smuggle anything through", () => {
@@ -82,6 +93,7 @@ test("errors: each failure gets a plain message and the right retry advice", () 
   assert.equal(explain(429).canRetry, true);
   assert.equal(explain(502).canRetry, true);
   assert.equal(explain(0).canRetry, true);
+  assert.match(explain(404, "ha").message, /Ba mu sami/);
 });
 
 import { sceneFor, spread } from "../../src/ui/scene";
@@ -109,4 +121,26 @@ test("scene: cold and hot layers follow the feels-like temperature, in either un
 test("scene: positions are stable between renders and inside 0..1", () => {
   assert.deepEqual(spread(5, 3), spread(5, 3));
   assert.ok(spread(200, 11).every((v) => v >= 0 && v < 1));
+});
+
+import { shareText, speechText, whatsappLink } from "../../src/ui/share";
+
+test("share: short message with warnings and decisions, safely encoded for WhatsApp", () => {
+  const d = { ...report(), local: buildLocalAdvice(rawForecast(), rawAir({ dust: 305, us_aqi: 987 }), "metric") };
+  const t = shareText(d, "en", "Katsina, Katsina, Nigeria", "https://x.test/#q=Katsina");
+  assert.match(t, /^Katsina: 31°C, mainly clear/);
+  assert.match(t, /Heavy Harmattan dust/);
+  assert.match(t, /Dry clothes outside: Take care/);
+  assert.match(t, /ClimaSense https:\/\/x\.test/);
+  const link = whatsappLink(t);
+  assert.ok(link.startsWith("https://wa.me/?text="));
+  assert.equal(decodeURIComponent(link.slice(20)), t);
+  assert.match(shareText(d, "ha", "Katsina", ""), /Ƙurar hunturu mai yawa/);
+});
+
+test("speech: reads units as words", () => {
+  const r = { ...report(), summary: "It is 31.4°C, wind 14.5 km/h." };
+  const s = speechText(r, "en");
+  assert.ok(!s.includes("°C") && s.includes("31.4 degrees") && s.includes("kilometres per hour"));
+  assert.ok(speechText(r, "ha").includes("digiri"));
 });

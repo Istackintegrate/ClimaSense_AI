@@ -1,4 +1,6 @@
-import type { WeatherReport } from "../models/types";
+import { msg } from "../i18n/messages";
+import { durationText, time12 } from "../i18n/time";
+import type { Lang, WeatherReport } from "../models/types";
 
 export type Sky = "clear-day" | "cloud-day" | "rain" | "night";
 
@@ -17,20 +19,29 @@ export function mins(hhmm: string): number {
   return Number(h) * 60 + Number(m);
 }
 
-export function duration(totalMinutes: number): string {
-  const h = Math.floor(totalMinutes / 60);
-  const m = totalMinutes % 60;
-  return h ? `${h}h ${m}m` : `${m}m`;
+export function duration(totalMinutes: number, lang: Lang = "en"): string {
+  return durationText(totalMinutes, lang);
 }
 
-export function uvLabel(u: number): string {
-  return u < 3 ? "Low" : u < 6 ? "Moderate" : u < 8 ? "High" : u < 11 ? "Very high" : "Extreme";
+export function uvLabel(u: number, lang: Lang = "en"): string {
+  const l = msg(lang).uv;
+  return u < 3 ? l[0] : u < 6 ? l[1] : u < 8 ? l[2] : u < 11 ? l[3] : l[4];
 }
 
-export function dayName(iso: string, index: number, locale?: string): string {
-  if (index === 0) return "Today";
-  if (index === 1) return "Tomorrow";
-  return new Date(`${iso}T12:00:00`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
+/** "Sat, 12 Dec" / "Asabar, 12 Disamba", computed from the date itself so it never depends on the phone's settings. */
+export function dateLabel(iso: string, lang: Lang = "en", long = false): string {
+  const [y, mo, d] = iso.split("-").map(Number);
+  const wd = new Date(Date.UTC(y!, mo! - 1, d!)).getUTCDay();
+  const m = msg(lang);
+  const day = lang === "en" && !long ? m.weekdays[wd]!.slice(0, 3) : m.weekdays[wd]!;
+  return `${day}, ${d} ${m.months[mo! - 1]}`;
+}
+
+export function dayName(iso: string, index: number, lang: Lang = "en"): string {
+  const m = msg(lang);
+  if (index === 0) return m.ui.today;
+  if (index === 1) return m.ui.tomorrow;
+  return dateLabel(iso, lang);
 }
 
 export function skyFor(d: WeatherReport): Sky {
@@ -48,15 +59,16 @@ export interface SunInfo {
   message: string;
 }
 
-export function sunInfo(d: WeatherReport): SunInfo {
+export function sunInfo(d: WeatherReport, lang: Lang = "en"): SunInfo {
+  const m = msg(lang);
   const now = mins(d.localTime.slice(11, 16));
   const sunrise = mins(d.days[0]!.sunrise);
   const sunset = mins(d.days[0]!.sunset);
   const t = (now - sunrise) / (sunset - sunrise);
   let message: string;
-  if (now < sunrise) message = `Sunrise in ${duration(sunrise - now)}`;
-  else if (now <= sunset) message = `Sunset in ${duration(sunset - now)}`;
-  else message = `Sunrise in ${duration(mins((d.days[1] ?? d.days[0]!).sunrise) + 1440 - now)}`;
+  if (now < sunrise) message = m.sunriseIn(duration(sunrise - now, lang));
+  else if (now <= sunset) message = m.sunsetIn(duration(sunset - now, lang));
+  else message = m.sunriseIn(duration(mins((d.days[1] ?? d.days[0]!).sunrise) + 1440 - now, lang));
   return { t, up: t >= 0 && t <= 1, message };
 }
 
@@ -77,7 +89,6 @@ export function shortPlace(label: string): string {
   return label.split(",")[0]!.trim();
 }
 
-export function formatWhen(localTime: string, locale?: string): string {
-  const dt = new Date(localTime.replace(" ", "T"));
-  return `${dt.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "short" })} at ${localTime.slice(11)} local time`;
+export function formatWhen(localTime: string, lang: Lang = "en"): string {
+  return msg(lang).localTime(dateLabel(localTime.slice(0, 10), lang, true), time12(localTime.slice(11, 16), lang));
 }

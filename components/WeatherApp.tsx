@@ -1,13 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Units, WeatherReport } from "../src/models/types";
+import { condition, msg } from "../src/i18n/messages";
+import { time12 } from "../src/i18n/time";
+import type { Lang, Units, WeatherReport } from "../src/models/types";
 import { ApiError, explain, fetchWeather } from "../src/ui/api";
 import { rd, shortPlace, skyFor, SKY_COLOR } from "../src/ui/format";
 import { fromHash, parseSearch, queryKey, toHash, type Query } from "../src/ui/query";
-import { DailyRange, Details, HourlyStrip, Report } from "./Panels";
 import { Hero } from "./Hero";
-import { ConnectorPanel, SavedPlaces, type SavedPlace } from "./SideBits";
+import { Alerts, Decisions, Farm } from "./LocalPanels";
+import { DailyRange, Details, HourlyStrip, Report } from "./Panels";
+import { ConnectorPanel, ReportTools, SavedPlaces, type SavedPlace } from "./SideBits";
 
 const REFRESH_MS = 10 * 60 * 1000;
 const MAX_SAVED = 12;
@@ -36,32 +39,57 @@ function validSaved(list: unknown): SavedPlace[] {
     .slice(0, MAX_SAVED);
 }
 
+/** The last good reading per place, so the page still has something to show without a connection. */
+interface Cached {
+  key: string;
+  units: Units;
+  lang: Lang;
+  data: WeatherReport;
+}
+
+function cachedFor(key: string, units: Units, lang: Lang): WeatherReport | null {
+  const c = readStore<Cached | null>("cs.last", null);
+  return c && c.key === key && c.units === units && c.lang === lang && c.data?.now && c.data?.local ? c.data : null;
+}
+
 export function WeatherApp() {
   const [units, setUnits] = useState<Units>("metric");
+  const [lang, setLang] = useState<Lang>("en");
   const [query, setQuery] = useState<Query>({});
   const [label, setLabel] = useState<string | null>(null);
   const [data, setData] = useState<WeatherReport | null>(null);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [offlineFrom, setOfflineFrom] = useState<string | null>(null);
+  const [notice, setNotice] = useState<"locationFail" | "noGeo" | null>(null);
   const [busy, setBusy] = useState(true);
   const [saved, setSaved] = useState<SavedPlace[]>([]);
   const [ready, setReady] = useState(false);
   const [motion, setMotion] = useState(true);
   const inflight = useRef<AbortController | null>(null);
 
-  const load = useCallback(async (q: Query, u: Units, silent = false) => {
+  const load = useCallback(async (q: Query, u: Units, l: Lang, silent = false) => {
     inflight.current?.abort();
     const ctl = new AbortController();
     inflight.current = ctl;
     if (!silent) setBusy(true);
     try {
-      const d = await fetchWeather(q, u, ctl.signal);
+      const d = await fetchWeather(q, u, l, ctl.signal);
       setData(d);
       setErrorStatus(null);
+      setOfflineFrom(null);
       setNotice(null);
+      writeStore("cs.last", { key: queryKey(q), units: u, lang: l, data: d } satisfies Cached);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
-      setErrorStatus(e instanceof ApiError ? e.status : 0);
+      const status = e instanceof ApiError ? e.status : 0;
+      const cached = status === 0 ? cachedFor(queryKey(q), u, l) : null;
+      if (cached) {
+        setData(cached);
+        setOfflineFrom(cached.localTime.slice(11, 16));
+        setErrorStatus(null);
+      } else {
+        setErrorStatus(status);
+      }
     } finally {
       if (inflight.current === ctl) setBusy(false);
     }
@@ -71,35 +99,54 @@ export function WeatherApp() {
   useEffect(() => {
     const fromUrl = fromHash(window.location.hash);
     const storedUnits = readStore<Units>("cs.units", "metric");
+    const storedLang = readStore<Lang>("cs.lang", "en");
     const u: Units = fromUrl.units ?? (storedUnits === "imperial" ? "imperial" : "metric");
+    const l: Lang = fromUrl.lang ?? (storedLang === "ha" ? "ha" : "en");
     const q = fromUrl.query ?? {};
     setUnits(u);
+    setLang(l);
     setQuery(q);
     setSaved(validSaved(readStore<unknown>("cs.places", [])));
     setMotion(readStore<boolean>("cs.motion", true) !== false);
     setReady(true);
-    void load(q, u);
+    void load(q, u, l);
+
+    // Offline support: the page itself opens without a connection after the first visit.
+    if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
     return () => inflight.current?.abort();
   }, [load]);
 
   // Check again every ten minutes without flashing the page.
   useEffect(() => {
     if (!ready) return;
-    const id = setInterval(() => void load(query, units, true), REFRESH_MS);
+    const id = setInterval(() => void load(query, units, lang, true), REFRESH_MS);
     return () => clearInterval(id);
-  }, [ready, query, units, load]);
+  }, [ready, query, units, lang, load]);
 
-  // Keep the address bar, tab title and phone toolbar colour in step with what is on screen.
-  const sky = data ? skyFor(data) : "clear-day";
+  // Try again as soon as the phone is back online.
   useEffect(() => {
+    const again = () => void load(query, units, lang, true);
+    window.addEventListener("online", again);
+    return () => window.removeEventListener("online", again);
+  }, [query, units, lang, load]);
+
+  const m = msg(lang);
+  const sky = data ? skyFor(data) : "clear-day";
+  const currentLabel = label ?? data?.place ?? "";
+
+  // Keep the address bar, tab title, page language and phone toolbar colour in step with the screen.
+  useEffect(() => {
+    document.documentElement.lang = lang;
     if (!data) return;
-    document.title = `${rd(data.now.temp)}${data.units.temp} in ${shortPlace(label ?? data.place)} | ClimaSense`;
+    document.title = `${rd(data.now.temp)}${data.units.temp} ${lang === "ha" ? "a" : "in"} ${shortPlace(currentLabel)} | ClimaSense`;
     try {
-      window.history.replaceState(null, "", toHash(query, units) || window.location.pathname);
+      window.history.replaceState(null, "", toHash(query, units, lang) || window.location.pathname);
     } catch {
       // Some embedded browsers block this; sharing links is a convenience only.
     }
-  }, [data, label, query, units]);
+  }, [data, currentLabel, query, units, lang]);
 
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", SKY_COLOR[sky]);
@@ -110,34 +157,40 @@ export function WeatherApp() {
     if (!q) return;
     setQuery(q);
     setLabel(null);
-    void load(q, units);
+    void load(q, units, lang);
   };
 
   const changeUnits = (u: Units) => {
     if (u === units) return;
     setUnits(u);
     writeStore("cs.units", u);
-    void load(query, u);
+    void load(query, u, lang);
+  };
+
+  const changeLang = (l: Lang) => {
+    if (l === lang) return;
+    setLang(l);
+    writeStore("cs.lang", l);
+    void load(query, units, l);
   };
 
   const locate = () => {
     if (!navigator.geolocation) {
-      setNotice("Your browser can't share your location. Search for a city instead.");
+      setNotice("noGeo");
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (p) => {
         const q = { lat: p.coords.latitude.toFixed(4), lon: p.coords.longitude.toFixed(4) };
         setQuery(q);
-        setLabel("Your location");
-        void load(q, units);
+        setLabel(lang === "ha" ? "Wurina" : "Your location");
+        void load(q, units, lang);
       },
-      () => setNotice("We couldn't get your location. Allow location access for this site, or search for a city instead."),
+      () => setNotice("locationFail"),
       { timeout: 10000 },
     );
   };
 
-  const currentLabel = label ?? data?.place ?? "";
   const isSaved = saved.some((p) => queryKey(p.query) === queryKey(query));
 
   const toggleSave = () => {
@@ -149,7 +202,7 @@ export function WeatherApp() {
   const goSaved = (p: SavedPlace) => {
     setQuery(p.query);
     setLabel(p.label);
-    void load(p.query, units);
+    void load(p.query, units, lang);
   };
 
   const removeSaved = (i: number) => {
@@ -158,19 +211,16 @@ export function WeatherApp() {
     writeStore("cs.places", next);
   };
 
-  const refresh = () => void load(query, units);
+  const refresh = () => void load(query, units, lang);
   const toggleMotion = () => {
     setMotion(!motion);
     writeStore("cs.motion", !motion);
   };
-  const problem = errorStatus === null ? null : explain(errorStatus);
+  const problem = errorStatus === null ? null : explain(errorStatus, lang);
+  const noticeText = offlineFrom ? m.offline(time12(offlineFrom, lang)) : notice ? m.ui[notice] : null;
 
   // One short line for screen readers whenever the weather on screen changes.
-  const status = busy
-    ? "Loading the weather."
-    : data
-      ? `Showing weather for ${shortPlace(currentLabel)}: ${rd(data.now.temp)} degrees, ${data.now.conditions.toLowerCase()}.`
-      : "";
+  const status = busy ? m.ui.statusLoading : data ? m.status(shortPlace(currentLabel), rd(data.now.temp), condition(data.now.conditions, lang).toLowerCase()) : "";
 
   return (
     <div data-sky={sky} className="min-h-dvh">
@@ -178,18 +228,32 @@ export function WeatherApp() {
         {status}
       </p>
       <a href="#report" className="absolute -top-12 left-3 z-10 rounded-lg bg-white px-3 py-2 text-[#122033] focus:top-3">
-        Skip to the report
+        {m.ui.skip}
       </a>
 
-      <Hero data={data} label={currentLabel} busy={busy} units={units} saved={isSaved} motion={motion} onToggleMotion={toggleMotion} onSearch={search} onLocate={locate} onUnits={changeUnits} onToggleSave={toggleSave} />
+      <Hero
+        data={data}
+        label={currentLabel}
+        busy={busy}
+        units={units}
+        lang={lang}
+        saved={isSaved}
+        motion={motion}
+        onToggleMotion={toggleMotion}
+        onSearch={search}
+        onLocate={locate}
+        onUnits={changeUnits}
+        onLang={changeLang}
+        onToggleSave={toggleSave}
+      />
 
       <main aria-busy={busy} className="mx-auto max-w-[1080px] px-4 pb-14 pt-6 sm:px-5">
-        {(problem || notice) && (
+        {(problem || noticeText) && (
           <div role="alert" className="mb-5 rounded-r-xl border-l-4 border-warn bg-panel px-4 py-3">
-            <p className="m-0 mb-1.5">{problem?.message ?? notice}</p>
+            <p className="m-0 mb-1.5">{problem?.message ?? noticeText}</p>
             {problem?.canRetry && (
               <button type="button" onClick={refresh} className="min-h-11 border-0 bg-transparent px-1 font-semibold text-accent underline underline-offset-[3px]">
-                Retry
+                {m.ui.retry}
               </button>
             )}
           </div>
@@ -197,24 +261,31 @@ export function WeatherApp() {
 
         <div className="grid gap-6 min-[900px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-8">
           <div className="grid content-start gap-5">
-            {data ? <Report data={data} onRefresh={refresh} /> : busy ? <p className="m-0 text-[1.2rem] text-ink2">Loading the latest readings.</p> : null}
-            {data && <HourlyStrip hours={data.next6} />}
-            {data && <DailyRange days={data.days} />}
+            {data ? (
+              <Report data={data} lang={lang} onRefresh={refresh} tools={<ReportTools data={data} lang={lang} label={currentLabel} />} />
+            ) : busy ? (
+              <p className="m-0 text-[1.2rem] text-ink2">{m.ui.loading}</p>
+            ) : null}
+            {data && <Alerts data={data} lang={lang} />}
+            {data && <Decisions data={data} lang={lang} />}
+            {data && <HourlyStrip hours={data.next6} lang={lang} />}
+            {data && <DailyRange days={data.days} lang={lang} />}
           </div>
           <aside className="grid content-start gap-5">
-            {data && <Details data={data} />}
-            <SavedPlaces places={saved} current={query} onGo={goSaved} onRemove={removeSaved} />
-            <ConnectorPanel />
+            {data && <Details data={data} lang={lang} />}
+            {data && <Farm data={data} lang={lang} />}
+            <SavedPlaces places={saved} current={query} lang={lang} onGo={goSaved} onRemove={removeSaved} />
+            <ConnectorPanel lang={lang} />
           </aside>
         </div>
       </main>
 
       <footer className="mx-auto max-w-[1080px] px-5 pb-9 text-[.875rem] text-ink2">
-        Live readings from{" "}
+        {m.ui.footerBefore}{" "}
         <a href="https://open-meteo.com" rel="noopener" className="text-inherit">
           Open-Meteo
         </a>
-        . The page checks again every 10 minutes.
+        {m.ui.footerAfter}
       </footer>
     </div>
   );

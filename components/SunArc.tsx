@@ -11,9 +11,11 @@ interface Props {
   isDay: boolean;
   sunrise: string;
   sunset: string;
+  sunriseLabel: string;
+  sunsetLabel: string;
 }
 
-export function SunArc({ info, isDay, sunrise, sunset }: Props) {
+export function SunArc({ info, isDay, sunrise, sunset, sunriseLabel, sunsetLabel }: Props) {
   const [k, setK] = useState(introPlayed ? 1 : 0);
 
   useEffect(() => {
@@ -44,7 +46,7 @@ export function SunArc({ info, isDay, sunrise, sunset }: Props) {
 
   return (
     <figure className="m-0 w-full max-w-[440px] justify-self-end">
-      <svg viewBox="0 0 320 120" role="img" aria-label={`${info.message}. Sunrise ${sunrise}, sunset ${sunset}.`} className="block h-auto w-full overflow-visible">
+      <svg viewBox="0 0 320 120" role="img" aria-label={`${info.message}. ${sunriseLabel} ${sunrise}, ${sunsetLabel} ${sunset}.`} className="block h-auto w-full overflow-visible">
         <line x1="6" y1="104" x2="314" y2="104" stroke="rgba(255,255,255,.45)" strokeWidth="1.5" />
         <path d="M20 104 A140 88 0 0 1 300 104" fill="none" stroke="rgba(255,255,255,.4)" strokeWidth="2" strokeDasharray="2 7" strokeLinecap="round" />
         <path
@@ -75,9 +77,13 @@ export function SunArc({ info, isDay, sunrise, sunset }: Props) {
         </g>
       </svg>
       <figcaption className="mt-1.5 flex flex-wrap justify-between gap-x-2 gap-y-1 text-[.9rem]">
-        <span>Sunrise {sunrise}</span>
+        <span>
+          {sunriseLabel} {sunrise}
+        </span>
         <strong className="text-center font-semibold">{info.message}</strong>
-        <span>Sunset {sunset}</span>
+        <span>
+          {sunsetLabel} {sunset}
+        </span>
       </figcaption>
     </figure>
   );

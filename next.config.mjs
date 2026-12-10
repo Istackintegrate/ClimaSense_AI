@@ -10,6 +10,8 @@ const csp = [
   "frame-ancestors 'none'",
   "base-uri 'none'",
   "form-action 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
 ].join("; ");
 
 /** @type {import('next').NextConfig} */
@@ -32,6 +34,11 @@ const nextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           { key: "Content-Security-Policy", value: csp },
         ],
+      },
+      {
+        // The service worker must always be fresh so updates reach phones quickly.
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
     ];
   },

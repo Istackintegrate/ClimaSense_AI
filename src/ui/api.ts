@@ -1,4 +1,5 @@
-import type { Units, WeatherReport } from "../models/types";
+import { msg } from "../i18n/messages";
+import type { Lang, Units, WeatherReport } from "../models/types";
 import { toApiParams, type Query } from "./query";
 
 export class ApiError extends Error {
@@ -12,17 +13,18 @@ export class ApiError extends Error {
 }
 
 /** Plain-language message and whether trying again could help. */
-export function explain(status: number): { message: string; canRetry: boolean } {
-  if (status === 404) return { message: "We couldn't find that place. Check the spelling or try a nearby city.", canRetry: false };
-  if (status === 429) return { message: "Too many requests. Wait a minute, then tap Retry.", canRetry: true };
-  if (status === 400) return { message: "That search isn't valid. Use a city name of up to 100 characters.", canRetry: false };
-  return { message: "We can't reach the weather service right now. Check your connection, then tap Retry.", canRetry: true };
+export function explain(status: number, lang: Lang = "en"): { message: string; canRetry: boolean } {
+  const e = msg(lang).errors;
+  if (status === 404) return { message: e.notFound, canRetry: false };
+  if (status === 429) return { message: e.tooMany, canRetry: true };
+  if (status === 400) return { message: e.invalid, canRetry: false };
+  return { message: e.other, canRetry: true };
 }
 
-export async function fetchWeather(query: Query, units: Units, signal?: AbortSignal): Promise<WeatherReport> {
+export async function fetchWeather(query: Query, units: Units, lang: Lang, signal?: AbortSignal): Promise<WeatherReport> {
   let res: Response;
   try {
-    res = await fetch(`/api/weather?${toApiParams(query, units)}`, signal ? { signal } : undefined);
+    res = await fetch(`/api/weather?${toApiParams(query, units, lang)}`, signal ? { signal } : undefined);
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
     throw new ApiError(0, "network");

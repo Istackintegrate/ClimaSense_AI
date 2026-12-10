@@ -1,6 +1,6 @@
 import { buildContainer, type Container } from "../../src/container";
 import { loadConfig, type Config } from "../../src/core/config";
-import type { RawForecast } from "../../src/models/types";
+import type { RawAir, RawForecast } from "../../src/models/types";
 
 type Env = Record<string, string | undefined>;
 
@@ -12,10 +12,20 @@ function pad(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-/** A realistic Open-Meteo response for 3 days starting 2026-12-10, "now" being 15:00. */
+export const DAYS = ["03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16"].map((d) => `2026-12-${d}`);
+/** Index of "today" (2026-12-10) in the daily arrays, and of 00:00 today in the hourly arrays. */
+export const TODAY = 7;
+export const H0 = TODAY * 24;
+
+/**
+ * A realistic Open-Meteo response: 7 past days and 7 coming days, "now" being 2026-12-10 15:00.
+ * The three days shown on the page keep fixed values so tests can assert on them.
+ */
 export function rawForecast(over: Partial<RawForecast["current"]> = {}, rain = 10): RawForecast {
   const hours: string[] = [];
-  for (let d = 10; d <= 12; d++) for (let h = 0; h < 24; h++) hours.push(`2026-12-${d}T${pad(h)}:00`);
+  for (const day of DAYS) for (let h = 0; h < 24; h++) hours.push(`${day}T${pad(h)}:00`);
+  const shown = { code: [1, 2, 3], max: [33.1, 32.4, 31.9], min: [17.6, 18.2, 18.9], sum: [0, 0.4, 1.2], prob: [rain, 20, 35], uv: [8.4, 8.1, 7.6] };
+  const daily = (shownValues: (number | null)[], fill: number | null) => DAYS.map((_, i) => (i >= TODAY && i < TODAY + 3 ? shownValues[i - TODAY]! : fill));
   return {
     timezone: "Africa/Lagos",
     current: {
@@ -38,19 +48,32 @@ export function rawForecast(over: Partial<RawForecast["current"]> = {}, rain = 1
       temperature_2m: hours.map((_, i) => 20 + (i % 24) / 2),
       precipitation_probability: hours.map(() => rain),
       weather_code: hours.map(() => 1),
+      apparent_temperature: hours.map((_, i) => 20 + (i % 24) / 2),
+      relative_humidity_2m: hours.map(() => 18),
+      wind_speed_10m: hours.map(() => 10),
+      wind_gusts_10m: hours.map(() => 20),
+      precipitation: hours.map(() => 0),
+      visibility: hours.map(() => 20000),
+      soil_moisture_0_to_1cm: hours.map(() => 0.08),
     },
     daily: {
-      time: ["2026-12-10", "2026-12-11", "2026-12-12"],
-      weather_code: [1, 2, 3],
-      temperature_2m_max: [33.1, 32.4, 31.9],
-      temperature_2m_min: [17.6, 18.2, 18.9],
-      precipitation_sum: [0, 0.4, 1.2],
-      precipitation_probability_max: [rain, 20, 35],
-      sunrise: ["2026-12-10T06:41", "2026-12-11T06:42", "2026-12-12T06:42"],
-      sunset: ["2026-12-10T18:12", "2026-12-11T18:12", "2026-12-12T18:13"],
-      uv_index_max: [8.4, 8.1, 7.6],
+      time: DAYS,
+      weather_code: daily(shown.code, 1) as number[],
+      temperature_2m_max: daily(shown.max, 33) as number[],
+      temperature_2m_min: daily(shown.min, 18) as number[],
+      precipitation_sum: daily(shown.sum, 0) as number[],
+      precipitation_probability_max: daily(shown.prob, 10),
+      sunrise: DAYS.map((d) => `${d}T06:41`),
+      sunset: DAYS.map((d) => `${d}T18:12`),
+      uv_index_max: daily(shown.uv, 8) as number[],
+      sunshine_duration: DAYS.map(() => 39600),
+      shortwave_radiation_sum: DAYS.map(() => 21.5),
     },
   };
+}
+
+export function rawAir(over: Partial<RawAir["current"]> = {}): RawAir {
+  return { current: { time: "2026-12-10T15:00", us_aqi: 42, pm10: 20.4, pm2_5: 8.1, dust: 12, ...over } };
 }
 
 export interface Call {
@@ -71,7 +94,9 @@ const json = (body: unknown, status = 200) =>
 export const katsina = { results: [{ name: "Katsina", admin1: "Katsina", country: "Nigeria", latitude: 12.99, longitude: 7.6 }] };
 
 /** A stand-in for the network: geocoder, forecast and Anthropic each answer from fixtures. */
-export function fakeFetch(opts: { forecast?: RawForecast; geocode?: unknown; anthropic?: Responder; fail?: "forecast" | "geocode" | "all" } = {}): FakeFetch {
+export function fakeFetch(
+  opts: { forecast?: RawForecast; geocode?: unknown; air?: RawAir | "fail"; anthropic?: Responder; fail?: "forecast" | "geocode" | "all" } = {},
+): FakeFetch {
   const calls: Call[] = [];
   const f = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const url = String(input);
@@ -80,6 +105,10 @@ export function fakeFetch(opts: { forecast?: RawForecast; geocode?: unknown; ant
     if (url.startsWith("https://geocoding-api.open-meteo.com/")) {
       if (opts.fail === "geocode") return json({}, 500);
       return json(opts.geocode ?? katsina);
+    }
+    if (url.startsWith("https://air-quality-api.open-meteo.com/")) {
+      if (opts.air === "fail") return json({}, 503);
+      return json(opts.air ?? rawAir());
     }
     if (url.startsWith("https://api.open-meteo.com/")) {
       if (opts.fail === "forecast") return json({}, 500);

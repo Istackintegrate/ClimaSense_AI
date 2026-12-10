@@ -1,0 +1,43 @@
+import { cardText, condition, msg, windowsText } from "../i18n/messages";
+import type { Lang, WeatherReport } from "../models/types";
+import { rd, shortPlace } from "./format";
+
+/** The few lines worth sending to a friend: now, any warning, and today's yes/no answers. */
+export function shareText(d: WeatherReport, lang: Lang, label: string, link: string): string {
+  const m = msg(lang);
+  const lines = [`${shortPlace(label)}: ${rd(d.now.temp)}${d.units.temp}, ${condition(d.now.conditions, lang).toLowerCase()} (${m.ui.feelsLike.toLowerCase()} ${rd(d.now.feelsLike)}°)`];
+  const { heat, air } = d.local;
+  if (heat.level !== "none") lines.push(`${m.heat.level[heat.level]}. ${heat.saferWindows.length ? m.heat.safer(windowsText(heat.saferWindows, lang)) : m.heat.noSafer}`);
+  if (air && (air.usAqi > 100 || air.haze === "heavy" || air.haze === "very_heavy")) lines.push(`${m.air.haze[air.haze]}. ${m.air.tips[0]}`);
+  for (const c of d.local.cards.slice(0, 3)) {
+    const t = cardText(c, lang, d.units);
+    lines.push(`${t.title}: ${t.verdict}`);
+  }
+  lines.push(`ClimaSense ${link}`);
+  return lines.join("\n");
+}
+
+/** What the Listen button reads: the report, then any warning, then the decisions. */
+export function speechText(d: WeatherReport, lang: Lang): string {
+  const m = msg(lang);
+  const parts = [d.summary];
+  const { heat, air } = d.local;
+  if (heat.level !== "none") parts.push(`${m.heat.level[heat.level]}. ${heat.saferWindows.length ? m.heat.safer(windowsText(heat.saferWindows, lang)) : m.heat.noSafer}`);
+  if (air && (air.usAqi > 100 || air.haze === "heavy" || air.haze === "very_heavy")) parts.push(`${m.air.haze[air.haze]}. ${m.air.tips.join(" ")}`);
+  for (const c of d.local.cards) {
+    const t = cardText(c, lang, d.units);
+    parts.push(`${t.title}: ${t.verdict}. ${t.reason}`);
+  }
+  // Read units as words so speech engines do not spell them out.
+  return parts
+    .join(" ")
+    .replace(/°C/g, lang === "ha" ? " digiri" : " degrees")
+    .replace(/°F/g, lang === "ha" ? " digiri F" : " degrees Fahrenheit")
+    .replace(/km\/h/g, lang === "ha" ? " kilomita a awa" : " kilometres per hour")
+    .replace(/µg\/m³/g, "");
+}
+
+/** Only links built here: the WhatsApp share address with the text encoded. */
+export function whatsappLink(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}

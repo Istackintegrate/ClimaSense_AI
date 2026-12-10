@@ -1,6 +1,7 @@
 import { errors } from "../core/errors";
 import type { WeatherInput, WeatherReport } from "../models/types";
-import { coordinatePlace, fetchForecast, geocode, type HttpDeps } from "../repositories/openMeteo";
+import { coordinatePlace, fetchAir, fetchForecast, geocode, type HttpDeps } from "../repositories/openMeteo";
+import { buildLocalAdvice } from "./localAdvice";
 import { buildFacts } from "./facts";
 import type { ReportService } from "./reportService";
 
@@ -28,10 +29,13 @@ export function createWeatherService(deps: WeatherDeps): WeatherService {
         if (!place) throw errors.notFound(`Couldn't find a place called "${name}".`);
       }
 
-      const forecast = await fetchForecast(place.lat, place.lon, input.units, deps.http);
+      const lang = input.lang ?? "en";
+      // Air data is a bonus: if it fails, everything else still works.
+      const [forecast, air] = await Promise.all([fetchForecast(place.lat, place.lon, input.units, deps.http), fetchAir(place.lat, place.lon, deps.http)]);
       const facts = buildFacts(place, forecast, input.units);
-      const report = await deps.report.build(facts, useAI);
-      return { ...facts, summary: report.text, summarySource: report.source, source: "Open-Meteo" };
+      const local = buildLocalAdvice(forecast, air, input.units);
+      const report = await deps.report.build(facts, useAI, lang);
+      return { ...facts, summary: report.text, summarySource: report.source, lang, local, source: "Open-Meteo" };
     },
   };
 }

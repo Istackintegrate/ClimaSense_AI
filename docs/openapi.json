@@ -1,39 +1,121 @@
 {
   "openapi": "3.0.3",
-  "info": { "title": "ClimaSense API", "version": "2.0.0", "description": "Live weather with a plain-language report. Errors always use {\"error\":{\"code\",\"message\"}}." },
+  "info": {
+    "title": "ClimaSense API",
+    "version": "3.0.0",
+    "description": "Live weather, heat and Harmattan dust alerts, everyday decisions and farm advice, in English or Hausa. Times in reports are on the 12-hour clock; raw fields stay HH:MM 24-hour. Errors always use {\"error\":{\"code\",\"message\"}}."
+  },
   "paths": {
     "/api/health": {
-      "get": { "summary": "Liveness check", "responses": { "200": { "description": "Service is up" } } }
+      "get": {
+        "summary": "Liveness check",
+        "responses": {
+          "200": {
+            "description": "Service is up"
+          }
+        }
+      }
     },
     "/api/weather": {
       "get": {
         "summary": "Current weather, 6-hour and 3-day outlook, and a written report",
         "parameters": [
-          { "name": "q", "in": "query", "schema": { "type": "string", "maxLength": 100 }, "description": "City or place. Defaults to Katsina when no place is given. Not allowed together with lat/lon." },
-          { "name": "lat", "in": "query", "schema": { "type": "number", "minimum": -90, "maximum": 90 } },
-          { "name": "lon", "in": "query", "schema": { "type": "number", "minimum": -180, "maximum": 180 } },
-          { "name": "units", "in": "query", "schema": { "type": "string", "enum": ["metric", "imperial"], "default": "metric" } }
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "City or place. Defaults to Katsina when no place is given. Not allowed together with lat/lon."
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          {
+            "name": "units",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "metric",
+                "imperial"
+              ],
+              "default": "metric"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "ha"
+              ],
+              "default": "en"
+            },
+            "description": "Language of the written report: English or Hausa."
+          }
         ],
         "responses": {
-          "200": { "description": "Weather report. summarySource is \"ai\" or \"rules\"." },
-          "400": { "description": "validation_error (unknown or repeated parameter, bad value)" },
-          "404": { "description": "not_found (place does not exist)" },
-          "429": { "description": "rate_limited (60 requests per minute per caller by default). See Retry-After." },
-          "502": { "description": "upstream_unavailable" }
-        }
+          "200": {
+            "description": "Weather report. summarySource is \"ai\" or \"rules\"."
+          },
+          "400": {
+            "description": "validation_error (unknown or repeated parameter, bad value)"
+          },
+          "404": {
+            "description": "not_found (place does not exist)"
+          },
+          "429": {
+            "description": "rate_limited (60 requests per minute per caller by default). See Retry-After."
+          },
+          "502": {
+            "description": "upstream_unavailable"
+          }
+        },
+        "description": "Tracking extras on shared links (utm_*, fbclid, gclid, msclkid, igshid, ref) are ignored; any other unknown parameter is a 400. The response includes `local`: air (US AQI, PM10, PM2.5, dust, haze), heat (max feels-like, level, safer daylight windows), four decision cards (laundry, outdoor, travel, solar) and farm advice (rain last/next 7 days, soil moisture, planting, spraying, drying). Each card has level good|caution|bad, a reason code and values."
       }
     },
     "/api/mcp": {
       "post": {
         "summary": "MCP server for Claude (Streamable HTTP, stateless JSON-RPC 2.0)",
-        "description": "Methods: initialize, ping, tools/list, tools/call. Tools: get_current_weather, get_forecast. Optional Bearer token if MCP_TOKEN is set. Errors use JSON-RPC error objects.",
+        "description": "Methods: initialize, ping, tools/list, tools/call. Tools: get_current_weather, get_forecast, get_local_advice (all accept location or latitude/longitude, units, language). Optional Bearer token if MCP_TOKEN is set. Errors use JSON-RPC error objects.",
         "responses": {
-          "200": { "description": "JSON-RPC response" },
-          "202": { "description": "Notification accepted" },
-          "400": { "description": "Parse error, empty or oversized batch (max 10)" },
-          "401": { "description": "Unauthorized (only when MCP_TOKEN is set)" },
-          "413": { "description": "Body over 20,000 characters" },
-          "429": { "description": "Rate limited (120 per minute per caller by default)" }
+          "200": {
+            "description": "JSON-RPC response"
+          },
+          "202": {
+            "description": "Notification accepted"
+          },
+          "400": {
+            "description": "Parse error, empty or oversized batch (max 10)"
+          },
+          "401": {
+            "description": "Unauthorized (only when MCP_TOKEN is set)"
+          },
+          "413": {
+            "description": "Body over 20,000 characters"
+          },
+          "429": {
+            "description": "Rate limited (120 per minute per caller by default)"
+          }
         }
       }
     }

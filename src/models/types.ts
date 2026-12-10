@@ -1,4 +1,5 @@
 export type Units = "metric" | "imperial";
+export type Lang = "en" | "ha";
 
 export interface Place {
   name: string;
@@ -61,10 +62,60 @@ export interface WeatherFacts {
 
 export type SummarySource = "ai" | "rules";
 
+export type Level = "good" | "caution" | "bad";
+
+/** A yes/no style answer. Text is produced from `reason` and `values` in each language. */
+export interface Card {
+  id: "laundry" | "solar" | "travel" | "outdoor" | "planting" | "spraying" | "drying";
+  level: Level;
+  reason: string;
+  values: Record<string, string | number>;
+}
+
+export interface AirFacts {
+  usAqi: number;
+  pm10: number;
+  pm25: number;
+  dust: number;
+  level: "good" | "moderate" | "sensitive" | "unhealthy" | "very_unhealthy" | "hazardous";
+  haze: "clear" | "light" | "heavy" | "very_heavy";
+}
+
+export interface HeatFacts {
+  maxFeelsLike: number;
+  /** Which day the warning is about: the rest of today, or tomorrow once today's sun is down. */
+  day: "today" | "tomorrow";
+  level: "none" | "caution" | "danger" | "extreme";
+  /** Daylight stretches when it feels below 32°C, as "HH:MM" pairs, rest of today and tomorrow. */
+  saferWindows: { from: string; to: string; day: "today" | "tomorrow" }[];
+}
+
+export interface FarmFacts {
+  soilMoisturePct: number | null;
+  rainPast7: number;
+  rainNext7: number;
+  planting: Card;
+  spraying: Card;
+  drying: Card;
+}
+
+export interface LocalAdvice {
+  air: AirFacts | null;
+  heat: HeatFacts;
+  cards: Card[];
+  farm: FarmFacts;
+}
+
 export interface WeatherReport extends WeatherFacts {
   summary: string;
   summarySource: SummarySource;
+  lang: Lang;
+  local: LocalAdvice;
   source: "Open-Meteo";
+}
+
+export interface RawAir {
+  current: { time: string; us_aqi: number; pm10: number; pm2_5: number; dust: number };
 }
 
 /** Validated request input shared by the web API and the MCP tools. */
@@ -73,6 +124,7 @@ export interface WeatherInput {
   lat?: number;
   lon?: number;
   units: Units;
+  lang?: Lang;
 }
 
 /** The slice of the Open-Meteo forecast response that this app reads. */
@@ -97,6 +149,13 @@ export interface RawForecast {
     temperature_2m: number[];
     precipitation_probability: (number | null)[];
     weather_code: number[];
+    apparent_temperature: number[];
+    relative_humidity_2m: number[];
+    wind_speed_10m: number[];
+    wind_gusts_10m: number[];
+    precipitation: number[];
+    visibility: number[];
+    soil_moisture_0_to_1cm: (number | null)[];
   };
   daily: {
     time: string[];
@@ -108,5 +167,7 @@ export interface RawForecast {
     sunrise: string[];
     sunset: string[];
     uv_index_max: number[];
+    sunshine_duration: number[];
+    shortwave_radiation_sum: number[];
   };
 }

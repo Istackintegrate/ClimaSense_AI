@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { AppError } from "../../src/core/errors";
-import type { WeatherInput } from "../../src/models/types";
+import type { WeatherInput, WeatherReport } from "../../src/models/types";
 import { handleRpc, TOOLS, type McpDeps } from "../../src/services/mcpService";
 import { buildFacts } from "../../src/services/facts";
-import { rawForecast } from "../helpers/fixtures";
+import { rawAir, rawForecast } from "../helpers/fixtures";
+import { buildLocalAdvice } from "../../src/services/localAdvice";
 
 const facts = buildFacts({ name: "Katsina", region: "Katsina", country: "Nigeria", lat: 12.99, lon: 7.6 }, rawForecast(), "metric");
-const report = { ...facts, summary: "s", summarySource: "rules" as const, source: "Open-Meteo" as const };
+const report: WeatherReport = { ...facts, summary: "s", summarySource: "rules", lang: "en", local: buildLocalAdvice(rawForecast(), rawAir({ dust: 305, us_aqi: 987 }), "metric"), source: "Open-Meteo" };
 
-function deps(impl?: (i: WeatherInput) => Promise<typeof report>): McpDeps & { seen: { input: WeatherInput; useAI: boolean }[] } {
+function deps(impl?: (i: WeatherInput) => Promise<WeatherReport>): McpDeps & { seen: { input: WeatherInput; useAI: boolean }[] } {
   const seen: { input: WeatherInput; useAI: boolean }[] = [];
   return {
     seen,
@@ -38,7 +39,7 @@ test("initialize: an unknown version gets the default one", async () => {
 
 test("tools/list: both tools, read-only, with closed schemas", async () => {
   const r = (await handleRpc({ jsonrpc: "2.0", id: 2, method: "tools/list" }, deps())) as Res;
-  assert.deepEqual(r.result.tools.map((t: { name: string }) => t.name), ["get_current_weather", "get_forecast"]);
+  assert.deepEqual(r.result.tools.map((t: { name: string }) => t.name), ["get_current_weather", "get_forecast", "get_local_advice"]);
   for (const t of TOOLS) {
     assert.equal(t.annotations.readOnlyHint, true);
     assert.equal(t.inputSchema.additionalProperties, false);
@@ -59,7 +60,28 @@ test("tools/call: forecast lists six hours and three days", async () => {
   const text: string = r.result.content[0].text;
   assert.match(text, /Next 6 hours:/);
   assert.match(text, /3-day outlook:/);
-  assert.equal(text.split("\n").filter((l) => /^\d\d:00/.test(l)).length, 6);
+  assert.equal(text.split("\n").filter((l) => /^\d{1,2} (AM|PM)/.test(l)).length, 6);
+  assert.match(text, /^4 PM  /m, "hours are on the 12-hour clock");
+});
+
+test("tools/call: local advice covers heat, dust, decisions and farming, with 12-hour times", async () => {
+  const d = deps();
+  const r = (await handleRpc(call("get_local_advice", { location: "Katsina", language: "en" }), d)) as Res;
+  const text: string = r.result.content[0].text;
+  for (const s of ["Heat:", "Air and dust: Heavy Harmattan dust", "index 987", "Cover your nose and mouth", "Dry clothes outside:", "Road travel:", "Solar panels:", "For farmers:", "Planting:", "Spraying crops:", "Drying harvest:"]) {
+    assert.ok(text.includes(s), `missing ${s}`);
+  }
+  assert.ok(text.includes("3:00 PM"));
+  assert.ok(!/\b1[3-9]:\d\d\b|\b2[0-3]:\d\d\b/.test(text), "no 24-hour times");
+  assert.deepEqual(d.seen[0]!.input, { q: "Katsina", units: "metric" });
+  assert.deepEqual(r.result.structuredContent.local.air.haze, "heavy");
+});
+
+test("tools/call: Hausa is passed through to the service", async () => {
+  const d = deps(async () => ({ ...report, lang: "ha" as const }));
+  const r = (await handleRpc(call("get_local_advice", { location: "Kano", language: "ha" }), d)) as Res;
+  assert.equal(d.seen[0]!.input.lang, "ha");
+  assert.match(r.result.content[0].text, /Don manoma/);
 });
 
 test("tools/call: unknown tool is a JSON-RPC error", async () => {

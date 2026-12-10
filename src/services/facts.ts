@@ -44,7 +44,12 @@ export function buildFacts(place: Place, f: RawForecast, units: Units): WeatherF
     });
   }
 
-  const days: DayFact[] = d.time.map((date, i) => ({
+  const today = c.time.slice(0, 10);
+  let t0 = d.time.indexOf(today);
+  if (t0 < 0) t0 = 0;
+  const days: DayFact[] = d.time.slice(t0, t0 + 3).map((date, j) => {
+    const i = t0 + j;
+    return {
     date,
     conditions: describe(d.weather_code[i]!),
     high: d.temperature_2m_max[i]!,
@@ -54,7 +59,8 @@ export function buildFacts(place: Place, f: RawForecast, units: Units): WeatherF
     uvMax: d.uv_index_max[i]!,
     sunrise: d.sunrise[i]!.slice(11, 16),
     sunset: d.sunset[i]!.slice(11, 16),
-  }));
+    };
+  });
 
   return {
     place: [place.name, place.region, place.country].filter(Boolean).join(", "),

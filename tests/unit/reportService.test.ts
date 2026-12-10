@@ -22,12 +22,13 @@ const GOOD =
 
 test("rule report: states the live numbers with units", () => {
   const r = ruleReport(facts);
-  for (const s of ["31.4°C", "29.8°C", "18%", "14.5 km/h", "NE", "33.1°C", "17.6°C", "18:12"]) assert.ok(r.includes(s), `missing ${s}`);
+  for (const s of ["31.4°C", "29.8°C", "18%", "14.5 km/h", "NE", "33.1°C", "17.6°C", "6:12 PM", "3:00 PM"]) assert.ok(r.includes(s), `missing ${s}`);
+  assert.ok(!r.includes("18:12"), "times are on the 12-hour clock");
 });
 
 test("rule report: says so when it is raining now", () => {
   const wet = buildFacts(place, rawForecast({ precipitation: 2.4, weather_code: 63 }), "metric");
-  assert.match(ruleReport(wet), /precipitating now: 2\.4 mm/);
+  assert.match(ruleReport(wet), /raining now: 2\.4 mm/);
 });
 
 test("grounding: numbers from the data pass, including rounding", () => {
@@ -41,16 +42,19 @@ test("grounding: an invented number is caught", () => {
   assert.deepEqual(g.unknown, [41]);
 });
 
-test("grounding: clock times must match the data, and their digits do not excuse other numbers", () => {
+test("grounding: clock times must match the data in 24- or 12-hour form, and their digits do not excuse other numbers", () => {
   assert.equal(checkGrounding("Sunset is at 18:12 and rain is unlikely.", facts).ok, true);
-  const wrongTime = checkGrounding("Sunset is at 19:45.", facts);
+  assert.equal(checkGrounding("Sunset is at 6:12 PM; the next reading is at 4 PM.", facts).ok, true);
+  assert.equal(checkGrounding("Faɗuwar rana 6:12 na yamma.", facts).ok, true);
+  const wrongTime = checkGrounding("Sunset is at 7:45 PM.", facts);
   assert.equal(wrongTime.ok, false);
-  assert.deepEqual(wrongTime.unknown, ["19:45"]);
+  assert.deepEqual(wrongTime.unknown, ["7:45"]);
   assert.equal(checkGrounding("It is 41°C.", facts).ok, false, "41 appears only inside the 06:41 sunrise time");
 });
 
-test("grounding: structural counts like 'next 6 hours' are allowed", () => {
+test("grounding: structural counts like 'next 6 hours' are allowed, in English and Hausa", () => {
   assert.equal(checkGrounding("Over the next 6 hours it stays dry, and the 3-day outlook is mild.", facts).ok, true);
+  assert.equal(checkGrounding("A awa 6 masu zuwa babu ruwa, kwana 3 masu zuwa ma.", facts).ok, true);
 });
 
 test("report: no API key means the rule report and no model call", async () => {
@@ -118,4 +122,15 @@ test("report: once the hourly budget is spent the rule report is used", async ()
   const r = await svc.build(facts, true);
   assert.equal(r.source, "rules");
   assert.equal(ff.calls.length, 0);
+});
+
+test("report: Hausa rule report is grounded, and Hausa AI requests carry the language note", async () => {
+  assert.ok(checkGrounding(ruleReport(facts, "ha"), facts).ok);
+  const ff = fakeFetch({ anthropic: anthropicReply(GOOD) });
+  const { svc } = service({ ANTHROPIC_API_KEY: "k" }, ff);
+  await svc.build(facts, true, "ha");
+  const sent = JSON.parse(String(ff.calls[0]!.init!.body));
+  assert.match(sent.system, /Hausa/);
+  await svc.build(facts, true, "en");
+  assert.equal(ff.calls.length, 2, "each language is cached separately");
 });
