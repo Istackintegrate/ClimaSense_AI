@@ -74,7 +74,7 @@ export function SunArc({ info, isDay, sunrise, sunset }: Props) {
           )}
         </g>
       </svg>
-      <figcaption className="mt-1.5 flex justify-between gap-2 text-[.9rem]">
+      <figcaption className="mt-1.5 flex flex-wrap justify-between gap-x-2 gap-y-1 text-[.9rem]">
         <span>Sunrise {sunrise}</span>
         <strong className="text-center font-semibold">{info.message}</strong>
         <span>Sunset {sunset}</span>

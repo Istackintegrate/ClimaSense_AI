@@ -29,10 +29,10 @@ export function SavedPlaces({ places, current, onGo, onRemove }: SavedProps) {
             const name = shortPlace(p.label);
             return (
               <span key={queryKey(p.query)} className={`inline-flex overflow-hidden rounded-full border bg-paper ${on ? "border-accent" : "border-line"}`}>
-                <button type="button" onClick={() => onGo(p)} className="border-0 bg-transparent px-3 py-[7px]">
+                <button type="button" onClick={() => onGo(p)} aria-current={on ? "true" : undefined} className="min-h-11 border-0 bg-transparent px-3.5">
                   {name}
                 </button>
-                <button type="button" onClick={() => onRemove(i)} aria-label={`Remove ${name}`} className="border-0 bg-transparent py-[7px] pl-1 pr-2.5 text-ink2">
+                <button type="button" onClick={() => onRemove(i)} aria-label={`Remove ${name}`} className="min-h-11 min-w-11 border-0 bg-transparent text-lg text-ink2">
                   &times;
                 </button>
               </span>
@@ -60,17 +60,17 @@ export function ConnectorPanel() {
     } catch {
       ok = false;
     }
-    setLabel(ok ? "Copied" : "Press and hold to copy");
+    setLabel(ok ? "Copied" : "Press and hold the address to copy");
     setTimeout(() => setLabel("Copy"), 2000);
   }
 
   return (
     <details className="rounded-2xl bg-panel px-[18px] py-4">
-      <summary className="cursor-pointer font-semibold">Use ClimaSense in Claude</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Use ClimaSense in Claude</summary>
       <p className="my-2.5 text-[.95rem] text-ink2">Add this address as a custom connector in Claude, then ask for the weather in any city.</p>
       <div className="flex flex-wrap items-center gap-2">
         <code className="min-w-0 flex-[1_1_200px] break-words rounded-lg bg-paper px-2.5 py-2 text-[.85rem]">{url}</code>
-        <button type="button" onClick={copy} className="rounded-lg border border-line bg-panel px-3 py-2 font-semibold">
+        <button type="button" onClick={copy} aria-live="polite" className="min-h-11 rounded-lg border border-line bg-panel px-3 font-semibold">
           {label}
         </button>
       </div>

@@ -25,6 +25,12 @@ test("query: unknown and repeated parameters are rejected", () => {
   bad(() => q("q=a&q=b"), /more than once/);
 });
 
+test("query: tracking extras from shared links are ignored, other unknowns still rejected", () => {
+  assert.deepEqual(q("q=Kano&utm_source=whatsapp&utm_medium=social&fbclid=x&gclid=y&_vercel_share=z&ref=home"), { q: "Kano", units: "metric" });
+  bad(() => q("q=Kano&utm_source=a&admin=1"), /Unknown parameter: admin/);
+  bad(() => q("q=Kano&utmsource=a"), /Unknown parameter/);
+});
+
 test("query: too long, control characters and wrong types are rejected", () => {
   bad(() => q(`q=${"a".repeat(101)}`), /at most 100/);
   bad(() => q("q=Ka%00no"), /not allowed/);

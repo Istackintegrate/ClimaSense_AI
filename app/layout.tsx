@@ -17,7 +17,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="m-0 bg-paper font-sans text-base leading-normal text-ink antialiased">{children}</body>
+      <body className="m-0 bg-paper font-sans text-base leading-normal text-ink antialiased">
+        {children}
+        <noscript>
+          <p className="m-5 rounded-xl bg-panel p-4">ClimaSense needs JavaScript turned on to load the weather.</p>
+        </noscript>
+      </body>
     </html>
   );
 }

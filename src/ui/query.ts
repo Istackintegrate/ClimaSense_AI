@@ -9,6 +9,21 @@ export interface Query {
 
 export const MAX_PLACE_LENGTH = 100;
 
+const COORDS = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/;
+
+/** What someone typed in the search box: "12.99, 7.60" becomes coordinates, anything else a place name. */
+export function parseSearch(text: string): Query | null {
+  const t = text.trim().slice(0, MAX_PLACE_LENGTH);
+  if (!t) return null;
+  const m = COORDS.exec(t);
+  if (m) {
+    const lat = Number(m[1]);
+    const lon = Number(m[2]);
+    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat: lat.toFixed(4), lon: lon.toFixed(4) };
+  }
+  return { q: t };
+}
+
 export function queryKey(q: Query): string {
   if (q.q) return `q:${q.q.toLowerCase()}`;
   if (q.lat !== undefined && q.lon !== undefined) return `c:${Number(q.lat).toFixed(2)},${Number(q.lon).toFixed(2)}`;

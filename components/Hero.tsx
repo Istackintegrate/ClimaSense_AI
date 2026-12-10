@@ -18,8 +18,9 @@ interface Props {
   onToggleSave(): void;
 }
 
+// Every control is at least 44px tall so it is easy to hit on a phone.
 const ghost =
-  "inline-flex items-center gap-1.5 rounded-xl border border-white/40 bg-transparent px-3 py-[9px] text-white hover:bg-white/15";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/60 bg-transparent px-3 py-2 text-white hover:bg-white/15";
 
 export function Hero({ data, label, busy, units, saved, onSearch, onLocate, onUnits, onToggleSave }: Props) {
   const [value, setValue] = useState("");
@@ -35,7 +36,7 @@ export function Hero({ data, label, busy, units, saved, onSearch, onLocate, onUn
   return (
     <header
       data-hero
-      className="rounded-b-[28px] bg-[linear-gradient(170deg,var(--sky-top),var(--sky-bot))] px-5 pb-8 pt-[max(14px,env(safe-area-inset-top))] text-white"
+      className="rounded-b-[28px] bg-[linear-gradient(170deg,var(--sky-top),var(--sky-bot))] px-4 pb-8 pt-[max(14px,env(safe-area-inset-top))] sm:px-5 text-white"
     >
       <div className="mx-auto max-w-[1080px]">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -50,11 +51,14 @@ export function Hero({ data, label, busy, units, saved, onSearch, onLocate, onUn
           <form
             role="search"
             onSubmit={submit}
-            className="order-3 flex min-w-0 flex-[1_1_100%] gap-2 min-[860px]:order-none min-[860px]:ml-3 min-[860px]:max-w-[380px] min-[860px]:flex-[0_1_380px]"
+            className="order-3 flex min-w-0 flex-[1_1_100%] flex-wrap gap-2 min-[860px]:order-none min-[860px]:ml-3 min-[860px]:max-w-[380px] min-[860px]:flex-[0_1_380px]"
           >
             <label htmlFor="place-search" className="sr-only">
               City or place
             </label>
+            <span id="search-hint" className="sr-only">
+              You can also type coordinates, like 12.99, 7.60
+            </span>
             <input
               id="place-search"
               type="search"
@@ -64,14 +68,15 @@ export function Hero({ data, label, busy, units, saved, onSearch, onLocate, onUn
               autoComplete="off"
               enterKeyHint="search"
               maxLength={MAX_PLACE_LENGTH}
-              className="w-0 min-w-0 flex-[1_1_0] rounded-xl border border-white/40 bg-white/15 px-3.5 py-[11px] text-white placeholder:text-white/90 focus:border-white focus:bg-white/25"
+              aria-describedby="search-hint"
+              className="min-h-11 w-0 min-w-0 flex-[1_1_8rem] rounded-xl border-2 border-white bg-white px-3.5 py-2 text-[#122033] placeholder:text-[#4a5a6e]"
             />
-            <button type="submit" className="rounded-xl border-0 bg-white px-4 py-[11px] font-semibold text-[#122033]">
+            <button type="submit" className="min-h-11 rounded-xl border-2 border-white bg-[#122033] px-4 py-2 font-semibold text-white">
               Search
             </button>
           </form>
 
-          <div className="flex items-center gap-2 min-[860px]:ml-auto">
+          <div className="flex flex-wrap items-center gap-2 min-[860px]:ml-auto">
             <button type="button" onClick={onLocate} className={ghost}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="size-[18px]">
                 <circle cx="12" cy="12" r="3" />
@@ -79,14 +84,15 @@ export function Hero({ data, label, busy, units, saved, onSearch, onLocate, onUn
               </svg>
               My location
             </button>
-            <div role="group" aria-label="Units" className="inline-flex overflow-hidden rounded-xl border border-white/40">
+            <div role="group" aria-label="Temperature units" className="inline-flex overflow-hidden rounded-xl border border-white/60">
               {(["metric", "imperial"] as const).map((u) => (
                 <button
                   key={u}
                   type="button"
                   aria-pressed={units === u}
+                  aria-label={u === "metric" ? "Celsius" : "Fahrenheit"}
                   onClick={() => onUnits(u)}
-                  className={`border-0 px-[13px] py-[9px] font-semibold ${units === u ? "bg-white text-[#122033]" : "bg-transparent text-white"}`}
+                  className={`min-h-11 min-w-11 border-0 px-3 py-2 font-semibold ${units === u ? "bg-white text-[#122033]" : "bg-transparent text-white"}`}
                 >
                   {u === "metric" ? "°C" : "°F"}
                 </button>
@@ -100,7 +106,7 @@ export function Hero({ data, label, busy, units, saved, onSearch, onLocate, onUn
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
               <h1 className="m-0 text-[1.35rem] font-semibold tracking-[-0.01em]">{data ? label : busy ? "Checking the weather" : "No weather to show"}</h1>
               {data && (
-                <button type="button" aria-pressed={saved} onClick={onToggleSave} className={`${ghost} px-2.5! py-[5px]! text-[.875rem] ${saved ? "border-white! bg-white/20" : ""}`}>
+                <button type="button" aria-pressed={saved} onClick={onToggleSave} className={`${ghost} text-[.875rem] ${saved ? "border-white! bg-white/20" : ""}`}>
                   {saved ? "Saved" : "Save place"}
                 </button>
               )}
@@ -109,8 +115,9 @@ export function Hero({ data, label, busy, units, saved, onSearch, onLocate, onUn
               <>
                 <p className="mt-0.5 text-[.95rem]">{formatWhen(data.localTime)}</p>
                 <div className="fade mt-2.5 flex items-start transition-opacity">
-                  <span className="text-[clamp(96px,24vw,156px)] font-extralight leading-[.88] tracking-[-0.045em]">{rd(data.now.temp)}</span>
-                  <span className="ml-1 mt-1.5 text-[clamp(28px,7vw,44px)] font-light">{data.units.temp}</span>
+                  <span className="sr-only">Temperature </span>
+                  <span className="text-[clamp(5rem,24vw,9.75rem)] font-extralight leading-[.88] tracking-[-0.045em]">{rd(data.now.temp)}</span>
+                  <span className="ml-1 mt-1.5 text-[clamp(1.75rem,7vw,2.75rem)] font-light">{data.units.temp}</span>
                 </div>
                 <p className="fade mt-2.5 text-2xl font-medium tracking-[-0.01em] transition-opacity">{data.now.conditions}</p>
                 <div className="mt-3.5 flex flex-wrap gap-x-7 gap-y-2">

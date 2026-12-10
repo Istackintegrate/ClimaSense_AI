@@ -23,9 +23,18 @@ function build(raw: { q?: unknown; lat?: unknown; lon?: unknown; units?: unknown
   return out;
 }
 
+/**
+ * Extras that link shorteners, ads, social apps and hosting add to shared links. They carry no
+ * meaning for this API, so they are dropped instead of breaking the link. Anything else unknown
+ * is still rejected.
+ */
+const IGNORED_PARAM = /^(?:utm_[a-z_]{1,30}|fbclid|gclid|msclkid|igshid|ref|_vercel_share|_rsc)$/;
+
 /** GET /api/weather?q=Katsina&units=metric  or  ?lat=12.99&lon=7.6 */
 export function parseWeatherQuery(params: URLSearchParams): WeatherInput {
-  const p = strictParams(params, ["q", "lat", "lon", "units"]);
+  const kept = new URLSearchParams();
+  for (const [k, v] of params) if (!IGNORED_PARAM.test(k)) kept.append(k, v);
+  const p = strictParams(kept, ["q", "lat", "lon", "units"]);
   return build(p);
 }
 

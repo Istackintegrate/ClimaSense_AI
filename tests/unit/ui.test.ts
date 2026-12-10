@@ -4,7 +4,7 @@ import type { WeatherReport } from "../../src/models/types";
 import { buildFacts } from "../../src/services/facts";
 import { arcPoint, duration, mins, shortPlace, skyFor, sunInfo, uvLabel, windArrowDegrees } from "../../src/ui/format";
 import { explain } from "../../src/ui/api";
-import { fromHash, queryKey, toApiParams, toHash } from "../../src/ui/query";
+import { fromHash, parseSearch, queryKey, toApiParams, toHash } from "../../src/ui/query";
 import { rawForecast } from "../helpers/fixtures";
 
 const place = { name: "Katsina", region: "Katsina", country: "Nigeria", lat: 12.99, lon: 7.6 };
@@ -65,6 +65,15 @@ test("query: a hostile address-bar value cannot smuggle anything through", () =>
   assert.equal(fromHash(`#q=${"a".repeat(500)}`).query!.q!.length, 100);
   assert.equal(fromHash("#lat=abc&lon=2").query, null);
   assert.equal(fromHash("#u=kelvin").units, null);
+});
+
+test("search box: coordinates are recognised, everything else is a place name", () => {
+  assert.deepEqual(parseSearch("12.99, 7.6"), { lat: "12.9900", lon: "7.6000" });
+  assert.deepEqual(parseSearch(" -33.9 18.42 "), { lat: "-33.9000", lon: "18.4200" });
+  assert.deepEqual(parseSearch("Kano, NG"), { q: "Kano, NG" });
+  assert.deepEqual(parseSearch("95, 10"), { q: "95, 10" }, "out of range stays text so the API explains it");
+  assert.equal(parseSearch("   "), null);
+  assert.equal(parseSearch("a".repeat(300))!.q!.length, 100);
 });
 
 test("errors: each failure gets a plain message and the right retry advice", () => {

@@ -22,7 +22,7 @@
   --accent: #0b6bcb;
   --warn: #b3261e;
   --focus: #0b6bcb;
-  --sky-top: #3a87d8;
+  --sky-top: #2a68b0;
   --sky-bot: #1b4e8c;
 }
 
@@ -39,8 +39,8 @@
   }
 }
 
-[data-sky="clear-day"] { --sky-top: #3a87d8; --sky-bot: #1b4e8c; }
-[data-sky="cloud-day"] { --sky-top: #6f8196; --sky-bot: #3d4b5c; }
+[data-sky="clear-day"] { --sky-top: #2a68b0; --sky-bot: #1b4e8c; }
+[data-sky="cloud-day"] { --sky-top: #56677a; --sky-bot: #3d4b5c; }
 [data-sky="rain"] { --sky-top: #4a6177; --sky-bot: #243342; }
 [data-sky="night"] { --sky-top: #1c2a52; --sky-bot: #0c1430; }
 
@@ -50,6 +50,14 @@
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* Long place names and big text zoom wrap instead of pushing the page sideways. */
+  h1, h2, p, dd, dt, code { overflow-wrap: anywhere; }
+}
+
+/* Windows high-contrast mode: keep bars and tracks visible. */
+@media (forced-colors: active) {
+  [data-bar], [data-track] { forced-color-adjust: none; background: CanvasText !important; }
+  [data-track-bg] { border: 1px solid CanvasText; }
 }
 
 [data-hero] { --focus: #ffe08a; }

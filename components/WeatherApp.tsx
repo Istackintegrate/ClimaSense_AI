@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Units, WeatherReport } from "../src/models/types";
 import { ApiError, explain, fetchWeather } from "../src/ui/api";
 import { rd, shortPlace, skyFor, SKY_COLOR } from "../src/ui/format";
-import { fromHash, queryKey, toHash, type Query } from "../src/ui/query";
+import { fromHash, parseSearch, queryKey, toHash, type Query } from "../src/ui/query";
 import { DailyRange, Details, HourlyStrip, Report } from "./Panels";
 import { Hero } from "./Hero";
 import { ConnectorPanel, SavedPlaces, type SavedPlace } from "./SideBits";
@@ -104,7 +104,8 @@ export function WeatherApp() {
   }, [sky]);
 
   const search = (value: string) => {
-    const q = { q: value };
+    const q = parseSearch(value);
+    if (!q) return;
     setQuery(q);
     setLabel(null);
     void load(q, units);
@@ -158,20 +159,30 @@ export function WeatherApp() {
   const refresh = () => void load(query, units);
   const problem = errorStatus === null ? null : explain(errorStatus);
 
+  // One short line for screen readers whenever the weather on screen changes.
+  const status = busy
+    ? "Loading the weather."
+    : data
+      ? `Showing weather for ${shortPlace(currentLabel)}: ${rd(data.now.temp)} degrees, ${data.now.conditions.toLowerCase()}.`
+      : "";
+
   return (
     <div data-sky={sky} className="min-h-dvh">
+      <p role="status" className="sr-only">
+        {status}
+      </p>
       <a href="#report" className="absolute -top-12 left-3 z-10 rounded-lg bg-white px-3 py-2 text-[#122033] focus:top-3">
         Skip to the report
       </a>
 
       <Hero data={data} label={currentLabel} busy={busy} units={units} saved={isSaved} onSearch={search} onLocate={locate} onUnits={changeUnits} onToggleSave={toggleSave} />
 
-      <main className="mx-auto max-w-[1080px] px-5 pb-14 pt-6">
+      <main aria-busy={busy} className="mx-auto max-w-[1080px] px-4 pb-14 pt-6 sm:px-5">
         {(problem || notice) && (
           <div role="alert" className="mb-5 rounded-r-xl border-l-4 border-warn bg-panel px-4 py-3">
             <p className="m-0 mb-1.5">{problem?.message ?? notice}</p>
             {problem?.canRetry && (
-              <button type="button" onClick={refresh} className="border-0 bg-transparent py-1 font-semibold text-accent underline underline-offset-[3px]">
+              <button type="button" onClick={refresh} className="min-h-11 border-0 bg-transparent px-1 font-semibold text-accent underline underline-offset-[3px]">
                 Retry
               </button>
             )}
