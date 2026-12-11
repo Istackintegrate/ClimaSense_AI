@@ -13,6 +13,7 @@ import { Alerts, Decisions, Farm } from "./LocalPanels";
 import { DailyRange, Details, HourlyStrip, Report } from "./Panels";
 import { ConnectorPanel, ReportTools, SavedPlaces, type SavedPlace } from "./SideBits";
 import { Subscribe } from "./Subscribe";
+import { Health } from "./Health";
 import { SUBSCRIBE_TEXT } from "../src/i18n/subscribe";
 
 const REFRESH_MS = 10 * 60 * 1000;
@@ -321,6 +322,7 @@ export function WeatherApp() {
               </div>
             ) : null}
             {data && <Alerts key={`a-${readingKey}`} data={data} lang={lang} />}
+            {data && <Health key={`hl-${readingKey}`} data={data} lang={lang} />}
             {data && <Decisions key={`d-${readingKey}`} data={data} lang={lang} />}
             {data && <HourlyStrip key={`h-${readingKey}`} hours={data.next6} lang={lang} />}
             {data && <DailyRange key={`w-${readingKey}`} days={data.days} lang={lang} />}

@@ -2,6 +2,7 @@ import { AppError } from "../core/errors";
 import type { WeatherInput, WeatherReport } from "../models/types";
 import { cardText, condition, direction, msg, time12, windowsText } from "../i18n/messages";
 import { hour12 } from "../i18n/time";
+import { coldLine, groupLines, HEALTH_TEXT } from "../i18n/health";
 import { parseToolArguments } from "../schemas/weather";
 
 export const DEFAULT_PROTOCOL = "2025-03-26";
@@ -51,7 +52,7 @@ export const TOOLS = [
   {
     name: "get_local_advice",
     description:
-      "Practical advice for the day from live readings: heat safety with cooler hours, Harmattan dust and air quality, yes/no answers for drying clothes, outdoor work, road travel and solar panels, and farming advice (planting, spraying, drying harvest, rain last and next 7 days, soil moisture). Built for Northern Nigeria and the Sahel, works anywhere.",
+      "Practical advice for the day from live readings: health (who should stay indoors in cold, heat or dust, advice for people who are ill, elderly, children, asthma, sickle cell, heart, pregnancy, seasonal health tips), heat safety with cooler hours, Harmattan dust and air quality, yes/no answers for drying clothes, outdoor work, road travel and solar panels, and farming advice (planting, spraying, drying harvest, rain last and next 7 days, soil moisture). Built for Northern Nigeria and the Sahel, works anywhere.",
     inputSchema: { type: "object", properties: LOCATION_PROPS, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
@@ -104,6 +105,13 @@ function adviceText(d: WeatherReport): string {
     out.push(`\n${m.ui.airTitle}: ${m.air.haze[air.haze]}. ${m.air.body(m.air.level[air.level], air.usAqi, air.dust)}`);
     if (air.usAqi > 100 || air.haze === "heavy" || air.haze === "very_heavy") out.push(...m.air.tips.map((x) => `- ${x}`));
   }
+  const ht = HEALTH_TEXT[L];
+  const health = d.local.health;
+  const hc = coldLine(health, d.units, L);
+  out.push(`\n${ht.title}:`);
+  if (health.stayIndoors.needed) out.push(`${ht.stayTitle.toUpperCase()}.`, ...(hc && health.stayIndoors.reasons.includes("cold") ? [hc] : []), ...health.stayIndoors.reasons.map((r) => ht.stay[r]));
+  else if (hc) out.push(hc);
+  out.push(...groupLines(health, L).map((g) => `- ${g.title}: ${g.text}`), ...health.tips.map((x) => `* ${ht.tip[x]}`), ht.note);
   out.push(`\n${m.ui.decisions}:`, ...cards.map(line));
   out.push(
     `\n${m.ui.farmTitle}:`,

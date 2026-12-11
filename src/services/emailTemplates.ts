@@ -2,6 +2,7 @@ import { cardText, condition, msg, windowsText } from "../i18n/messages";
 import { time12 } from "../i18n/time";
 import type { Email } from "../repositories/mailer";
 import type { Lang, WeatherReport } from "../models/types";
+import { coldLine, groupLines, HEALTH_TEXT } from "../i18n/health";
 import { dateLabel, rd } from "../ui/format";
 
 type Body = Omit<Email, "to" | "headers">;
@@ -92,6 +93,14 @@ export function morningEmail(d: WeatherReport, lang: Lang, place: string, siteLi
   if (air && dusty) alerts.push({ title: m.air.haze[air.haze], lines: [m.air.body(m.air.level[air.level], air.usAqi, air.dust), ...m.air.tips.slice(0, 2)] });
 
   const decisions = [...cards, farm.planting, farm.spraying].map((c) => ({ c, txt: cardText(c, lang, u) }));
+  const ht = HEALTH_TEXT[lang];
+  const health = d.local.health;
+  const healthCold = coldLine(health, u, lang);
+  const healthLines = [
+    ...(health.stayIndoors.needed ? [`${ht.stayTitle}.`, ...(healthCold && health.stayIndoors.reasons.includes("cold") ? [healthCold] : []), ...health.stayIndoors.reasons.map((r) => ht.stay[r])] : healthCold ? [healthCold] : []),
+    ...groupLines(health, lang).slice(0, 4).map((g) => `${g.title}: ${g.text}`),
+    ...health.tips.slice(0, 2).map((x) => ht.tip[x]),
+  ];
   const headline = alerts[0]?.title ?? null;
   const subject = t.morningSubject(place, `${rd(d.now.temp)}${u.temp}`, cond.toLowerCase(), headline);
   const day = dateLabel(d.localTime.slice(0, 10), lang, true);
@@ -103,6 +112,9 @@ export function morningEmail(d: WeatherReport, lang: Lang, place: string, siteLi
     d.summary,
     "",
     ...alerts.flatMap((a) => [`⚠ ${a.title}`, ...a.lines.map((l) => `- ${l}`), ""]),
+    `${ht.title}:`,
+    ...healthLines.map((l) => `- ${l}`),
+    "",
     `${m.ui.decisions}:`,
     ...decisions.map(({ c, txt }) => `${LEVEL_MARK[c.level]} ${txt.title}: ${txt.verdict}. ${txt.reason}`),
     "",
@@ -126,6 +138,9 @@ ${alerts
       .join("")}</div>`,
   )
   .join("")}
+<div style="border:2px solid ${health.stayIndoors.needed ? "#1d4ed8" : "#e5e7eb"};border-radius:12px;padding:12px 14px;margin:0 0 12px;background:${health.stayIndoors.needed ? "#eff6ff" : "#fff"}"><p style="margin:0 0 6px;font-weight:600">&#10084; ${esc(ht.title)}</p>${healthLines
+      .map((l, n) => `<p style="margin:0 0 4px;font-size:15px${n === 0 && health.stayIndoors.needed ? ";font-weight:700" : ""}">${esc(l)}</p>`)
+      .join("")}<p style="margin:6px 0 0;font-size:12px;color:#4a5a6e">${esc(ht.note)}</p></div>
 <p style="margin:16px 0 6px;font-weight:600">${esc(m.ui.decisions)}</p>
 ${decisions
   .map(

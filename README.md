@@ -64,6 +64,17 @@ Built to work for everyone: colour contrast at least 4.5:1 (search box is solid 
 
 All advice is plain rules on the live data in `src/services/localAdvice.ts`, covered by tests, so it never invents values.
 
+## Health and weather
+
+`src/services/healthAdvice.ts` turns the readings into health guidance (general advice, never a diagnosis):
+
+- **Stay-indoors banner** when someone vulnerable should not go out: cold (feels below 12°C in the next 24 hours, with the coldest time), dangerous heat, or unhealthy air (AQI over 150). The cold message names people who are ill, elderly, caring for a baby, or who can't bear the cold.
+- **Who should take care today**: people who are ill, older people, babies and young children, asthma or chest problems, sickle cell, heart problems and pregnancy, each with the reason (cold, chilly, heat, dust).
+- **Health tips** that rotate on the page every 8 seconds (pause, previous, next; still under reduced motion), matched to now (cold, heat, dust, dry air, rain) and, in the Sahel, the season (Harmattan, hot season, rains).
+- Cold levels (feels-like): under 18°C chilly, 12°C cold, 5°C very cold, -10°C dangerous.
+
+The same advice is in the morning email, the read-aloud, WhatsApp sharing and the `get_local_advice` connector tool.
+
 ## Morning weather by email
 
 Anyone can subscribe on the page: email, time (5, 6 or 7 AM), and the place, units and language they are viewing.

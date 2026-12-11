@@ -1,3 +1,4 @@
+import { healthFacts } from "./healthAdvice";
 import type { AirFacts, Card, FarmFacts, HeatFacts, LocalAdvice, RawAir, RawForecast, Units } from "../models/types";
 
 /**
@@ -192,10 +193,11 @@ export function farmFacts(f: RawForecast, units: Units): FarmFacts {
   return { soilMoisturePct: typeof soil === "number" ? Math.round(soil * 100) : null, rainPast7, rainNext7, planting, spraying, drying };
 }
 
-export function buildLocalAdvice(f: RawForecast, rawAir: RawAir | null, units: Units): LocalAdvice {
+export function buildLocalAdvice(f: RawForecast, rawAir: RawAir | null, units: Units, place: { lat: number; lon: number } = { lat: 0, lon: 0 }): LocalAdvice {
   const air = airFacts(rawAir);
   const heat = heatFacts(f, units);
   return {
+    health: healthFacts(f, units, air, heat, place),
     air,
     heat,
     cards: [laundryCard(f, air), outdoorCard(heat, air), travelCard(f, air, units), solarCard(f, air)],

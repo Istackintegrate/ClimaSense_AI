@@ -123,3 +123,16 @@ test("ping works and malformed messages are invalid requests", async () => {
     assert.equal(r.error!.code, -32600, JSON.stringify(bad));
   }
 });
+
+test("tools/call: local advice includes the health section with the stay-indoors line when needed", async () => {
+  const raw = rawForecast({ apparent_temperature: 20 });
+  for (let h = 26; h <= 30; h++) raw.hourly.apparent_temperature[7 * 24 + h] = 8;
+  const local = buildLocalAdvice(raw, rawAir(), "metric", { lat: 12.99, lon: 7.6 });
+  const d = deps(async () => ({ ...report, local }));
+  const r = (await handleRpc(call("get_local_advice", { location: "Katsina" }), d)) as Res;
+  const text: string = r.result.content[0].text;
+  assert.match(text, /Health and weather:/);
+  assert.match(text, /STAY INDOORS IF YOU CAN/);
+  assert.match(text, /It will feel as cold as 8°C at 2:00 AM tomorrow/);
+  assert.match(text, /People with sickle cell: Cold can trigger a crisis/);
+});

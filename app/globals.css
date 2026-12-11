@@ -124,3 +124,10 @@
   .cs-skeleton { background: var(--line); }
   .cs-draw { stroke-dashoffset: 0; }
 }
+
+/* Health section */
+@keyframes cs-pulse-draw { from { stroke-dashoffset: 140; } to { stroke-dashoffset: 0; } }
+@keyframes cs-house { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.cs-pulse { stroke-dasharray: 140; animation: cs-pulse-draw 1.2s ease-out both; }
+.cs-house { animation: cs-house 1.4s ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) { .cs-pulse { stroke-dasharray: none; } }

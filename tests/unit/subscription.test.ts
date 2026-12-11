@@ -323,3 +323,14 @@ test("postgres repo: runs migrations once and keeps user values out of the SQL",
   await repo.listActive(10, "abc");
   assert.deepEqual(calls[calls.length - 1]!.params, ["abc", 10]);
 });
+
+test("email: the morning email carries the health section and the stay-indoors warning", () => {
+  const raw = rawForecast({ apparent_temperature: 20 });
+  for (let h = 26; h <= 30; h++) raw.hourly.apparent_temperature[7 * 24 + h] = 8;
+  const d = { ...report(), local: buildLocalAdvice(raw, rawAir(), "metric", { lat: 12.99, lon: 7.6 }) };
+  const en = morningEmail(d, "en", "Katsina", "https://x.test/", "https://x.test/u");
+  assert.match(en.text, /Health and weather:\n- Stay indoors if you can\.\n- It will feel as cold as 8°C/);
+  assert.match(en.html, /Stay indoors if you can/);
+  const ha = morningEmail({ ...d, lang: "ha" }, "ha", "Katsina", "https://x.test/", "https://x.test/u");
+  assert.match(ha.text, /Lafiya da yanayi:\n- Zauna a gida idan zai yiwu/);
+});

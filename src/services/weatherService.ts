@@ -33,7 +33,7 @@ export function createWeatherService(deps: WeatherDeps): WeatherService {
       // Air data is a bonus: if it fails, everything else still works.
       const [forecast, air] = await Promise.all([fetchForecast(place.lat, place.lon, input.units, deps.http), fetchAir(place.lat, place.lon, deps.http)]);
       const facts = buildFacts(place, forecast, input.units);
-      const local = buildLocalAdvice(forecast, air, input.units);
+      const local = buildLocalAdvice(forecast, air, input.units, { lat: place.lat, lon: place.lon });
       const report = await deps.report.build(facts, useAI, lang);
       return { ...facts, summary: report.text, summarySource: report.source, lang, local, source: "Open-Meteo" };
     },

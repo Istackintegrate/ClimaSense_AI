@@ -99,11 +99,31 @@ export interface FarmFacts {
   drying: Card;
 }
 
+export type HealthGroup = "ill" | "elderly" | "children" | "breathing" | "sickle" | "heart" | "pregnant";
+export type HealthReason = "cold" | "cool" | "heat" | "air";
+export type HealthTip =
+  | "warm_layers" | "warm_drinks" | "cover_head" | "check_neighbours"
+  | "water_often" | "shade_midday" | "light_clothes"
+  | "mask_dust" | "close_windows" | "inhaler_ready"
+  | "dry_skin" | "nosebleed" | "eyes_dust" | "fever_neck"
+  | "mosquito_net" | "clean_water" | "see_health_worker";
+
+export interface HealthFacts {
+  /** How cold it will feel at the coldest point in the next 24 hours. */
+  cold: { level: "none" | "cool" | "cold" | "very_cold" | "severe"; minFeelsLike: number; at: string; day: "today" | "tomorrow" };
+  /** Shown as a banner when someone vulnerable should not go out. */
+  stayIndoors: { needed: boolean; reasons: ("cold" | "heat" | "air")[] };
+  groups: { id: HealthGroup; reasons: HealthReason[] }[];
+  /** Tips for now and for the season, shown one at a time on the page. */
+  tips: HealthTip[];
+}
+
 export interface LocalAdvice {
   air: AirFacts | null;
   heat: HeatFacts;
   cards: Card[];
   farm: FarmFacts;
+  health: HealthFacts;
 }
 
 export interface WeatherReport extends WeatherFacts {
