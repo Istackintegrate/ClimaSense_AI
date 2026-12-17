@@ -11,7 +11,7 @@ import { fromHash, parseSearch, queryKey, toHash, type Query } from "../src/ui/q
 import { Hero } from "./Hero";
 import { Alerts, Decisions, Farm } from "./LocalPanels";
 import { DailyRange, Details, HourlyStrip, Report } from "./Panels";
-import { ConnectorPanel, ReportTools, SavedPlaces, type SavedPlace } from "./SideBits";
+import { ReportTools, SavedPlaces, type SavedPlace } from "./SideBits";
 import { Subscribe } from "./Subscribe";
 import { Health } from "./Health";
 import { useSettings } from "./shell/Settings";
@@ -334,7 +334,6 @@ export function WeatherApp() {
             {data && <Subscribe lang={lang} units={units} query={query} place={shortPlace(currentLabel)} />}
             {data && <Farm key={`f-${readingKey}`} data={data} lang={lang} />}
             <SavedPlaces places={saved} current={query} lang={lang} onGo={goSaved} onRemove={removeSaved} />
-            <ConnectorPanel lang={lang} />
           </aside>
         </div>
       </main>

@@ -11,7 +11,7 @@ const OFFER = [
   { title: "Climate and health", text: "Stay-indoors warnings and advice for people who are ill, older people, babies, pregnant women and people with asthma, sickle cell or heart conditions." },
   { title: "Hausa first", text: "Every screen, alert and email in Hausa and English, with read-aloud for people who don't read easily." },
   { title: "Built for weak connections", text: "Installs like an app, opens offline with the last reading, shares to WhatsApp, and sends a free morning email." },
-  { title: "Inside AI assistants", text: "A live connector lets Claude answer weather, farm and health questions from the same verified data." },
+  { title: "Open data, ready to plug in", text: "The same verified weather, farm and health readings are available to partner systems and AI assistants through a documented connection." },
 ];
 
 const WAYS = [
