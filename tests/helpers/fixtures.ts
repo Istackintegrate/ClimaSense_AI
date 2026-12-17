@@ -68,6 +68,7 @@ export function rawForecast(over: Partial<RawForecast["current"]> = {}, rain = 1
       uv_index_max: daily(shown.uv, 8) as number[],
       sunshine_duration: DAYS.map(() => 39600),
       shortwave_radiation_sum: DAYS.map(() => 21.5),
+      et0_fao_evapotranspiration: DAYS.map(() => 5.2),
     },
   };
 }

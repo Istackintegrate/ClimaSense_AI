@@ -185,6 +185,23 @@ const en: Messages = {
         now: () => "Calm and dry: a good time to spray.",
       },
     },
+    irrigation: {
+      title: "Watering crops",
+      reasons: {
+        enough_rain: () => "Expected rain covers what crops will lose this week. No extra watering needed.",
+        light_deficit: (v, u) => `Crops will be about ${v.deficit} ${u.precip} short of water this week. Water lightly in the morning or evening.`,
+        deficit: (v, u) => `Crops will lose about ${v.et0} ${u.precip} this week and rain won't cover it (${v.deficit} ${u.precip} short). Water dry-season crops regularly and mulch the soil.`,
+      },
+    },
+    livestock: {
+      title: "Livestock heat",
+      reasons: {
+        normal: () => "No heat stress for cattle, goats or poultry.",
+        alert: (v) => `Mild heat stress (index ${v.thi}). Give shade and plenty of clean water at midday.`,
+        danger: (v) => `Heat stress (index ${v.thi}). Graze early and late, keep animals in shade at midday, and give extra water.`,
+        emergency: (v) => `Severe heat stress (index ${v.thi}). Don't move or work animals in the heat; shade and water all day.`,
+      },
+    },
     drying: {
       title: "Drying harvest",
       reasons: {
@@ -333,6 +350,23 @@ const ha: Messages = {
         wind: (v, u) => `Iska ta yi ƙarfi (${v.wind} ${u.speed}). Maganin zai watse.`,
         heat: () => "Zafi yanzu. Fesa da sassafe ko da yamma.",
         now: () => "Babu iska sosai kuma babu ruwa: lokaci mai kyau na fesawa.",
+      },
+    },
+    irrigation: {
+      title: "Ban ruwa ga amfanin gona",
+      reasons: {
+        enough_rain: () => "Ruwan da ake sa rai zai isa abin da amfanin gona zai rasa a makon nan. Ba a buƙatar ƙarin ban ruwa.",
+        light_deficit: (v, u) => `Amfanin gona zai rasa ruwa kusan ${v.deficit} ${u.precip} a makon nan. Yi ban ruwa kaɗan da safe ko da yamma.`,
+        deficit: (v, u) => `Amfanin gona zai rasa ruwa kusan ${v.et0} ${u.precip} a makon nan, ruwan sama ba zai isa ba (gibin ${v.deficit} ${u.precip}). Yi ban ruwa akai-akai ga amfanin rani, ka rufe ƙasa da ciyawa.`,
+      },
+    },
+    livestock: {
+      title: "Zafi ga dabbobi",
+      reasons: {
+        normal: () => "Babu matsalar zafi ga shanu, awaki ko kaji.",
+        alert: (v) => `Zafi kaɗan ga dabbobi (ma'auni ${v.thi}). Ba su inuwa da ruwa mai tsabta da tsakar rana.`,
+        danger: (v) => `Zafi ga dabbobi (ma'auni ${v.thi}). Yi kiwo da sassafe da yamma, a ajiye su a inuwa da tsakar rana, a ƙara musu ruwa.`,
+        emergency: (v) => `Zafi mai tsanani ga dabbobi (ma'auni ${v.thi}). Kada a yi tafiya ko aiki da su cikin zafi; inuwa da ruwa duk yini.`,
       },
     },
     drying: {

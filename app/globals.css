@@ -1,7 +1,13 @@
 @import "tailwindcss";
 
 /* Colours are variables so the sky can change with the weather and the page can follow light/dark mode. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
+  --color-panel-solid: var(--panel-solid);
+  --color-frost: var(--frost);
+  --color-sun: var(--sun);
+  --font-display: var(--font-serif-face), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --color-ink: var(--ink);
   --color-ink2: var(--ink-2);
   --color-paper: var(--paper);
@@ -13,30 +19,21 @@
 }
 
 :root {
-  color-scheme: light dark;
-  --ink: #122033;
-  --ink-2: #4a5a6e;
-  --paper: #f2f5f9;
-  --panel: #ffffff;
-  --line: #dde4ec;
-  --accent: #0b6bcb;
-  --warn: #b3261e;
-  --focus: #0b6bcb;
+  color-scheme: dark;
+  /* "Harmattan sky": the original ClimaSense blues, deepened into a cool night palette. */
+  --ink: #eef4ff;
+  --ink-2: #b4c5e2;
+  --paper: #0a1330;
+  --panel: rgba(255, 255, 255, 0.065);
+  --panel-solid: #13224a;
+  --line: rgba(196, 216, 255, 0.16);
+  --accent: #8ec5ff;
+  --warn: #ffb4a8;
+  --focus: #ffe08a;
   --sky-top: #2a68b0;
   --sky-bot: #1b4e8c;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #e8eef6;
-    --ink-2: #9fb0c4;
-    --paper: #0d141d;
-    --panel: #16202c;
-    --line: #243242;
-    --accent: #6db3ff;
-    --warn: #ff9a92;
-    --focus: #6db3ff;
-  }
+  --frost: #dcecff;
+  --sun: #ffd36b;
 }
 
 [data-sky="clear-day"] { --sky-top: #2a68b0; --sky-bot: #1b4e8c; }
@@ -60,7 +57,20 @@
   [data-track-bg] { border: 1px solid CanvasText; }
 }
 
-[data-hero] { --focus: #ffe08a; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+[data-hero] { text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+
+/* The page itself is the sky: deep indigo with a faint frost glow at the top. */
+html { background: #081026; }
+body {
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(142, 197, 255, .18), transparent 60%),
+    radial-gradient(900px 500px at 95% 0%, rgba(120, 140, 255, .14), transparent 60%),
+    linear-gradient(180deg, #0c1838 0%, #0a1330 45%, #081026 100%);
+  min-height: 100dvh;
+}
+
+/* Frosted glass for every panel. */
+.bg-panel { backdrop-filter: blur(14px) saturate(120%); -webkit-backdrop-filter: blur(14px) saturate(120%); }
 [data-hero] input, [data-hero] button[type="submit"], [data-hero] [aria-pressed="true"] { text-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -66,7 +66,7 @@ export type Level = "good" | "caution" | "bad";
 
 /** A yes/no style answer. Text is produced from `reason` and `values` in each language. */
 export interface Card {
-  id: "laundry" | "solar" | "travel" | "outdoor" | "planting" | "spraying" | "drying";
+  id: "laundry" | "solar" | "travel" | "outdoor" | "planting" | "spraying" | "drying" | "irrigation" | "livestock";
   level: Level;
   reason: string;
   values: Record<string, string | number>;
@@ -97,6 +97,13 @@ export interface FarmFacts {
   planting: Card;
   spraying: Card;
   drying: Card;
+  /** Water crops will lose over the next 7 days, and rain minus that loss (negative means a deficit). */
+  et0Next7: number;
+  waterBalance7: number;
+  irrigation: Card;
+  /** Temperature-humidity index for cattle, goats and poultry, at its peak in the next 24 hours. */
+  livestockThi: number;
+  livestock: Card;
 }
 
 export type HealthGroup = "ill" | "elderly" | "children" | "breathing" | "sickle" | "heart" | "pregnant";
@@ -189,5 +196,7 @@ export interface RawForecast {
     uv_index_max: number[];
     sunshine_duration: number[];
     shortwave_radiation_sum: number[];
+    /** Reference evapotranspiration (FAO-56): water a crop loses per day. */
+    et0_fao_evapotranspiration: number[];
   };
 }

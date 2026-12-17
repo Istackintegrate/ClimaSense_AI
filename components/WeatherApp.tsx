@@ -14,6 +14,7 @@ import { DailyRange, Details, HourlyStrip, Report } from "./Panels";
 import { ConnectorPanel, ReportTools, SavedPlaces, type SavedPlace } from "./SideBits";
 import { Subscribe } from "./Subscribe";
 import { Health } from "./Health";
+import { useSettings } from "./shell/Settings";
 import { SUBSCRIBE_TEXT } from "../src/i18n/subscribe";
 
 const REFRESH_MS = 10 * 60 * 1000;
@@ -57,8 +58,9 @@ function cachedFor(key: string, units: Units, lang: Lang): WeatherReport | null 
 }
 
 export function WeatherApp() {
-  const [units, setUnits] = useState<Units>("metric");
-  const [lang, setLang] = useState<Lang>("en");
+  const { lang, units, ready: settingsReady } = useSettings();
+  const started = useRef(false);
+  const queryRef = useRef<Query>({});
   const [query, setQuery] = useState<Query>({});
   const [label, setLabel] = useState<string | null>(null);
   const [data, setData] = useState<WeatherReport | null>(null);
@@ -83,6 +85,7 @@ export function WeatherApp() {
       const d = await fetchWeather(q, u, l, ctl.signal);
       setData(d);
       lastFetch.current = Date.now();
+      writeStore("cs.lastQuery", q);
       setErrorStatus(null);
       setOfflineFrom(null);
       setNotice(null);
@@ -103,16 +106,15 @@ export function WeatherApp() {
     }
   }, []);
 
-  // First load: read the address bar and this device's saved settings, then fetch.
+  // First load, once language and units are known: read the place from the address bar, then fetch.
   useEffect(() => {
+    if (!settingsReady || started.current) return;
+    started.current = true;
     const fromUrl = fromHash(window.location.hash);
-    const storedUnits = readStore<Units>("cs.units", "metric");
-    const storedLang = readStore<Lang>("cs.lang", "en");
-    const u: Units = fromUrl.units ?? (storedUnits === "imperial" ? "imperial" : "metric");
-    const l: Lang = fromUrl.lang ?? (storedLang === "ha" ? "ha" : "en");
+    const u = units;
+    const l = lang;
     const q = fromUrl.query ?? {};
-    setUnits(u);
-    setLang(l);
+    queryRef.current = q;
     setQuery(q);
     setSaved(validSaved(readStore<unknown>("cs.places", [])));
     setMotion(readStore<boolean>("cs.motion", true) !== false);
@@ -135,8 +137,25 @@ export function WeatherApp() {
     if ("serviceWorker" in navigator && window.location.protocol === "https:") {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
-    return () => inflight.current?.abort();
-  }, [load]);
+  }, [settingsReady, units, lang, load]);
+
+  useEffect(() => () => inflight.current?.abort(), []);
+  useEffect(() => {
+    queryRef.current = query;
+  }, [query]);
+
+  // Language or units changed in the menu: fetch again in the new choice.
+  const lastSettings = useRef("");
+  useEffect(() => {
+    const key = `${lang}|${units}`;
+    if (!started.current || lastSettings.current === "") {
+      lastSettings.current = key;
+      return;
+    }
+    if (lastSettings.current === key) return;
+    lastSettings.current = key;
+    void load(queryRef.current, units, lang);
+  }, [lang, units, load]);
 
   // Check again every ten minutes without flashing the page.
   useEffect(() => {
@@ -181,7 +200,6 @@ export function WeatherApp() {
 
   // Keep the address bar, tab title, page language and phone toolbar colour in step with the screen.
   useEffect(() => {
-    document.documentElement.lang = lang;
     if (!data) return;
     document.title = `${rd(data.now.temp)}${data.units.temp} ${lang === "ha" ? "a" : "in"} ${shortPlace(currentLabel)} | ClimaSense`;
     try {
@@ -203,19 +221,6 @@ export function WeatherApp() {
     void load(q, units, lang);
   };
 
-  const changeUnits = (u: Units) => {
-    if (u === units) return;
-    setUnits(u);
-    writeStore("cs.units", u);
-    void load(query, u, lang);
-  };
-
-  const changeLang = (l: Lang) => {
-    if (l === lang) return;
-    setLang(l);
-    writeStore("cs.lang", l);
-    void load(query, units, l);
-  };
 
   const locate = () => {
     if (!navigator.geolocation) {
@@ -281,19 +286,16 @@ export function WeatherApp() {
         label={currentLabel}
         clock={clock}
         busy={busy}
-        units={units}
         lang={lang}
         saved={isSaved}
         motion={motion}
         onToggleMotion={toggleMotion}
         onSearch={search}
         onLocate={locate}
-        onUnits={changeUnits}
-        onLang={changeLang}
         onToggleSave={toggleSave}
       />
 
-      <main aria-busy={busy} className="mx-auto max-w-[1080px] px-4 pb-14 pt-6 sm:px-5">
+      <main aria-busy={busy} className="relative mx-auto -mt-6 max-w-[1180px] px-4 pb-14 sm:px-6">
         {subNotice && (
           <div role="status" className={`mb-5 rounded-r-xl border-l-4 bg-panel px-4 py-3 font-semibold ${subNotice === "subscribed" || subNotice === "unsubscribed" ? "border-[#15803d]" : "border-warn"}`}>
             {SUBSCRIBE_TEXT[lang][subNotice]}
@@ -337,13 +339,6 @@ export function WeatherApp() {
         </div>
       </main>
 
-      <footer className="mx-auto max-w-[1080px] px-5 pb-9 text-[.875rem] text-ink2">
-        {m.ui.footerBefore}{" "}
-        <a href="https://open-meteo.com" rel="noopener" className="text-inherit">
-          Open-Meteo
-        </a>
-        {m.ui.footerAfter}
-      </footer>
     </div>
   );
 }

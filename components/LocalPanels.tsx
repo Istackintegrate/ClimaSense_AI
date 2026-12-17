@@ -21,7 +21,7 @@ function Verdict({ level, text, order = 0 }: { level: Level; text: string; order
   );
 }
 
-function CardRow({ card, data, lang, order = 0 }: { card: Card; data: WeatherReport; lang: Lang; order?: number }) {
+export function CardRow({ card, data, lang, order = 0 }: { card: Card; data: WeatherReport; lang: Lang; order?: number }) {
   const t = cardText(card, lang, data.units);
   return (
     <li className="border-t border-line py-3 first:border-t-0 first:pt-0">

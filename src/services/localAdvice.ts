@@ -189,8 +189,31 @@ export function farmFacts(f: RawForecast, units: Units): FarmFacts {
   else if (f.current.relative_humidity_2m >= 60) drying = card("drying", "caution", "humid", { humidity: f.current.relative_humidity_2m });
   else drying = card("drying", "good", "good");
 
+  // Water balance: rain expected minus what crops will lose to the air (FAO-56 reference ET).
+  const et0Next7 = r1((d.et0_fao_evapotranspiration ?? []).slice(t0, t0 + 7).reduce((a, b) => a + (b ?? 0), 0));
+  const waterBalance7 = r1(rainNext7 - et0Next7);
+  const deficit = -k.mm(waterBalance7);
+  let irrigation: Card;
+  if (deficit <= 0) irrigation = card("irrigation", "good", "enough_rain", { balance: waterBalance7 });
+  else if (deficit < 15) irrigation = card("irrigation", "caution", "light_deficit", { deficit: r1(-waterBalance7) });
+  else irrigation = card("irrigation", "bad", "deficit", { deficit: r1(-waterBalance7), et0: et0Next7 });
+
+  // Livestock heat stress: THI = 0.8·T + RH/100·(T − 14.4) + 46.4 (T in °C), peak over the next 24 hours.
+  let thi = 0;
+  for (const j of next24) {
+    const tc = k.c(f.hourly.temperature_2m[j]!);
+    const rh = f.hourly.relative_humidity_2m[j]!;
+    thi = Math.max(thi, 0.8 * tc + (rh / 100) * (tc - 14.4) + 46.4);
+  }
+  const livestockThi = Math.round(thi);
+  const livestock =
+    livestockThi >= 84 ? card("livestock", "bad", "emergency", { thi: livestockThi })
+    : livestockThi >= 79 ? card("livestock", "bad", "danger", { thi: livestockThi })
+    : livestockThi >= 72 ? card("livestock", "caution", "alert", { thi: livestockThi })
+    : card("livestock", "good", "normal", { thi: livestockThi });
+
   const soil = f.hourly.soil_moisture_0_to_1cm[i];
-  return { soilMoisturePct: typeof soil === "number" ? Math.round(soil * 100) : null, rainPast7, rainNext7, planting, spraying, drying };
+  return { soilMoisturePct: typeof soil === "number" ? Math.round(soil * 100) : null, rainPast7, rainNext7, planting, spraying, drying, et0Next7, waterBalance7, irrigation, livestockThi, livestock };
 }
 
 export function buildLocalAdvice(f: RawForecast, rawAir: RawAir | null, units: Units, place: { lat: number; lon: number } = { lat: 0, lon: 0 }): LocalAdvice {

@@ -133,3 +133,32 @@ test("all together: four decision cards and the farm block", () => {
   assert.equal(a.air, null);
   assert.ok(a.farm.planting && a.farm.spraying && a.farm.drying);
 });
+
+test("farm: water balance compares the week's rain with what crops lose", () => {
+  const f = rawForecast();
+  const dry = farmFacts(f, "metric");
+  assert.equal(dry.et0Next7, 36.4, "7 days × 5.2 mm");
+  assert.equal(dry.waterBalance7, Number((dry.rainNext7 - 36.4).toFixed(1)));
+  assert.equal(dry.irrigation.reason, "deficit");
+  for (let d = TODAY; d < TODAY + 7; d++) f.daily.precipitation_sum[d] = 6;
+  assert.equal(farmFacts(f, "metric").irrigation.reason, "enough_rain");
+  for (let d = TODAY; d < TODAY + 7; d++) f.daily.precipitation_sum[d] = 4;
+  const light = farmFacts(f, "metric");
+  assert.equal(light.irrigation.reason, "light_deficit");
+  assert.deepEqual(light.irrigation.values, { deficit: 8.4 });
+});
+
+test("farm: livestock heat stress uses the temperature-humidity index bands", () => {
+  const at = (t: number, rh: number) => {
+    const f = rawForecast();
+    f.hourly.temperature_2m = f.hourly.temperature_2m.map(() => t);
+    f.hourly.relative_humidity_2m = f.hourly.relative_humidity_2m.map(() => rh);
+    return farmFacts(f, "metric");
+  };
+  assert.equal(at(20, 30).livestock.reason, "normal");
+  const a = at(30, 30);
+  assert.equal(a.livestockThi, 75);
+  assert.equal(a.livestock.reason, "alert");
+  assert.equal(at(33, 50).livestock.reason, "danger");
+  assert.equal(at(38, 60).livestock.reason, "emergency");
+});

@@ -122,6 +122,12 @@ export function createSubscriptionService(deps: SubscriptionDeps) {
       log.info("unsubscribed", { id });
     },
 
+    /** Public impact numbers: counts only. */
+    async stats(): Promise<{ active: number; places: number }> {
+      await ready();
+      return repo.stats();
+    },
+
     /** Sends the morning email to everyone whose local time has reached their chosen hour today. */
     async sendDue(opts: { batch?: number; max?: number } = {}): Promise<SendResult> {
       await ready();

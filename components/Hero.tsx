@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { condition, msg } from "../src/i18n/messages";
 import { time12 } from "../src/i18n/time";
-import type { Lang, Units, WeatherReport } from "../src/models/types";
+import type { Lang, WeatherReport } from "../src/models/types";
 import { formatWhen, rd, sunInfo } from "../src/ui/format";
 import { MAX_PLACE_LENGTH } from "../src/ui/query";
 import { sceneFor } from "../src/ui/scene";
@@ -18,15 +18,12 @@ interface Props {
   /** The place's current local time, ticking. Falls back to the reading time. */
   clock: string | null;
   busy: boolean;
-  units: Units;
   lang: Lang;
   saved: boolean;
   motion: boolean;
   onToggleMotion(): void;
   onSearch(value: string): void;
   onLocate(): void;
-  onUnits(u: Units): void;
-  onLang(l: Lang): void;
   onToggleSave(): void;
 }
 
@@ -34,34 +31,7 @@ interface Props {
 const ghost =
   "inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/60 bg-transparent px-3 py-2 text-white hover:bg-white/15";
 
-interface Option<T> {
-  v: T;
-  text: string;
-  name: string;
-  lang?: string;
-}
-
-function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: Option<T>[]; onChange(v: T): void }) {
-  return (
-    <div role="group" aria-label={label} className="inline-flex overflow-hidden rounded-xl border border-white/60">
-      {options.map((o) => (
-        <button
-          key={o.v}
-          type="button"
-          lang={o.lang}
-          aria-pressed={value === o.v}
-          aria-label={o.name}
-          onClick={() => onChange(o.v)}
-          className={`min-h-11 min-w-11 border-0 px-3 py-2 font-semibold ${value === o.v ? "bg-white text-[#122033]" : "bg-transparent text-white"}`}
-        >
-          {o.text}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function Hero({ data, label, clock, busy, units, lang, saved, motion, onToggleMotion, onSearch, onLocate, onUnits, onLang, onToggleSave }: Props) {
+export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMotion, onSearch, onLocate, onToggleSave }: Props) {
   const [value, setValue] = useState("");
   const m = msg(lang);
 
@@ -82,23 +52,15 @@ export function Hero({ data, label, clock, busy, units, lang, saved, motion, onT
     <header
       data-hero
       data-motion={motion ? "on" : "off"}
-      className="relative overflow-hidden rounded-b-[28px] bg-[linear-gradient(170deg,var(--sky-top),var(--sky-bot))] px-4 pb-8 pt-[max(14px,env(safe-area-inset-top))] text-white sm:px-5"
+      className="relative overflow-hidden bg-[linear-gradient(180deg,var(--sky-top)_0%,var(--sky-bot)_55%,rgba(10,19,48,0)_100%)] px-4 pb-14 pt-5 text-white sm:px-6"
     >
       {data && <WeatherScene scene={sceneFor(data)} />}
-      <div className="relative mx-auto max-w-[1080px]">
+      <div className="relative mx-auto max-w-[1180px]">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <div className="mr-auto flex items-center gap-2 text-[1.1rem] font-semibold tracking-[-0.01em] min-[860px]:mr-0">
-            <svg viewBox="0 0 26 26" aria-hidden="true" className="size-[26px]">
-              <circle cx="13" cy="13" r="12" fill="none" stroke="#fff" strokeWidth="2" />
-              <path d="M3 15c3-4 6-4 10 0s7 4 10 0" fill="none" stroke="#ffd36b" strokeWidth="2.4" strokeLinecap="round" />
-            </svg>
-            ClimaSense
-          </div>
-
           <form
             role="search"
             onSubmit={submit}
-            className="order-3 flex min-w-0 flex-[1_1_100%] flex-wrap gap-2 min-[860px]:order-none min-[860px]:ml-3 min-[860px]:max-w-[380px] min-[860px]:flex-[0_1_380px]"
+            className="flex min-w-0 flex-[1_1_100%] flex-wrap gap-2 min-[700px]:max-w-[460px] min-[700px]:flex-[0_1_460px]"
           >
             <label htmlFor="place-search" className="sr-only">
               {m.ui.searchLabel}
@@ -123,7 +85,7 @@ export function Hero({ data, label, clock, busy, units, lang, saved, motion, onT
             </button>
           </form>
 
-          <div className="flex flex-wrap items-center gap-2 min-[860px]:ml-auto">
+          <div className="flex flex-wrap items-center gap-2 min-[700px]:ml-auto">
             <button type="button" onClick={onLocate} className={ghost}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="size-[18px]">
                 <circle cx="12" cy="12" r="3" />
@@ -139,24 +101,6 @@ export function Hero({ data, label, clock, busy, units, lang, saved, motion, onT
                 <span className="max-sm:sr-only">{motion ? m.ui.pause : m.ui.play}</span>
               </button>
             )}
-            <Segmented
-              label={m.ui.unitsLabel}
-              value={units}
-              onChange={onUnits}
-              options={[
-                { v: "metric", text: "°C", name: m.ui.celsius },
-                { v: "imperial", text: "°F", name: m.ui.fahrenheit },
-              ]}
-            />
-            <Segmented
-              label={m.ui.language}
-              value={lang}
-              onChange={onLang}
-              options={[
-                { v: "en", text: "EN", name: "English", lang: "en" },
-                { v: "ha", text: "HA", name: "Hausa", lang: "ha" },
-              ]}
-            />
           </div>
         </div>
 
@@ -178,11 +122,11 @@ export function Hero({ data, label, clock, busy, units, lang, saved, motion, onT
                 <p className="m-0 text-[.85rem] opacity-90">{m.updated(minutesOld)}</p>
                 <div className="fade mt-2.5 flex items-start transition-opacity">
                   <span className="sr-only">{m.ui.temperature} </span>
-                  <span aria-hidden="true" className="text-[clamp(5rem,24vw,9.75rem)] font-extralight leading-[.88] tracking-[-0.045em]">
+                  <span aria-hidden="true" className="font-display text-[clamp(6rem,28vw,11rem)] leading-[.85] tracking-[-0.03em]">
                     {shownTemp}
                   </span>
                   <span className="sr-only">{rd(data.now.temp)}</span>
-                  <span className="ml-1 mt-1.5 text-[clamp(1.75rem,7vw,2.75rem)] font-light">{data.units.temp}</span>
+                  <span className="ml-1 mt-2 font-display text-[clamp(2rem,8vw,3.25rem)]">{data.units.temp}</span>
                 </div>
                 <p key={`c-${readingKey}`} className="fade cs-fade mt-2.5 text-2xl font-medium tracking-[-0.01em] transition-opacity">
                   {condition(data.now.conditions, lang)}

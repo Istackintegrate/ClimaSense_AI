@@ -334,3 +334,14 @@ test("email: the morning email carries the health section and the stay-indoors w
   const ha = morningEmail({ ...d, lang: "ha" }, "ha", "Katsina", "https://x.test/", "https://x.test/u");
   assert.match(ha.text, /Lafiya da yanayi:\n- Zauna a gida idan zai yiwu/);
 });
+
+test("postgres repo: stats is a single counting query with no parameters", async () => {
+  const calls: { text: string; params: unknown[] }[] = [];
+  const repo = postgresRepo(async (text, params) => {
+    calls.push({ text, params });
+    return [{ active: 7, places: 3 }];
+  });
+  assert.deepEqual(await repo.stats(), { active: 7, places: 3 });
+  assert.match(calls[0]!.text, /count\(\*\).*WHERE status = 'active'/);
+  assert.ok(!/email/.test(calls[0]!.text));
+});

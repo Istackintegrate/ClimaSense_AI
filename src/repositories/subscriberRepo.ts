@@ -30,6 +30,8 @@ export interface SubscriberRepo {
   listActive(limit: number, afterId?: string): Promise<Subscriber[]>;
   markSent(id: string, localDate: string): Promise<void>;
   removePendingOlderThan(cutoff: Date): Promise<number>;
+  /** Counts only: active subscribers and distinct places (rounded to about 10 km). No personal data. */
+  stats(): Promise<{ active: number; places: number }>;
 }
 
 // ---------------------------------------------------------------- Postgres
@@ -135,6 +137,13 @@ export function postgresRepo(query: Query): SubscriberRepo {
     async markSent(id, localDate) {
       await query("UPDATE subscribers SET last_sent_on = $2::date WHERE id = $1", [id, localDate]);
     },
+    async stats() {
+      const rows = await query(
+        "SELECT count(*)::int AS active, count(DISTINCT (round(lat::numeric, 1), round(lon::numeric, 1)))::int AS places FROM subscribers WHERE status = 'active'",
+        [],
+      );
+      return { active: Number(rows[0]?.active ?? 0), places: Number(rows[0]?.places ?? 0) };
+    },
     async removePendingOlderThan(cutoff) {
       const rows = await query("DELETE FROM subscribers WHERE status = 'pending' AND created_at < $1 RETURNING id", [cutoff.toISOString()]);
       return rows.length;
@@ -202,6 +211,10 @@ export function memoryRepo(): SubscriberRepo & { rows: Map<string, Subscriber> }
     async markSent(id, localDate) {
       const s = rows.get(id);
       if (s) rows.set(id, { ...s, lastSentOn: localDate });
+    },
+    async stats() {
+      const active = [...rows.values()].filter((s) => s.status === "active");
+      return { active: active.length, places: new Set(active.map((s) => `${s.lat.toFixed(1)},${s.lon.toFixed(1)}`)).size };
     },
     async removePendingOlderThan(cutoff) {
       let n = 0;

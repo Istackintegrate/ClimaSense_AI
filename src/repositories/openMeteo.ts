@@ -53,7 +53,7 @@ export function forecastUrl(lat: number, lon: number, units: Units): string {
     hourly:
       "temperature_2m,precipitation_probability,weather_code,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,precipitation,visibility,soil_moisture_0_to_1cm",
     daily:
-      "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset,uv_index_max,sunshine_duration,shortwave_radiation_sum",
+      "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset,uv_index_max,sunshine_duration,shortwave_radiation_sum,et0_fao_evapotranspiration",
     timezone: "auto",
     // A week back for farm rain totals, a week ahead for planting outlook. The page shows 3 days.
     past_days: "7",
