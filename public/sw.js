@@ -1,6 +1,6 @@
 // ClimaSense service worker: lets the page open without a connection after the first visit.
 // Weather data itself is not cached here; the page keeps the last reading on the device and labels it as offline.
-const VERSION = "cs-v1";
+const VERSION = "cs-v2";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {

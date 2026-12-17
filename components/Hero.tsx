@@ -52,7 +52,7 @@ export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMo
     <header
       data-hero
       data-motion={motion ? "on" : "off"}
-      className="relative overflow-hidden bg-[linear-gradient(180deg,var(--sky-top)_0%,var(--sky-bot)_55%,rgba(10,19,48,0)_100%)] px-4 pb-14 pt-5 text-white sm:px-6"
+      className="band relative overflow-hidden rounded-b-[2.5rem] px-4 pb-16 pt-3 text-white sm:px-6"
     >
       {data && <WeatherScene scene={sceneFor(data)} />}
       <div className="relative mx-auto max-w-[1180px]">
@@ -78,9 +78,9 @@ export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMo
               enterKeyHint="search"
               maxLength={MAX_PLACE_LENGTH}
               aria-describedby="search-hint"
-              className="min-h-11 w-0 min-w-0 flex-[1_1_8rem] rounded-xl border-2 border-white bg-white px-3.5 py-2 text-[#122033] placeholder:text-[#4a5a6e]"
+              className="min-h-12 w-0 min-w-0 flex-[1_1_8rem] rounded-full border-0 bg-white px-5 py-2 text-ink shadow-[0_10px_30px_-12px_rgba(0,0,0,.45)] placeholder:text-ink2"
             />
-            <button type="submit" className="min-h-11 rounded-xl border-2 border-white bg-[#122033] px-4 py-2 font-semibold text-white">
+            <button type="submit" className="min-h-12 rounded-full border-0 bg-sun px-6 py-2 font-bold text-ink">
               {m.ui.searchButton}
             </button>
           </form>
@@ -107,7 +107,7 @@ export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMo
         <div className={`mt-8 grid gap-7 ${data ? "md:grid-cols-[1.15fr_1fr] md:items-end md:gap-12" : ""}`}>
           <div className={busy ? "[&_.fade]:opacity-55" : ""}>
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
-              <h1 className="m-0 text-[1.35rem] font-semibold tracking-[-0.01em]">{data ? label : busy ? m.ui.checking : m.ui.noWeather}</h1>
+              <h1 className="m-0 font-display text-[clamp(1.5rem,4vw,2rem)] leading-tight">{data ? label : busy ? m.ui.checking : m.ui.noWeather}</h1>
               {data && (
                 <button type="button" aria-pressed={saved} onClick={onToggleSave} className={`${ghost} text-[.875rem] ${saved ? "border-white! bg-white/20" : ""}`}>
                   {saved ? m.ui.saved : m.ui.savePlace}
@@ -122,7 +122,7 @@ export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMo
                 <p className="m-0 text-[.85rem] opacity-90">{m.updated(minutesOld)}</p>
                 <div className="fade mt-2.5 flex items-start transition-opacity">
                   <span className="sr-only">{m.ui.temperature} </span>
-                  <span aria-hidden="true" className="font-display text-[clamp(6rem,28vw,11rem)] leading-[.85] tracking-[-0.03em]">
+                  <span aria-hidden="true" className="font-display text-[clamp(6rem,28vw,11rem)] leading-[.85] tracking-[-0.06em]">
                     {shownTemp}
                   </span>
                   <span className="sr-only">{rd(data.now.temp)}</span>

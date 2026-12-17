@@ -14,13 +14,15 @@ export function PageIntro({ title, intro, lang, place, onSearch, children }: { t
     if (value.trim()) onSearch(value.trim());
   };
   return (
-    <section className="relative mx-auto max-w-[1180px] px-4 pb-6 pt-10 sm:px-6">
-      <h1 className="m-0 font-display text-[clamp(2.6rem,9vw,4.5rem)] font-normal leading-[1.02] tracking-[-0.01em] text-frost">{title}</h1>
-      <p className="m-0 mt-3 max-w-[60ch] text-[1.1rem] text-ink2">{intro}</p>
+    <section data-band className="band relative overflow-hidden rounded-b-[2.5rem] px-4 pb-10 pt-8 sm:px-6 sm:pt-12">
+      <Decor />
+      <div className="relative mx-auto max-w-[1180px]">
+      <h1 className="m-0 max-w-[16ch] font-display text-[clamp(2.6rem,9vw,5rem)] leading-[.98] text-white">{title}</h1>
+      <p className="m-0 mt-4 max-w-[58ch] text-[1.15rem] text-white">{intro}</p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {place && (
-          <span className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel px-4 font-semibold">
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 text-accent" fill="currentColor">
+          <span className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/35 bg-white/12 px-4 font-bold text-white">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 text-sun" fill="currentColor">
               <path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z" />
             </svg>
             {shortPlace(place)}
@@ -37,24 +39,36 @@ export function PageIntro({ title, intro, lang, place, onSearch, children }: { t
             onChange={(e: { target: { value: string } }) => setValue(e.target.value)}
             placeholder={t.changePlace}
             maxLength={100}
-            className="min-h-11 w-0 min-w-0 flex-1 rounded-full border border-line bg-panel px-4 text-ink placeholder:text-ink2"
+            className="min-h-12 w-0 min-w-0 flex-1 rounded-full border-0 bg-white px-5 text-ink shadow-[0_10px_30px_-12px_rgba(0,0,0,.45)] placeholder:text-ink2"
           />
-          <button type="submit" className="min-h-11 rounded-full border-0 bg-frost px-4 font-semibold text-[#0a1330]">
+          <button type="submit" className="min-h-12 rounded-full border-0 bg-sun px-6 font-bold text-ink">
             {t.go}
           </button>
         </form>
       </div>
       {children}
+      </div>
     </section>
   );
 }
 
 export function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-      <p className="m-0 text-[.85rem] text-ink2">{label}</p>
-      <p className="m-0 mt-1 font-display text-[2.1rem] leading-none text-frost">{value}</p>
+    <div className="rounded-3xl bg-white px-5 py-4 text-ink shadow-[0_18px_40px_-20px_rgba(0,0,0,.5)]">
+      <p className="m-0 text-[.85rem] font-medium text-ink2">{label}</p>
+      <p className="m-0 mt-1.5 font-display text-[2.2rem] leading-none text-accent">{value}</p>
       {note && <p className="m-0 mt-1 text-[.8rem] text-ink2">{note}</p>}
+    </div>
+  );
+}
+
+/** Floating outline shapes in the band: a ring, a rounded square and a sun dot. Decoration only. */
+export function Decor() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden sm:block">
+      <span className="cs-float absolute right-[8%] top-10 size-20 rounded-full border-[10px] border-white/25" />
+      <span className="cs-float absolute right-[22%] top-[55%] size-14 rounded-2xl border-[8px] border-sun/80 [--r:18deg] [animation-delay:-2s]" />
+      <span className="cs-float absolute right-[4%] bottom-8 size-6 rounded-full bg-sun [animation-delay:-4s]" />
     </div>
   );
 }

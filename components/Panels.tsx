@@ -98,7 +98,7 @@ export function DailyRange({ days, lang }: { days: DayFact[]; lang: Lang }) {
               <span className="sr-only">{`${dayName(d.date, i, lang)}: ${cond.toLowerCase()}, ${m.ui.low.toLowerCase()} ${rd(d.low)}°, ${m.ui.high.toLowerCase()} ${rd(d.high)}°, ${m.rainChanceSr(d.rainChance ?? 0)}`}</span>
               <div aria-hidden="true" className="min-w-0 flex-[1_1_5rem] font-semibold">
                 {dayName(d.date, i, lang)}
-                <small className="block text-[.8rem] font-normal leading-tight text-ink2">{cond}</small>
+                <small className="block text-[.8rem] leading-tight text-ink2">{cond}</small>
               </div>
               <div aria-hidden="true" className="flex min-w-0 flex-[3_1_9rem] items-center gap-1.5 font-semibold sm:gap-2">
                 <b className="min-w-[2.4rem] text-center font-semibold">{rd(d.low)}°</b>

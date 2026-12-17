@@ -7,7 +7,8 @@
   --color-panel-solid: var(--panel-solid);
   --color-frost: var(--frost);
   --color-sun: var(--sun);
-  --font-display: var(--font-serif-face), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --color-band: var(--band-a);
+  --font-display: var(--font-display-face), "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --color-ink: var(--ink);
   --color-ink2: var(--ink-2);
   --color-paper: var(--paper);
@@ -15,31 +16,33 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-warn: var(--warn);
-  --font-sans: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  --font-sans: var(--font-body-face), "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
 }
 
 :root {
-  color-scheme: dark;
-  /* "Harmattan sky": the original ClimaSense blues, deepened into a cool night palette. */
-  --ink: #eef4ff;
-  --ink-2: #b4c5e2;
-  --paper: #0a1330;
-  --panel: rgba(255, 255, 255, 0.065);
-  --panel-solid: #13224a;
-  --line: rgba(196, 216, 255, 0.16);
-  --accent: #8ec5ff;
-  --warn: #ffb4a8;
-  --focus: #ffe08a;
-  --sky-top: #2a68b0;
-  --sky-bot: #1b4e8c;
-  --frost: #dcecff;
-  --sun: #ffd36b;
+  color-scheme: light;
+  /* Bright and modern: the original ClimaSense blue as a vivid sky band, white cards on a cool paper page, sun-yellow for the main actions. */
+  --ink: #0f2550;
+  --ink-2: #4a5b7d;
+  --paper: #f3f6fd;
+  --panel: #ffffff;
+  --panel-solid: #ffffff;
+  --line: #dfe6f3;
+  --accent: #1d5ad8;
+  --warn: #b42318;
+  --focus: #0f2550;
+  --frost: #e8f0ff;
+  --sun: #ffd23f;
+  /* The sky band behind the menu and page titles; the weather page tints it with the weather. */
+  --band-a: #1846c4;
+  --band-b: #2563eb;
+  --sky-top: var(--band-a);
+  --sky-bot: var(--band-b);
 }
 
-[data-sky="clear-day"] { --sky-top: #2a68b0; --sky-bot: #1b4e8c; }
-[data-sky="cloud-day"] { --sky-top: #56677a; --sky-bot: #3d4b5c; }
-[data-sky="rain"] { --sky-top: #4a6177; --sky-bot: #243342; }
-[data-sky="night"] { --sky-top: #1c2a52; --sky-bot: #0c1430; }
+:root:has([data-sky="cloud-day"]) { --band-a: #45597c; --band-b: #5a7196; }
+:root:has([data-sky="rain"]) { --band-a: #24406a; --band-b: #3d6496; }
+:root:has([data-sky="night"]) { --band-a: #0e1f55; --band-b: #1f3f99; }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
@@ -57,20 +60,21 @@
   [data-track-bg] { border: 1px solid CanvasText; }
 }
 
-[data-hero] { text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+[data-hero] { text-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+/* On the blue band, focus rings turn sun-yellow so they stay visible. */
+[data-band], [data-hero], .site-header { --focus: #ffd23f; }
 
-/* The page itself is the sky: deep indigo with a faint frost glow at the top. */
-html { background: #081026; }
-body {
-  background:
-    radial-gradient(1200px 600px at 15% -10%, rgba(142, 197, 255, .18), transparent 60%),
-    radial-gradient(900px 500px at 95% 0%, rgba(120, 140, 255, .14), transparent 60%),
-    linear-gradient(180deg, #0c1838 0%, #0a1330 45%, #081026 100%);
-  min-height: 100dvh;
-}
+/* Cool paper page; the blue sky band sits at the top of every page. */
+html { background: var(--paper); }
+body { background: var(--paper); min-height: 100dvh; }
+.band { background: radial-gradient(900px 420px at 85% -10%, rgba(255, 255, 255, .14), transparent 60%), linear-gradient(135deg, var(--band-a) 0%, var(--band-b) 100%); color: #fff; }
+.band-dark { background: radial-gradient(700px 380px at 15% 100%, rgba(47, 123, 245, .45), transparent 70%), #0f2550; }
+.font-display { font-weight: 800; letter-spacing: -0.04em; }
 
-/* Frosted glass for every panel. */
-.bg-panel { backdrop-filter: blur(14px) saturate(120%); -webkit-backdrop-filter: blur(14px) saturate(120%); }
+/* White cards lift off the page with a soft blue shadow. */
+.rounded-2xl.bg-panel, .rounded-3xl.bg-panel { box-shadow: 0 1px 2px rgba(15, 37, 80, .05), 0 14px 32px -18px rgba(29, 90, 216, .35); }
+@keyframes cs-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-10px) rotate(var(--r, 0deg)); } }
+.cs-float { animation: cs-float 7s ease-in-out infinite; }
 [data-hero] input, [data-hero] button[type="submit"], [data-hero] [aria-pressed="true"] { text-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {

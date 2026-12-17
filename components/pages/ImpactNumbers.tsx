@@ -11,8 +11,8 @@ interface Stats {
 function Num({ value, label, note }: { value: number | null; label: string; note: string }) {
   const shown = useCountUp(value ?? 0, 1100);
   return (
-    <div className="rounded-2xl border border-line bg-panel px-5 py-4">
-      <p className="m-0 font-display text-[3.2rem] leading-none text-frost">{value === null ? "–" : shown}</p>
+    <div className="rounded-3xl border border-line bg-panel px-6 py-5">
+      <p className="m-0 font-display text-[3.4rem] leading-none text-accent">{value === null ? "–" : shown}</p>
       <p className="m-0 mt-2 font-semibold">{label}</p>
       <p className="m-0 mt-0.5 text-[.85rem] text-ink2">{note}</p>
     </div>

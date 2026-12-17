@@ -8,7 +8,7 @@ import { CardRow } from "../LocalPanels";
 import { Panel } from "../Panels";
 import { PageIntro, Stat } from "./PageIntro";
 
-const CELL: Record<string, string> = { p: "bg-[#8ec5ff]", g: "bg-[#5aa0e6]/60", h: "bg-[#ffd36b]", "": "bg-transparent" };
+const CELL: Record<string, string> = { p: "bg-[#1d5ad8]", g: "bg-[#7fa8ee]", h: "bg-[#d9730d]", "": "bg-transparent" };
 
 export function FarmersPage() {
   const { data, error, busy, lang, search } = useLastPlaceWeather();
@@ -35,7 +35,7 @@ export function FarmersPage() {
 
       <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 sm:px-6 min-[900px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] min-[900px]:items-start">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
-          {error !== null && !data && (
+          {error !== null && (
             <p role="alert" className="m-0 rounded-xl border-l-4 border-warn bg-panel px-4 py-3">
               {explain(error, lang).message}
             </p>
@@ -83,9 +83,9 @@ export function FarmersPage() {
               </table>
             </div>
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[.85rem] text-ink2">
-              <span className="flex items-center gap-1.5"><i className="block h-3 w-5 rounded-sm bg-[#8ec5ff]" /> {t.planting}</span>
-              <span className="flex items-center gap-1.5"><i className="block h-3 w-5 rounded-sm bg-[#5aa0e6]/60" /> {t.growing}</span>
-              <span className="flex items-center gap-1.5"><i className="block h-3 w-5 rounded-sm bg-[#ffd36b]" /> {t.harvest}</span>
+              <span className="flex items-center gap-1.5"><i className="block h-3 w-5 rounded-sm bg-[#1d5ad8]" /> {t.planting}</span>
+              <span className="flex items-center gap-1.5"><i className="block h-3 w-5 rounded-sm bg-[#7fa8ee]" /> {t.growing}</span>
+              <span className="flex items-center gap-1.5"><i className="block h-3 w-5 rounded-sm bg-[#d9730d]" /> {t.harvest}</span>
             </div>
             <p className="m-0 mt-2 text-[.85rem] text-ink2">{t.calendarNote}</p>
           </Panel>
@@ -97,11 +97,11 @@ export function FarmersPage() {
               <div className="grid gap-3">
                 <div>
                   <div className="mb-1 flex justify-between text-[.9rem]"><span>{t.rainNext}</span><b>{gain} {u.precip}</b></div>
-                  <span className="block h-3 rounded-full bg-line"><i className="cs-grow-x block h-3 rounded-full bg-[#8ec5ff]" style={{ width: `${(100 * gain) / scale}%` }} /></span>
+                  <span className="block h-3 rounded-full bg-line"><i className="cs-grow-x block h-3 rounded-full bg-[#1d5ad8]" style={{ width: `${(100 * gain) / scale}%` }} /></span>
                 </div>
                 <div>
                   <div className="mb-1 flex justify-between text-[.9rem]"><span>{t.cropLoss}</span><b>{loss} {u.precip}</b></div>
-                  <span className="block h-3 rounded-full bg-line"><i className="cs-grow-x block h-3 rounded-full bg-[#ffd36b]" style={{ width: `${(100 * loss) / scale}%`, animationDelay: "150ms" }} /></span>
+                  <span className="block h-3 rounded-full bg-line"><i className="cs-grow-x block h-3 rounded-full bg-[#d9730d]" style={{ width: `${(100 * loss) / scale}%`, animationDelay: "150ms" }} /></span>
                 </div>
                 <p className="m-0 text-[1.05rem] font-semibold">
                   {t.balance}: {Math.abs(f.waterBalance7)} {u.precip} {f.waterBalance7 < 0 ? t.balanceShort : t.balanceOk}

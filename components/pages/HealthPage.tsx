@@ -9,7 +9,7 @@ import { Alerts } from "../LocalPanels";
 import { Panel } from "../Panels";
 import { PageIntro } from "./PageIntro";
 
-const LEVEL = ["bg-white/[.06]", "bg-[#f59e0b]/55", "bg-[#f43f5e]/80"];
+const LEVEL = ["bg-[#e8eef9]", "bg-[#f5a524]", "bg-[#e5484d]"];
 
 export function HealthPage() {
   const { data, error, busy, lang, search } = useLastPlaceWeather();
@@ -22,7 +22,7 @@ export function HealthPage() {
       <PageIntro title={t.healthTitle} intro={t.healthIntro} lang={lang} place={data?.place} onSearch={search} />
       <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 sm:px-6 min-[900px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] min-[900px]:items-start">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
-          {error !== null && !data && (
+          {error !== null && (
             <p role="alert" className="m-0 rounded-xl border-l-4 border-warn bg-panel px-4 py-3">
               {explain(error, lang).message}
             </p>

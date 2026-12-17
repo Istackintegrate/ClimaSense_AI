@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif } from "next/font/google";
+import { DM_Sans, Manrope } from "next/font/google";
 import type { ReactNode } from "react";
 import { SettingsProvider } from "../components/shell/Settings";
 import { SiteFooter, SiteHeader } from "../components/shell/SiteHeader";
 import "./globals.css";
 
-// A serif for big numbers and headings; body text stays on the phone's own font, which covers Hausa letters (ɓ ɗ ƙ).
-const serif = Instrument_Serif({ weight: "400", subsets: ["latin"], variable: "--font-serif-face", display: "swap" });
+// Bold geometric headings and a friendly body face. "latin-ext" carries the Hausa letters ɓ ɗ ƙ ƴ.
+const display = Manrope({ weight: ["700", "800"], subsets: ["latin", "latin-ext"], variable: "--font-display-face", display: "swap" });
+const body = DM_Sans({ weight: ["400", "500", "700"], subsets: ["latin", "latin-ext"], variable: "--font-body-face", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "ClimaSense: climate, farm and health intelligence", template: "%s | ClimaSense" },
@@ -19,12 +20,12 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0a1330",
+  themeColor: "#1846c4",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`dark ${serif.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body className="m-0 font-sans text-base leading-normal text-ink antialiased">
         <SettingsProvider>
           <SiteHeader />
