@@ -26,7 +26,7 @@ export function FarmersPage() {
     <main>
       <PageIntro title={t.farmTitle} intro={t.farmIntro} lang={lang} place={data?.place} onSearch={search}>
         {f && u && (
-          <div className="cs-rise mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
             <Stat label={t.rainPast} value={`${f.rainPast7} ${u.precip}`} />
             <Stat label={t.rainNext} value={`${f.rainNext7} ${u.precip}`} />
             <Stat label={t.cropLoss} value={`${f.et0Next7} ${u.precip}`} />
@@ -114,11 +114,11 @@ export function FarmersPage() {
               <div className="grid gap-3">
                 <div>
                   <div className="mb-1 flex justify-between text-[.9rem]"><span>{t.rainNext}</span><b>{gain} {u.precip}</b></div>
-                  <span className="block h-3 rounded-full bg-line"><i className="cs-grow-x block h-3 rounded-full bg-[#1d5ad8]" style={{ width: `${(100 * gain) / scale}%` }} /></span>
+                  <span className="block h-3 rounded-full bg-line"><i className="block h-3 rounded-full bg-[#1d5ad8]" style={{ width: `${(100 * gain) / scale}%` }} /></span>
                 </div>
                 <div>
                   <div className="mb-1 flex justify-between text-[.9rem]"><span>{t.cropLoss}</span><b>{loss} {u.precip}</b></div>
-                  <span className="block h-3 rounded-full bg-line"><i className="cs-grow-x block h-3 rounded-full bg-[#d9730d]" style={{ width: `${(100 * loss) / scale}%`, animationDelay: "150ms" }} /></span>
+                  <span className="block h-3 rounded-full bg-line"><i className="block h-3 rounded-full bg-[#d9730d]" style={{ width: `${(100 * loss) / scale}%` }} /></span>
                 </div>
                 <p className="m-0 text-[1.05rem] font-semibold">
                   {t.balance}: {Math.abs(f.waterBalance7)} {u.precip} {f.waterBalance7 < 0 ? t.balanceShort : t.balanceOk}

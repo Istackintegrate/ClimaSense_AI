@@ -10,7 +10,6 @@ import { sceneFor } from "../src/ui/scene";
 import { minutesBetween } from "../src/ui/clock";
 import { SunArc } from "./SunArc";
 import { WeatherScene } from "./WeatherScene";
-import { useCountUp } from "../hooks/useCountUp";
 
 interface Props {
   data: WeatherReport | null;
@@ -45,7 +44,7 @@ export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMo
   const minutesOld = data && clock ? minutesBetween(data.localTime, clock) : 0;
   const sun = data ? sunInfo({ ...data, localTime: live }, lang) : null;
   // Starts from 0 on the first reading, then from the previous reading when it changes.
-  const shownTemp = useCountUp(data ? rd(data.now.temp) : 0);
+  const shownTemp = data ? rd(data.now.temp) : 0;
   const readingKey = data ? `${data.place}|${data.units.temp}|${data.lang}|${data.localTime}` : "none";
 
   return (
@@ -128,10 +127,10 @@ export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMo
                   <span className="sr-only">{rd(data.now.temp)}</span>
                   <span className="ml-1 mt-2 font-display text-[clamp(2rem,8vw,3.25rem)]">{data.units.temp}</span>
                 </div>
-                <p key={`c-${readingKey}`} className="fade cs-fade mt-2.5 text-2xl font-medium tracking-[-0.01em] transition-opacity">
+                <p key={`c-${readingKey}`} className="fade mt-2.5 text-2xl font-medium tracking-[-0.01em] transition-opacity">
                   {condition(data.now.conditions, lang)}
                 </p>
-                <div key={`t-${readingKey}`} className="cs-rise mt-3.5 flex flex-wrap gap-x-7 gap-y-2" style={{ animationDelay: "150ms" }}>
+                <div key={`t-${readingKey}`} className="mt-3.5 flex flex-wrap gap-x-7 gap-y-2">
                   <div>
                     <span className="mr-1.5">{m.ui.feelsLike}</span>
                     <b className="font-semibold">{rd(data.now.feelsLike)}°</b>

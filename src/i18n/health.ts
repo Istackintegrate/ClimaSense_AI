@@ -12,6 +12,7 @@ export interface HealthText {
   group: Record<HealthGroup, string>;
   reason: Record<HealthGroup, Partial<Record<HealthReason, string>>>;
   tipsTitle: string;
+  tipsListTitle: string;
   tip: Record<HealthTip, string>;
   pause: string;
   play: string;
@@ -52,6 +53,7 @@ const en: HealthText = {
     pregnant: { heat: "Rest in the shade and drink water often.", air: "Limit time outside while the dust is heavy." },
   },
   tipsTitle: "Health tip",
+  tipsListTitle: "Health tips for this weather",
   tip: {
     warm_layers: "Several thin layers keep you warmer than one thick one.",
     warm_drinks: "Warm drinks and hot meals help the body stay warm.",
@@ -110,6 +112,7 @@ const ha: HealthText = {
     pregnant: { heat: "Huta a inuwa ki sha ruwa akai-akai.", air: "Rage zama a waje lokacin da ƙura ta yi yawa." },
   },
   tipsTitle: "Shawarar lafiya",
+  tipsListTitle: "Shawarwarin lafiya na wannan yanayi",
   tip: {
     warm_layers: "Tufafi siriri da yawa sun fi riƙe ɗumi fiye da guda ɗaya mai kauri.",
     warm_drinks: "Abin sha mai ɗumi da abinci mai zafi suna taimaka wa jiki ya ji ɗumi.",

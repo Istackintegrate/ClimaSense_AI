@@ -22,7 +22,7 @@ export function Report({ data, lang, onRefresh, tools }: { data: WeatherReport; 
       <h2 id="h-report" className="m-0 mb-2.5 font-display text-[1.2rem] leading-tight tracking-[-0.02em]">
         {m.ui.inShort}
       </h2>
-      <p lang={data.lang} className="cs-fade m-0 max-w-[62ch] text-[1.2rem] leading-[1.6]">
+      <p lang={data.lang} className="m-0 max-w-[62ch] text-[1.2rem] leading-[1.6]">
         {data.summary}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[.875rem] text-ink2">
@@ -65,8 +65,8 @@ export function HourlyStrip({ hours, lang }: { hours: HourFact[]; lang: Lang }) 
                 <span aria-hidden="true" className="flex h-[84px] w-full items-end justify-center">
                   <i
                     data-bar
-                    className="cs-grow-y block w-full max-w-[26px] rounded-t-lg rounded-b bg-accent opacity-85"
-                    style={{ height: `${(18 + (62 * (h.temp - lo)) / span).toFixed(0)}px`, animationDelay: `${hours.indexOf(h) * 70}ms` }}
+                    className="block w-full max-w-[26px] rounded-t-lg rounded-b bg-accent opacity-85"
+                    style={{ height: `${(18 + (62 * (h.temp - lo)) / span).toFixed(0)}px` }}
                   />
                 </span>
                 <span aria-hidden="true" className={rain >= 40 ? "font-semibold text-accent" : "text-ink2"}>
@@ -105,8 +105,8 @@ export function DailyRange({ days, lang }: { days: DayFact[]; lang: Lang }) {
                 <span data-track-bg className="relative h-2 min-w-6 flex-1 rounded bg-line">
                   <i
                     data-track
-                    className="cs-grow-x absolute inset-y-0 rounded bg-[linear-gradient(90deg,#4aa3df,#f2a33a)]"
-                    style={{ left: `${left.toFixed(1)}%`, width: `${width.toFixed(1)}%`, animationDelay: `${200 + i * 120}ms` }}
+                    className="absolute inset-y-0 rounded bg-[linear-gradient(90deg,#4aa3df,#f2a33a)]"
+                    style={{ left: `${left.toFixed(1)}%`, width: `${width.toFixed(1)}%` }}
                   />
                 </span>
                 <b className="min-w-[2.4rem] text-center font-semibold">{rd(d.high)}°</b>

@@ -68,6 +68,13 @@
 html { background: var(--paper); }
 body { background: var(--paper); min-height: 100dvh; }
 .band { background: radial-gradient(900px 420px at 85% -10%, rgba(255, 255, 255, .14), transparent 60%), linear-gradient(135deg, var(--band-a) 0%, var(--band-b) 100%); color: #fff; }
+/* Calm, open layout: every grid column fits its box and long words wrap instead of being cut off. */
+@layer base {
+  .grid:not([class*="grid-cols"]) { grid-template-columns: minmax(0, 1fr); }
+  body { overflow-wrap: break-word; }
+}
+.cs-draw, .cs-fade, .cs-float, .cs-grow-x, .cs-grow-y, .cs-gust, .cs-house, .cs-pop, .cs-pulse-draw, .cs-rise, .cs-shimmer, .cs-thermo, .cs-turn { animation: none !important; }
+.cs-draw { stroke-dashoffset: 0 !important; }
 .band-dark { background: radial-gradient(700px 380px at 15% 100%, rgba(47, 123, 245, .45), transparent 70%), #0f2550; }
 .font-display { font-weight: 800; letter-spacing: -0.04em; }
 

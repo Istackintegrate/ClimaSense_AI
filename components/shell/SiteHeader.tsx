@@ -81,32 +81,31 @@ export function SiteHeader() {
             <Toggle<Lang> label={m.ui.language} value={lang} onChange={setLang} options={[{ v: "en", text: "EN", name: "English", lang: "en" }, { v: "ha", text: "HA", name: "Hausa", lang: "ha" }]} />
           </div>
         </div>
-      </header>
 
-      {/* Phones: an app-style tab bar fixed to the bottom of the screen, easy to reach with a thumb. */}
-      <nav aria-label={t.menu} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgba(15,37,80,.25)] backdrop-blur md:hidden">
-        <ul className="m-0 grid list-none grid-cols-3 p-0">
-          {links.map((l) => {
-            const on = isOn(l.href);
-            return (
-              <li key={l.href} className="min-w-0">
-                <Link
-                  href={l.href}
-                  aria-current={on ? "page" : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-center text-[.75rem] font-bold leading-tight no-underline ${on ? "text-accent" : "text-ink2"}`}
-                >
-                  <span className={`grid h-7 w-12 place-items-center rounded-full ${on ? "bg-frost" : ""}`}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {/* Phones: the three pages as a full-width row of tabs in the header. It scrolls away with the page and never covers anything. */}
+        <nav aria-label={t.menu} className="mx-auto max-w-[1180px] px-4 pb-3 md:hidden">
+          <ul className="m-0 grid list-none grid-cols-3 gap-1.5 rounded-2xl bg-white/12 p-1.5">
+            {links.map((l) => {
+              const on = isOn(l.href);
+              return (
+                <li key={l.href} className="min-w-0">
+                  <Link
+                    href={l.href}
+                    aria-current={on ? "page" : undefined}
+                    className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-center text-[.85rem] font-bold leading-tight no-underline [overflow-wrap:normal] ${on ? "bg-white text-accent" : "text-white hover:bg-white/15"}`}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d={ICONS[l.href]} />
                     </svg>
-                  </span>
-                  {l.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+                    <span className="min-w-0">{l.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </header>
+
     </>
   );
 }

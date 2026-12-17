@@ -71,7 +71,7 @@ export function WeatherApp() {
   const [busy, setBusy] = useState(true);
   const [saved, setSaved] = useState<SavedPlace[]>([]);
   const [ready, setReady] = useState(false);
-  const [motion, setMotion] = useState(true);
+  const [motion, setMotion] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const lastFetch = useRef(0);
   const inflight = useRef<AbortController | null>(null);
@@ -117,7 +117,7 @@ export function WeatherApp() {
     queryRef.current = q;
     setQuery(q);
     setSaved(validSaved(readStore<unknown>("cs.places", [])));
-    setMotion(readStore<boolean>("cs.motion", true) !== false);
+    setMotion(readStore<boolean>("cs.scene", false) === true);
 
     // Coming back from a link in an email: show the result once, then tidy the address bar.
     const sp = new URLSearchParams(window.location.search);
@@ -262,7 +262,7 @@ export function WeatherApp() {
   const refresh = () => void load(query, units, lang);
   const toggleMotion = () => {
     setMotion(!motion);
-    writeStore("cs.motion", !motion);
+    writeStore("cs.scene", !motion);
   };
   const problem = errorStatus === null ? null : explain(errorStatus, lang);
   // A new key for each new reading re-mounts the panels, so their one-time motion plays again.

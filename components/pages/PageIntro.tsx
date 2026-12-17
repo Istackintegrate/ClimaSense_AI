@@ -14,8 +14,7 @@ export function PageIntro({ title, intro, lang, place, onSearch, children }: { t
     if (value.trim()) onSearch(value.trim());
   };
   return (
-    <section data-band className="band relative overflow-hidden rounded-b-[2.5rem] px-4 pb-10 pt-8 sm:px-6 sm:pt-12">
-      <Decor />
+    <section data-band className="band relative rounded-b-[2.5rem] px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
       <div className="relative mx-auto max-w-[1180px]">
       <h1 className="m-0 max-w-[16ch] font-display text-[clamp(2.6rem,9vw,5rem)] leading-[.98] text-white">{title}</h1>
       <p className="m-0 mt-4 max-w-[58ch] text-[1.15rem] text-white">{intro}</p>
@@ -62,13 +61,3 @@ export function Stat({ label, value, note }: { label: string; value: string; not
   );
 }
 
-/** Floating outline shapes in the band: a ring, a rounded square and a sun dot. Decoration only. */
-export function Decor() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden sm:block">
-      <span className="cs-float absolute right-[8%] top-10 size-20 rounded-full border-[10px] border-white/25" />
-      <span className="cs-float absolute right-[22%] top-[55%] size-14 rounded-2xl border-[8px] border-sun/80 [--r:18deg] [animation-delay:-2s]" />
-      <span className="cs-float absolute right-[4%] bottom-8 size-6 rounded-full bg-sun [animation-delay:-4s]" />
-    </div>
-  );
-}
