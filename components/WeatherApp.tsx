@@ -295,14 +295,14 @@ export function WeatherApp() {
         onToggleSave={toggleSave}
       />
 
-      <main aria-busy={busy} className="relative mx-auto -mt-6 max-w-[1180px] px-4 pb-14 sm:px-6">
+      <main aria-busy={busy} className="relative mx-auto max-w-[1180px] px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         {subNotice && (
-          <div role="status" className={`mb-5 rounded-r-xl border-l-4 bg-panel px-4 py-3 font-semibold ${subNotice === "subscribed" || subNotice === "unsubscribed" ? "border-[#15803d]" : "border-warn"}`}>
+          <div role="status" className={`mb-6 rounded-2xl border-l-4 bg-panel px-5 py-4 font-semibold ${subNotice === "subscribed" || subNotice === "unsubscribed" ? "border-[#15803d]" : "border-warn"}`}>
             {SUBSCRIBE_TEXT[lang][subNotice]}
           </div>
         )}
         {(problem || noticeText) && (
-          <div role="alert" className="mb-5 rounded-r-xl border-l-4 border-warn bg-panel px-4 py-3">
+          <div role="alert" className="mb-6 rounded-2xl border-l-4 border-warn bg-panel px-5 py-4">
             <p className="m-0 mb-1.5">{problem?.message ?? noticeText}</p>
             {problem?.canRetry && (
               <button type="button" onClick={refresh} className="min-h-11 border-0 bg-transparent px-1 font-semibold text-accent underline underline-offset-[3px]">
@@ -313,11 +313,11 @@ export function WeatherApp() {
         )}
 
         <div className="grid gap-6 min-[900px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-8">
-          <div className="grid content-start gap-5">
+          <div className="grid min-w-0 content-start gap-6">
             {data ? (
               <Report key={`r-${readingKey}`} data={data} lang={lang} onRefresh={refresh} tools={<ReportTools data={data} lang={lang} label={currentLabel} />} />
             ) : busy ? (
-              <div aria-hidden="true" className="grid gap-5">
+              <div aria-hidden="true" className="grid gap-6">
                 <div className="cs-skeleton h-32" />
                 <div className="cs-skeleton h-52" />
                 <div className="cs-skeleton h-40" />
@@ -329,7 +329,7 @@ export function WeatherApp() {
             {data && <HourlyStrip key={`h-${readingKey}`} hours={data.next6} lang={lang} />}
             {data && <DailyRange key={`w-${readingKey}`} days={data.days} lang={lang} />}
           </div>
-          <aside className="grid content-start gap-5">
+          <aside className="grid min-w-0 content-start gap-6">
             {data && <Details key={`n-${readingKey}`} data={data} lang={lang} />}
             {data && <Subscribe lang={lang} units={units} query={query} place={shortPlace(currentLabel)} />}
             {data && <Farm key={`f-${readingKey}`} data={data} lang={lang} />}

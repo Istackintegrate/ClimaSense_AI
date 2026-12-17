@@ -6,8 +6,8 @@ import { dayName, rd, uvLabel, windArrowDegrees } from "../src/ui/format";
 
 export function Panel({ title, id, children, className = "" }: { title: string; id: string; children: ReactNode; className?: string }) {
   return (
-    <section aria-labelledby={id} className={`rounded-2xl bg-panel px-[18px] py-4 ${className}`}>
-      <h2 id={id} className="m-0 mb-3 text-base font-semibold">
+    <section aria-labelledby={id} className={`rounded-3xl bg-panel p-5 sm:p-6 ${className}`}>
+      <h2 id={id} className="m-0 mb-4 font-display text-[1.2rem] leading-tight tracking-[-0.02em]">
         {title}
       </h2>
       {children}
@@ -18,8 +18,8 @@ export function Panel({ title, id, children, className = "" }: { title: string; 
 export function Report({ data, lang, onRefresh, tools }: { data: WeatherReport; lang: Lang; onRefresh(): void; tools?: ReactNode }) {
   const m = msg(lang);
   return (
-    <section id="report" aria-labelledby="h-report" className="border-l-4 border-accent py-0.5 pl-[18px]">
-      <h2 id="h-report" className="m-0 mb-1.5 text-base font-semibold">
+    <section id="report" aria-labelledby="h-report" className="rounded-3xl border-t-4 border-accent bg-panel p-5 sm:p-6">
+      <h2 id="h-report" className="m-0 mb-2.5 font-display text-[1.2rem] leading-tight tracking-[-0.02em]">
         {m.ui.inShort}
       </h2>
       <p lang={data.lang} className="cs-fade m-0 max-w-[62ch] text-[1.2rem] leading-[1.6]">

@@ -57,8 +57,8 @@ export function Subscribe({ lang, units, query, place }: Props) {
   }
 
   return (
-    <section aria-labelledby="h-subscribe" className="rounded-2xl border-2 border-accent bg-panel px-[18px] py-4">
-      <h2 id="h-subscribe" className="m-0 mb-1.5 flex items-center gap-2 text-base font-semibold">
+    <section aria-labelledby="h-subscribe" className="rounded-3xl border-2 border-accent bg-panel p-5 sm:p-6">
+      <h2 id="h-subscribe" className="m-0 mb-2.5 flex items-center gap-2 font-display text-[1.2rem] leading-tight tracking-[-0.02em]">
         <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 text-accent" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 6h16v12H4z" />
           <path d="M4 7l8 6 8-6" />
@@ -100,7 +100,7 @@ export function Subscribe({ lang, units, query, place }: Props) {
           </label>
           {/* Hidden from people and screen readers; bots that fill it are ignored. */}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e: { target: { value: string } }) => setTrap(e.target.value)} className="absolute -left-[9999px] size-px opacity-0" />
-          <button type="submit" disabled={state.kind === "sending"} className="min-h-11 rounded-xl border-0 bg-accent px-4 font-semibold text-white disabled:opacity-60 dark:text-[#0d141d]">
+          <button type="submit" disabled={state.kind === "sending"} className="min-h-11 rounded-xl border-0 bg-accent px-4 font-semibold text-white disabled:opacity-60">
             {state.kind === "sending" ? t.sending : t.button}
           </button>
           {state.kind === "error" && (

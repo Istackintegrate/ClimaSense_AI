@@ -4,6 +4,8 @@ import { useLastPlaceWeather } from "../../hooks/useLastPlaceWeather";
 import { CROPS, FARM_PRACTICE, farmSeason, MONTHS_SHORT } from "../../src/content/calendars";
 import { PAGE_TEXT } from "../../src/i18n/pages";
 import { explain } from "../../src/ui/api";
+import { dailyLitres, farmGuides, GUIDE_TEXT } from "../../src/content/guides";
+import { Guides } from "../Guides";
 import { CardRow } from "../LocalPanels";
 import { Panel } from "../Panels";
 import { PageIntro, Stat } from "./PageIntro";
@@ -33,10 +35,10 @@ export function FarmersPage() {
         )}
       </PageIntro>
 
-      <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 sm:px-6 min-[900px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] min-[900px]:items-start">
+      <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-16 pt-8 sm:px-6 sm:pt-10 min-[900px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] min-[900px]:items-start">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
           {error !== null && (
-            <p role="alert" className="m-0 rounded-xl border-l-4 border-warn bg-panel px-4 py-3">
+            <p role="alert" className="m-0 rounded-2xl border-l-4 border-warn bg-panel px-5 py-4">
               {explain(error, lang).message}
             </p>
           )}
@@ -51,6 +53,21 @@ export function FarmersPage() {
             </Panel>
           )}
 
+          {data && (
+            <Guides
+              id="h-farm-guides"
+              title={GUIDE_TEXT[lang].farmTitle}
+              guides={farmGuides(data, lang)}
+              today={GUIDE_TEXT[lang].today}
+              note={GUIDE_TEXT[lang].note}
+              intro={
+                dailyLitres(data) !== null ? (
+                  <p className="m-0 mb-4 rounded-2xl bg-frost px-4 py-3 font-semibold text-ink">{GUIDE_TEXT[lang].litres(dailyLitres(data)!)}</p>
+                ) : undefined
+              }
+            />
+          )}
+
           <Panel title={t.calendarTitle} id="h-calendar">
             <div className="relative overflow-x-auto">
               <table className="w-full table-fixed border-collapse text-[.85rem]">
@@ -58,7 +75,7 @@ export function FarmersPage() {
                   <tr>
                     <th scope="col" className="w-[36%] pb-2 text-left font-semibold text-ink2" />
                     {MONTHS_SHORT[lang].map((mo, i) => (
-                      <th key={i} scope="col" className={`pb-2 text-center font-semibold ${i + 1 === month ? "text-sun" : "text-ink2"}`}>
+                      <th key={i} scope="col" className={`pb-2 text-center font-semibold ${i + 1 === month ? "rounded-t-md bg-frost text-accent" : "text-ink2"}`}>
                         {mo}
                         {i + 1 === month && <span className="sr-only"> ({t.nowMonth})</span>}
                       </th>
@@ -72,7 +89,7 @@ export function FarmersPage() {
                         {c.name[lang]}
                       </th>
                       {c.months.map((v, i) => (
-                        <td key={i} className={`px-[2px] py-2 ${i + 1 === month ? "bg-white/5" : ""}`}>
+                        <td key={i} className={`px-[2px] py-2 ${i + 1 === month ? "bg-frost" : ""}`}>
                           <span className={`block h-3.5 rounded-sm ${CELL[v]}`} title={v === "p" ? t.planting : v === "g" ? t.growing : v === "h" ? t.harvest : ""} />
                           <span className="sr-only">{v === "p" ? t.planting : v === "g" ? t.growing : v === "h" ? t.harvest : ""}</span>
                         </td>

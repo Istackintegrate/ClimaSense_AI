@@ -1,3 +1,5 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { cardText, msg, windowsText } from "../src/i18n/messages";
 import type { Card, Lang, Level, WeatherReport } from "../src/models/types";
 import { Panel, Row } from "./Panels";
@@ -43,8 +45,8 @@ export function Alerts({ data, lang }: { data: WeatherReport; lang: Lang }) {
   return (
     <div className="grid gap-3">
       {heat.level !== "none" && (
-        <section aria-labelledby="h-heat" className="cs-rise rounded-2xl border-2 border-[#c2410c] bg-panel px-[18px] py-4">
-          <h2 id="h-heat" className="m-0 flex items-center gap-2 text-lg font-semibold">
+        <section aria-labelledby="h-heat" className="cs-rise rounded-3xl border-2 border-[#c2410c] bg-panel p-5 sm:p-6">
+          <h2 id="h-heat" className="m-0 flex items-center gap-2 font-display text-[1.2rem] leading-tight tracking-[-0.02em]">
             <svg viewBox="0 0 24 24" aria-hidden="true" className="cs-thermo size-5 text-[#c2410c]" fill="currentColor">
               <path d="M12 2a3 3 0 0 0-3 3v8.3a5 5 0 1 0 6 0V5a3 3 0 0 0-3-3zm0 18a3 3 0 0 1-1-5.8V5a1 1 0 0 1 2 0v9.2A3 3 0 0 1 12 20z" />
             </svg>
@@ -60,8 +62,8 @@ export function Alerts({ data, lang }: { data: WeatherReport; lang: Lang }) {
         </section>
       )}
       {air && dusty && (
-        <section aria-labelledby="h-dust" className="cs-rise rounded-2xl border-2 border-[#a16207] bg-panel px-[18px] py-4" style={{ animationDelay: "120ms" }}>
-          <h2 id="h-dust" className="m-0 flex items-center gap-2 text-lg font-semibold">
+        <section aria-labelledby="h-dust" className="cs-rise rounded-3xl border-2 border-[#a16207] bg-panel p-5 sm:p-6" style={{ animationDelay: "120ms" }}>
+          <h2 id="h-dust" className="m-0 flex items-center gap-2 font-display text-[1.2rem] leading-tight tracking-[-0.02em]">
             <svg viewBox="0 0 24 24" aria-hidden="true" className="cs-gust size-5 text-[#a16207]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7" />
             </svg>
@@ -91,6 +93,18 @@ export function Decisions({ data, lang }: { data: WeatherReport; lang: Lang }) {
   );
 }
 
+/** A clear link from a home-page card to the page with the full guides. */
+export function MoreLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-frost px-4 font-bold text-accent no-underline hover:brightness-95">
+      {children}
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </Link>
+  );
+}
+
 export function Farm({ data, lang }: { data: WeatherReport; lang: Lang }) {
   const m = msg(lang);
   const f = data.local.farm;
@@ -108,6 +122,7 @@ export function Farm({ data, lang }: { data: WeatherReport; lang: Lang }) {
         ))}
       </ul>
       <p className="m-0 mt-2 text-[.85rem] text-ink2">{m.ui.farmNote}</p>
+      <MoreLink href="/farmers">{lang === "ha" ? "Jagororin ban ruwa, shuka da sola" : "Watering, planting and solar guides"}</MoreLink>
     </Panel>
   );
 }

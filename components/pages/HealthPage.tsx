@@ -4,6 +4,8 @@ import { useLastPlaceWeather } from "../../hooks/useLastPlaceWeather";
 import { HEALTH_RISKS, MONTHS_SHORT } from "../../src/content/calendars";
 import { PAGE_TEXT } from "../../src/i18n/pages";
 import { explain } from "../../src/ui/api";
+import { GUIDE_TEXT, healthGuides } from "../../src/content/guides";
+import { Guides } from "../Guides";
 import { Health } from "../Health";
 import { Alerts } from "../LocalPanels";
 import { Panel } from "../Panels";
@@ -20,15 +22,16 @@ export function HealthPage() {
   return (
     <main>
       <PageIntro title={t.healthTitle} intro={t.healthIntro} lang={lang} place={data?.place} onSearch={search} />
-      <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 sm:px-6 min-[900px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] min-[900px]:items-start">
+      <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-16 pt-8 sm:px-6 sm:pt-10 min-[900px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] min-[900px]:items-start">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
           {error !== null && (
-            <p role="alert" className="m-0 rounded-xl border-l-4 border-warn bg-panel px-4 py-3">
+            <p role="alert" className="m-0 rounded-2xl border-l-4 border-warn bg-panel px-5 py-4">
               {explain(error, lang).message}
             </p>
           )}
           {busy && !data && <div aria-hidden="true" className="cs-skeleton h-80" />}
-          {data && <Health data={data} lang={lang} />}
+          {data && <Health data={data} lang={lang} more={false} />}
+          {data && <Guides id="h-guides" title={GUIDE_TEXT[lang].healthTitle} guides={healthGuides(data, lang)} today={GUIDE_TEXT[lang].today} note={GUIDE_TEXT[lang].note} />}
         </div>
         <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
           {data && <Alerts data={data} lang={lang} />}
@@ -39,8 +42,9 @@ export function HealthPage() {
                   <tr>
                     <th scope="col" className="w-[38%]" />
                     {MONTHS_SHORT[lang].map((mo, i) => (
-                      <th key={i} scope="col" className={`pb-2 text-center font-semibold ${i + 1 === month ? "text-sun" : "text-ink2"}`}>
+                      <th key={i} scope="col" className={`pb-2 text-center font-semibold ${i + 1 === month ? "rounded-t-md bg-frost text-accent" : "text-ink2"}`}>
                         {mo}
+                        {i + 1 === month && <span className="sr-only"> ({t.nowMonth})</span>}
                       </th>
                     ))}
                   </tr>
@@ -52,7 +56,7 @@ export function HealthPage() {
                         {r.name[lang]}
                       </th>
                       {r.months.map((v, i) => (
-                        <td key={i} className={`px-[2px] py-2 ${i + 1 === month ? "outline outline-1 outline-sun/60" : ""}`}>
+                        <td key={i} className={`px-[2px] py-2 ${i + 1 === month ? "bg-frost" : ""}`}>
                           <span className={`block h-4 rounded-sm ${LEVEL[v]}`} title={words[v]} />
                           <span className="sr-only">{words[v]}</span>
                         </td>

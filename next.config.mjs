@@ -18,6 +18,10 @@ const csp = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async redirects() {
+    // The partners page was retired; old links land on the weather.
+    return [{ source: "/partner", destination: "/", permanent: false }];
+  },
   async rewrites() {
     // Short address for the Claude connector: /mcp works the same as /api/mcp.
     return [{ source: "/mcp", destination: "/api/mcp" }];

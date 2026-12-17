@@ -290,6 +290,51 @@
           }
         }
       }
+    },
+    "/api/stats": {
+      "get": {
+        "summary": "Public usage counts",
+        "description": "Counts only, no personal data. Cached for 10 minutes. Values are null when email alerts are not configured.",
+        "responses": {
+          "200": {
+            "description": "Counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "activeSubscribers": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "placesCovered": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "languages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        }
+      }
     }
   }
 }

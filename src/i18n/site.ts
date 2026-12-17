@@ -1,11 +1,10 @@
 import type { Lang } from "../models/types";
 
-export const SITE_TEXT: Record<Lang, { home: string; farmers: string; health: string; partner: string; menu: string; tagline: string; footer: string; sources: string }> = {
+export const SITE_TEXT: Record<Lang, { home: string; farmers: string; health: string; menu: string; tagline: string; footer: string; sources: string }> = {
   en: {
     home: "Weather",
     farmers: "Farmers",
     health: "Health",
-    partner: "Partners",
     menu: "Main menu",
     tagline: "Climate, farm and health intelligence for Northern Nigeria",
     footer: "Built in Katsina by Istack Integrated Solutions.",
@@ -15,7 +14,6 @@ export const SITE_TEXT: Record<Lang, { home: string; farmers: string; health: st
     home: "Yanayi",
     farmers: "Manoma",
     health: "Lafiya",
-    partner: "Abokan hulɗa",
     menu: "Babban menu",
     tagline: "Bayanan yanayi, noma da lafiya don Arewacin Najeriya",
     footer: "An gina a Katsina ta Istack Integrated Solutions.",

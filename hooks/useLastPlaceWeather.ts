@@ -23,6 +23,22 @@ export function useLastPlaceWeather() {
   const [data, setData] = useState<WeatherReport | null>(null);
   const [error, setError] = useState<number | null>(null);
   const [busy, setBusy] = useState(true);
+  // Bumped every ten minutes and when the phone comes back to this tab, so the advice stays current by itself.
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setTick((n) => n + 1), 10 * 60 * 1000);
+    let hiddenAt = 0;
+    const onVis = () => {
+      if (document.visibilityState === "hidden") hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) setTick((n) => n + 1);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
   const inflight = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -53,7 +69,7 @@ export function useLastPlaceWeather() {
         if (inflight.current === ctl) setBusy(false);
       });
     return () => ctl.abort();
-  }, [ready, query, units, lang]);
+  }, [ready, query, units, lang, tick]);
 
   const search = useCallback((text: string) => {
     const q = parseSearch(text);

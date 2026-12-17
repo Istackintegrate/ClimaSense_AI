@@ -1,6 +1,14 @@
 # ClimaSense AI
 
-Weather that tells people in Northern Nigeria what to do, not only what the numbers are: live readings, heat and Harmattan dust alerts, yes/no decisions for the day, farm advice, English and Hausa with read-aloud, offline use, WhatsApp sharing, and an MCP connector for Claude.
+Weather that tells people in Northern Nigeria what to do, not only what the numbers are: live readings, heat and Harmattan dust alerts, yes/no decisions for the day, English and Hausa with read-aloud, offline use, WhatsApp sharing, a free morning email, and an MCP connector.
+
+Pages:
+
+- `/` Weather: the live reading, warnings, health and today's decisions.
+- `/farmers` Farmers: planting, watering (crop water loss from FAO-56 ET0), spraying, drying, livestock heat, a crop calendar, and guides for watering, planting seeds, solar panels and pumps, and working safely in the field.
+- `/health` Health: who should take care today, a seasonal risk calendar, and guides for asthma, sickle cell, heart problems and blood pressure, older people and babies, and weather changes.
+
+Guides are in `src/content/guides.ts`; the live weather marks which matter today. Both pages refresh themselves every ten minutes and when the phone returns to the tab.
 
 Next.js (App Router) + Tailwind CSS. Weather data: Open-Meteo (no key). Report writer: Claude via the Anthropic API (optional).
 
@@ -9,7 +17,7 @@ Next.js (App Router) + Tailwind CSS. Weather data: Open-Meteo (no key). Report w
 Built on the backend guideline: thin handlers, logic in services, data access in repositories, shared plumbing in `core`.
 
 ```
-app/                    pages and thin route files (api/weather, api/mcp, api/health, api/subscriptions, api/cron)
+app/                    pages (/, /farmers, /health) and thin route files (api/weather, api/mcp, api/health, api/stats, api/subscriptions, api/cron)
 components/             React + Tailwind UI
 src/
   handlers/             request in -> checks -> service -> response out

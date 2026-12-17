@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { coldLine, groupLines, HEALTH_TEXT } from "../src/i18n/health";
 import type { HealthReason, Lang, WeatherReport } from "../src/models/types";
+import { MoreLink } from "./LocalPanels";
 
 const TIP_MS = 8000;
 
@@ -22,7 +23,7 @@ function Pulse({ k }: { k: number }) {
   );
 }
 
-export function Health({ data, lang }: { data: WeatherReport; lang: Lang }) {
+export function Health({ data, lang, more = true }: { data: WeatherReport; lang: Lang; more?: boolean }) {
   const t = HEALTH_TEXT[lang];
   const h = data.local.health;
   const tips = h.tips;
@@ -51,9 +52,9 @@ export function Health({ data, lang }: { data: WeatherReport; lang: Lang }) {
   const current = tips[i % Math.max(1, tips.length)];
 
   return (
-    <section aria-labelledby="h-health" className="cs-rise overflow-hidden rounded-2xl bg-panel">
-      <div className="flex items-center justify-between gap-3 bg-[linear-gradient(120deg,#fff1f2,#eff6ff)] px-[18px] py-3 dark:bg-[linear-gradient(120deg,#2a0f17,#0f1d33)]">
-        <h2 id="h-health" className="m-0 flex items-center gap-2 text-base font-semibold">
+    <section aria-labelledby="h-health" className="cs-rise overflow-hidden rounded-3xl bg-panel">
+      <div className="flex items-center justify-between gap-3 bg-[linear-gradient(120deg,#fff1f2,#eff6ff)] px-5 py-3.5 sm:px-6 dark:bg-[linear-gradient(120deg,#2a0f17,#0f1d33)]">
+        <h2 id="h-health" className="m-0 flex items-center gap-2 font-display text-[1.2rem] leading-tight tracking-[-0.02em]">
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 text-[#e11d48]" fill="currentColor">
             <path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.4 3.2 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5c3.4 0 5.5 3.4 4.1 6.8C19.5 16.4 12 21 12 21z" />
           </svg>
@@ -62,7 +63,7 @@ export function Health({ data, lang }: { data: WeatherReport; lang: Lang }) {
         <Pulse k={i} />
       </div>
 
-      <div className="grid gap-4 px-[18px] py-4">
+      <div className="grid gap-4 p-5 sm:p-6">
         {h.stayIndoors.needed && (
           <div role="note" className="relative overflow-hidden rounded-xl border-2 border-[#1d4ed8] bg-[#eff6ff] p-4 text-[#0b1e4a] dark:border-[#60a5fa] dark:bg-[#0b1a33] dark:text-[#dbeafe]">
             <p className="m-0 flex items-center gap-2 text-lg font-bold">
@@ -123,14 +124,14 @@ export function Health({ data, lang }: { data: WeatherReport; lang: Lang }) {
               {t.tip[current]}
             </p>
             {tips.length > 1 && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={() => go(-1)} aria-label={t.previous} className="min-h-11 min-w-11 rounded-lg border border-line bg-panel font-semibold">
+              <div className="mt-2 flex items-stretch gap-2">
+                <button type="button" onClick={() => go(-1)} aria-label={t.previous} className="min-h-11 min-w-11 shrink-0 rounded-lg border border-line bg-panel font-semibold">
                   ‹
                 </button>
-                <button type="button" onClick={() => setPlaying(!playing)} aria-pressed={!playing} className="min-h-11 rounded-lg border border-line bg-panel px-3 font-semibold">
+                <button type="button" onClick={() => setPlaying(!playing)} aria-pressed={!playing} className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-panel px-3 text-[.9rem] font-semibold leading-tight sm:flex-none">
                   {playing ? t.pause : t.play}
                 </button>
-                <button type="button" onClick={() => go(1)} aria-label={t.next} className="min-h-11 min-w-11 rounded-lg border border-line bg-panel font-semibold">
+                <button type="button" onClick={() => go(1)} aria-label={t.next} className="min-h-11 min-w-11 shrink-0 rounded-lg border border-line bg-panel font-semibold">
                   ›
                 </button>
                 <span aria-hidden="true" className="ml-auto flex items-center gap-1">
@@ -144,6 +145,7 @@ export function Health({ data, lang }: { data: WeatherReport; lang: Lang }) {
         )}
 
         <p className="m-0 text-[.8rem] text-ink2">{t.note}</p>
+        {more && <MoreLink href="/health">{lang === "ha" ? "Yadda za ka kare kanka: asma, sikila da sauransu" : "How to protect yourself: asthma, sickle cell and more"}</MoreLink>}
       </div>
     </section>
   );

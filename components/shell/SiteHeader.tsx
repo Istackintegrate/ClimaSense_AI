@@ -40,7 +40,6 @@ const ICONS: Record<string, string> = {
   "/": "M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9H7z",
   "/farmers": "M12 21V10m0 0C12 6 9 4 5 4c0 4 3 6 7 6zm0 0c0-4 3-6 7-6 0 4-3 6-7 6zM6 21h12",
   "/health": "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
-  "/partner": "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 2.7-5 6-5s6 2 6 5m-2-4.6c1-.3 2.3-.4 4-.4 3.3 0 6 2 6 5",
 };
 
 export function SiteHeader() {
@@ -53,20 +52,19 @@ export function SiteHeader() {
     { href: "/", label: t.home },
     { href: "/farmers", label: t.farmers },
     { href: "/health", label: t.health },
-    { href: "/partner", label: t.partner },
   ];
   return (
     <>
       <header className="site-header band relative z-20">
-        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6 md:gap-x-6">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-2.5 pt-[max(.625rem,env(safe-area-inset-top))] sm:px-6 md:gap-x-6">
           <Link href="/" className="flex min-h-11 items-center gap-2 text-white no-underline">
             <Logo />
             <span className="font-display text-[1.15rem] sm:text-[1.3rem]">ClimaSense</span>
           </Link>
 
           {/* Large screens: the pages sit in the bar, Partners is the yellow button on the right. */}
-          <nav aria-label={t.menu} className="hidden flex-1 items-center justify-center gap-1 md:flex">
-            {links.slice(0, 3).map((l) => (
+          <nav aria-label={t.menu} className="ml-auto hidden items-center gap-1 md:flex">
+            {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
@@ -78,23 +76,16 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 md:ml-2">
             <Toggle<Units> label={m.ui.unitsLabel} value={units} onChange={setUnits} options={[{ v: "metric", text: "°C", name: m.ui.celsius }, { v: "imperial", text: "°F", name: m.ui.fahrenheit }]} />
             <Toggle<Lang> label={m.ui.language} value={lang} onChange={setLang} options={[{ v: "en", text: "EN", name: "English", lang: "en" }, { v: "ha", text: "HA", name: "Hausa", lang: "ha" }]} />
-            <Link
-              href="/partner"
-              aria-current={isOn("/partner") ? "page" : undefined}
-              className="hidden min-h-11 items-center rounded-full bg-sun px-5 font-bold text-ink no-underline hover:brightness-95 md:inline-flex"
-            >
-              {t.partner}
-            </Link>
           </div>
         </div>
       </header>
 
       {/* Phones: an app-style tab bar fixed to the bottom of the screen, easy to reach with a thumb. */}
       <nav aria-label={t.menu} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgba(15,37,80,.25)] backdrop-blur md:hidden">
-        <ul className="m-0 grid list-none grid-cols-4 p-0">
+        <ul className="m-0 grid list-none grid-cols-3 p-0">
           {links.map((l) => {
             const on = isOn(l.href);
             return (
@@ -132,12 +123,7 @@ export function SiteFooter() {
         <span>{t.tagline}</span>
       </div>
       <p className="m-0 mt-2">{t.sources}</p>
-      <p className="m-0 mt-1">
-        {t.footer}{" "}
-        <Link href="/partner" className="inline-flex min-h-11 items-center text-accent">
-          {t.partner}
-        </Link>
-      </p>
+      <p className="m-0 mt-1">{t.footer}</p>
     </footer>
   );
 }

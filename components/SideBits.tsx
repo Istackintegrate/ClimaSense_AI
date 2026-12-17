@@ -69,7 +69,7 @@ export function ConnectorPanel({ lang }: { lang: Lang }) {
   }
 
   return (
-    <details className="rounded-2xl bg-panel px-[18px] py-4">
+    <details className="rounded-3xl bg-panel p-5 sm:p-6">
       <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{m.ui.connectorTitle}</summary>
       <p className="my-2.5 text-[.95rem] text-ink2">{m.ui.connectorBody}</p>
       <div className="flex flex-wrap items-center gap-2">
