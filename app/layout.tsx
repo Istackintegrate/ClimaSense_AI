@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body className="m-0 font-sans text-base leading-normal text-ink antialiased">
+      <body className="m-0 pb-[calc(5rem+env(safe-area-inset-bottom))] font-sans text-base leading-normal text-ink antialiased md:pb-0">
         <SettingsProvider>
           <SiteHeader />
           {children}

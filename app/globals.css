@@ -75,6 +75,8 @@ body { background: var(--paper); min-height: 100dvh; }
 }
 .cs-draw, .cs-fade, .cs-float, .cs-grow-x, .cs-grow-y, .cs-gust, .cs-house, .cs-pop, .cs-pulse-draw, .cs-rise, .cs-shimmer, .cs-thermo, .cs-turn { animation: none !important; }
 .cs-draw { stroke-dashoffset: 0 !important; }
+/* Text fields: no outline ring when tapped, just a soft blue glow (unlayered, so it wins over utility shadows). */
+input:focus, input:focus-visible, select:focus, select:focus-visible, textarea:focus, textarea:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(47, 123, 245, .25); }
 .band-dark { background: radial-gradient(700px 380px at 15% 100%, rgba(47, 123, 245, .45), transparent 70%), #0f2550; }
 .font-display { font-weight: 800; letter-spacing: -0.04em; }
 

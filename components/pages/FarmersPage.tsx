@@ -62,7 +62,7 @@ export function FarmersPage() {
               note={GUIDE_TEXT[lang].note}
               intro={
                 dailyLitres(data) !== null ? (
-                  <p className="m-0 mb-4 rounded-2xl bg-frost px-4 py-3 font-semibold text-ink">{GUIDE_TEXT[lang].litres(dailyLitres(data)!)}</p>
+                  <p className="m-0 rounded-2xl bg-frost px-4 py-3 font-semibold text-ink">{GUIDE_TEXT[lang].litres(dailyLitres(data)!)}</p>
                 ) : undefined
               }
             />
