@@ -63,4 +63,7 @@ export async function stopShare(s: MyShare): Promise<void> {
 /** "KT4F7Q" -> "KT4 F7Q": easier to read out over the phone. */
 export const prettyCode = (c: string) => `${c.slice(0, 3)} ${c.slice(3)}`;
 
+/** Google Maps at the shared (rounded, about 1 km) point. */
+export const mapsLink = (lat: number, lon: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+
 export const shareLink = (origin: string, code: string) => `${origin}/#s=${code}`;

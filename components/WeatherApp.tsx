@@ -3,7 +3,7 @@
 import { ShareLocation } from "./ShareLocation";
 import { SHARE_TEXT, shareErrorText } from "../src/i18n/share";
 import { normaliseCode } from "../src/schemas/share";
-import { fetchShare, ShareError } from "../src/ui/shares";
+import { fetchShare, mapsLink, ShareError } from "../src/ui/shares";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { condition, msg } from "../src/i18n/messages";
 import { time12 } from "../src/i18n/time";
@@ -72,6 +72,7 @@ export function WeatherApp() {
   const [offlineFrom, setOfflineFrom] = useState<string | null>(null);
   const [notice, setNotice] = useState<"locationFail" | "noGeo" | null>(null);
   const [shareProblem, setShareProblem] = useState<string | null>(null);
+  const [sharedAt, setSharedAt] = useState<{ lat: number; lon: number } | null>(null);
   const [subNotice, setSubNotice] = useState<"subscribed" | "unsubscribed" | "badLink" | "serverError" | null>(null);
   const [busy, setBusy] = useState(true);
   const [saved, setSaved] = useState<SavedPlace[]>([]);
@@ -233,6 +234,7 @@ export function WeatherApp() {
       const q = { lat: s.lat.toFixed(2), lon: s.lon.toFixed(2) };
       setQuery(q);
       setLabel(SHARE_TEXT[lang].sharedBy(s.name, s.place));
+      setSharedAt({ lat: s.lat, lon: s.lon });
       setNotice(null);
       setShareProblem(null);
       void load(q, units, lang);
@@ -253,6 +255,7 @@ export function WeatherApp() {
       return;
     }
     setShareProblem(null);
+    setSharedAt(null);
     const q = parseSearch(value);
     if (!q) return;
     setQuery(q);
@@ -338,6 +341,18 @@ export function WeatherApp() {
         {subNotice && (
           <div role="status" className={`mb-6 rounded-2xl border-l-4 bg-panel px-5 py-4 font-semibold ${subNotice === "subscribed" || subNotice === "unsubscribed" ? "border-[#15803d]" : "border-warn"}`}>
             {SUBSCRIBE_TEXT[lang][subNotice]}
+          </div>
+        )}
+        {sharedAt && queryKey(query) === queryKey({ lat: sharedAt.lat.toFixed(2), lon: sharedAt.lon.toFixed(2) }) && (
+          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-panel px-5 py-4">
+            <a href={mapsLink(sharedAt.lat, sharedAt.lon)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-bold text-white no-underline">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z" />
+                <circle cx="12" cy="10" r="2.2" />
+              </svg>
+              {SHARE_TEXT[lang].maps}
+            </a>
+            <span className="text-[.88rem] text-ink2">{SHARE_TEXT[lang].mapsNote}</span>
           </div>
         )}
         {shareProblem && !problem && (

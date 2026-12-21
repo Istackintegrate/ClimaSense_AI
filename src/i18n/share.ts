@@ -14,9 +14,11 @@ export interface ShareText {
   until(time: string): string;
   copyCode: string;
   copyLink: string;
+  maps: string;
+  mapsNote: string;
   copied: string;
   whatsapp: string;
-  message(name: string | null, code: string, link: string): string;
+  message(name: string | null, code: string, link: string, map: string): string;
   stop: string;
   privacy: string;
   openTitle: string;
@@ -41,9 +43,11 @@ const en: ShareText = {
   until: (t) => `Shared until ${t}`,
   copyCode: "Copy code",
   copyLink: "Copy link",
+  maps: "Open in Google Maps",
+  mapsNote: "The map shows the area to about 1 km, not the exact spot.",
   copied: "Copied",
   whatsapp: "Send on WhatsApp",
-  message: (name, code, link) => `${name ? `${name} shared` : "I shared"} a location on ClimaSense. Open ${link} or type the code ${code} in the search box to see the weather there.`,
+  message: (name, code, link, map) => `${name ? `${name} shared` : "I shared"} a location on ClimaSense. Open ${link} or type the code ${code} in the search box to see the weather there. Map: ${map}`,
   stop: "Stop sharing",
   privacy: "Your location is rounded to about 1 km and is removed when the time runs out or you stop sharing.",
   openTitle: "Open a shared location",
@@ -75,9 +79,11 @@ const ha: ShareText = {
   until: (t) => `An raba har ${t}`,
   copyCode: "Kwafi lamba",
   copyLink: "Kwafi mahaɗa",
+  maps: "Buɗe a Google Maps",
+  mapsNote: "Taswirar tana nuna yankin zuwa kimanin kilomita 1, ba ainihin wurin ba.",
   copied: "An kwafa",
   whatsapp: "Aika ta WhatsApp",
-  message: (name, code, link) => `${name ? `${name} ya raba` : "Na raba"} wuri a ClimaSense. Buɗe ${link} ko rubuta lamba ${code} a akwatin nema don ganin yanayin wurin.`,
+  message: (name, code, link, map) => `${name ? `${name} ya raba` : "Na raba"} wuri a ClimaSense. Buɗe ${link} ko rubuta lamba ${code} a akwatin nema don ganin yanayin wurin. Taswira: ${map}`,
   stop: "Daina rabawa",
   privacy: "Ana zagaye wurinka zuwa kimanin kilomita 1, kuma ana goge shi idan lokaci ya ƙare ko ka daina rabawa.",
   openTitle: "Buɗe wurin da aka raba",

@@ -5,7 +5,7 @@ import { SHARE_TEXT, shareErrorText } from "../src/i18n/share";
 import { SHARE_HOURS, type ShareHours } from "../src/models/share";
 import type { Lang } from "../src/models/types";
 import { normaliseCode } from "../src/schemas/share";
-import { createShare, prettyCode, readMyShares, ShareError, shareLink, stopShare, writeMyShares, type MyShare } from "../src/ui/shares";
+import { mapsLink, createShare, prettyCode, readMyShares, ShareError, shareLink, stopShare, writeMyShares, type MyShare } from "../src/ui/shares";
 import { whatsappLink } from "../src/ui/share";
 
 const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 font-bold";
@@ -131,8 +131,11 @@ export function ShareLocation({ lang, onOpen }: { lang: Lang; onOpen: (code: str
               </p>
               <p className="m-0 mt-2 text-[.88rem] text-ink2">{t.until(untilText(s.expiresAt, lang))}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <a href={whatsappLink(t.message(s.name, prettyCode(s.code), link))} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#15803d] text-white no-underline`}>
+                <a href={whatsappLink(t.message(s.name, prettyCode(s.code), link, mapsLink(s.lat, s.lon)))} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#15803d] text-white no-underline`}>
                   {t.whatsapp}
+                </a>
+                <a href={mapsLink(s.lat, s.lon)} target="_blank" rel="noopener noreferrer" className={`${btn} border border-line bg-white text-ink no-underline`}>
+                  {t.maps}
                 </a>
                 <button type="button" onClick={() => copy(s.code, `c-${s.code}`)} className={`${btn} border border-line bg-white text-ink`}>
                   {copied === `c-${s.code}` ? t.copied : t.copyCode}
