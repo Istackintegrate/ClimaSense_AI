@@ -5,6 +5,8 @@ export interface Share {
   lon: number;
   /** Optional first name or nickname the sharer typed, shown as "Aisha's location". */
   name: string | null;
+  /** Town, state and country, looked up once when the share is made; null if the lookup failed. */
+  place: string | null;
   /** SHA-256 of the owner's secret token; the token itself is never stored. */
   ownerHash: string;
   createdAt: Date;
@@ -17,6 +19,7 @@ export interface PublicShare {
   lat: number;
   lon: number;
   name: string | null;
+  place: string | null;
   expiresAt: string;
 }
 

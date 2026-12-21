@@ -29,10 +29,10 @@ export function randomCode(): string {
 }
 
 function toPublic(s: Share): PublicShare {
-  return { code: s.code, lat: s.lat, lon: s.lon, name: s.name, expiresAt: s.expiresAt.toISOString() };
+  return { code: s.code, lat: s.lat, lon: s.lon, name: s.name, place: s.place, expiresAt: s.expiresAt.toISOString() };
 }
 
-export function createShareService(deps: { repo: ShareRepo; log: Logger; now?: () => Date; code?: () => string }): ShareService {
+export function createShareService(deps: { repo: ShareRepo; log: Logger; now?: () => Date; code?: () => string; reverse?: (lat: number, lon: number) => Promise<string | null> }): ShareService {
   const { repo, log } = deps;
   const now = deps.now ?? (() => new Date());
   const code = deps.code ?? randomCode;
@@ -51,12 +51,17 @@ export function createShareService(deps: { repo: ShareRepo; log: Logger; now?: (
       // Tidy up old shares now and then, so expired locations don't linger.
       if (randomInt(20) === 0) await repo.removeExpired(at).catch((e) => log.warn("share_cleanup_failed", { error: String(e) }));
       const ownerToken = newToken();
+      const lat = round(input.lat);
+      const lon = round(input.lon);
+      // Name the town and state once, so whoever opens the code sees where the person is.
+      const place = deps.reverse ? await deps.reverse(lat, lon).catch(() => null) : null;
       for (let attempt = 0; attempt < 5; attempt++) {
         const s: Share = {
           code: code(),
-          lat: round(input.lat),
-          lon: round(input.lon),
+          lat,
+          lon,
           name: input.name,
+          place,
           ownerHash: hashToken(ownerToken),
           createdAt: at,
           expiresAt: new Date(at.getTime() + input.hours * 3600_000),

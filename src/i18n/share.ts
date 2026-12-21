@@ -22,7 +22,7 @@ export interface ShareText {
   openLabel: string;
   open: string;
   openHint: string;
-  sharedBy(name: string | null): string;
+  sharedBy(name: string | null, place?: string | null): string;
   errors: { location: string; notFound: string; badCode: string; tooMany: string; off: string; other: string };
 }
 
@@ -48,7 +48,7 @@ const en: ShareText = {
   openLabel: "Share code",
   open: "Open",
   openHint: "You can also type a code in the search box at the top.",
-  sharedBy: (name) => (name ? `${name}'s location` : "Shared location"),
+  sharedBy: (name, place) => (place ? (name ? `${name} in ${place}` : `Shared location: ${place}`) : name ? `${name}'s location` : "Shared location"),
   errors: {
     location: "We couldn't get your location. Allow location access for this site and try again.",
     notFound: "That code doesn't exist or has expired. Ask for a new one.",
@@ -81,7 +81,7 @@ const ha: ShareText = {
   openLabel: "Lambar rabawa",
   open: "Buɗe",
   openHint: "Za ka iya rubuta lamba a akwatin nema a sama.",
-  sharedBy: (name) => (name ? `Wurin ${name}` : "Wurin da aka raba"),
+  sharedBy: (name, place) => (place ? (name ? `${name} a ${place}` : `Wurin da aka raba: ${place}`) : name ? `Wurin ${name}` : "Wurin da aka raba"),
   errors: {
     location: "Ba mu sami wurinka ba. Ba wa shafin izinin sanin wuri ka sake gwadawa.",
     notFound: "Wannan lambar ba ta nan ko ta ƙare. Nemi sabuwa.",

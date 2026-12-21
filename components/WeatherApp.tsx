@@ -232,7 +232,7 @@ export function WeatherApp() {
       const s = await fetchShare(code);
       const q = { lat: s.lat.toFixed(2), lon: s.lon.toFixed(2) };
       setQuery(q);
-      setLabel(SHARE_TEXT[lang].sharedBy(s.name));
+      setLabel(SHARE_TEXT[lang].sharedBy(s.name, s.place));
       setNotice(null);
       setShareProblem(null);
       void load(q, units, lang);

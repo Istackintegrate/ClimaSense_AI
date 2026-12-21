@@ -3,6 +3,7 @@ import { createLogger, type Logger } from "./core/logger";
 import { RateLimiter } from "./core/rateLimit";
 import { ReportCache } from "./repositories/reportCache";
 import { createMailer, type Mailer } from "./repositories/mailer";
+import { reverseGeocode } from "./repositories/reverseGeocode";
 import { memoryShareRepo, postgresShareRepo, type ShareRepo } from "./repositories/shareRepo";
 import { neonQuery, postgresRepo, type SubscriberRepo } from "./repositories/subscriberRepo";
 import { createShareService, type ShareService } from "./services/shareService";
@@ -54,7 +55,7 @@ export function buildContainer(cfg: Config, fetchImpl: typeof fetch = fetch, ove
       if (!repo && cfg.databaseUrl) repo = postgresShareRepo(await neonQuery(cfg.databaseUrl));
       if (!repo && process.env.NODE_ENV !== "production") repo = memoryShareRepo();
       if (!repo) return null;
-      return createShareService({ repo, log, ...(over.now ? { now: over.now } : {}) });
+      return createShareService({ repo, log, reverse: (lat, lon) => reverseGeocode(lat, lon, http), ...(over.now ? { now: over.now } : {}) });
     })());
   return {
     cfg,

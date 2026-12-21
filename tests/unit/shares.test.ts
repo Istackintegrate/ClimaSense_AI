@@ -100,3 +100,22 @@ test("cleanup: expired shares can be removed in bulk", async () => {
   assert.equal(await repo.removeExpired(new Date("2026-12-21T14:00:00Z")), 1);
   assert.equal(repo.rows.size, 1);
 });
+
+test("place: the town, state and country are looked up once and shown to whoever opens the code", async () => {
+  const calls: number[][] = [];
+  const repo = (await import("../../src/repositories/shareRepo")).memoryShareRepo();
+  const svc = createShareService({ repo, log: quiet, reverse: async (lat, lon) => (calls.push([lat, lon]), "Dutsin-Ma, Katsina State, Nigeria") });
+  const { share } = await svc.create({ lat: 12.4567, lon: 7.4912, name: "Aisha", hours: 24 });
+  assert.deepEqual(calls, [[12.46, 7.49]], "looked up with the rounded point only");
+  assert.equal((await svc.get(share.code)).place, "Dutsin-Ma, Katsina State, Nigeria");
+  const failing = createShareService({ repo, log: quiet, reverse: async () => { throw new Error("down"); } });
+  assert.equal((await failing.create({ lat: 1, lon: 1, name: null, hours: 1 })).share.place, null, "a failed lookup never blocks sharing");
+});
+
+test("place: address parts become 'Town, State, Country' without repeats", async () => {
+  const { placeFromAddress } = await import("../../src/repositories/reverseGeocode");
+  assert.equal(placeFromAddress({ town: "Dutsin-Ma", state: "Katsina State", country: "Nigeria" }), "Dutsin-Ma, Katsina State, Nigeria");
+  assert.equal(placeFromAddress({ city: "Kano", state: "Kano", country: "Nigeria" }), "Kano, Nigeria");
+  assert.equal(placeFromAddress({ state: "Zamfara State", country: "Nigeria" }), "Zamfara State, Nigeria");
+  assert.equal(placeFromAddress(undefined), null);
+});

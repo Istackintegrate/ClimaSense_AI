@@ -28,9 +28,10 @@ export const SHARE_MIGRATIONS: { id: string; statements: string[] }[] = [
       `CREATE INDEX IF NOT EXISTS shares_expires_at_idx ON shares (expires_at)`,
     ],
   },
+  { id: "003_shares_place", statements: [`ALTER TABLE shares ADD COLUMN IF NOT EXISTS place text CHECK (place IS NULL OR length(place) <= 120)`] },
 ];
 
-const COLS = "code, lat, lon, name, owner_hash, created_at, expires_at";
+const COLS = "code, lat, lon, name, place, owner_hash, created_at, expires_at";
 const asDate = (v: unknown) => (v instanceof Date ? v : new Date(String(v)));
 
 function toShare(r: Record<string, unknown>): Share {
@@ -39,6 +40,7 @@ function toShare(r: Record<string, unknown>): Share {
     lat: Number(r.lat),
     lon: Number(r.lon),
     name: r.name === null || r.name === undefined ? null : String(r.name),
+    place: r.place === null || r.place === undefined ? null : String(r.place),
     ownerHash: String(r.owner_hash),
     createdAt: asDate(r.created_at),
     expiresAt: asDate(r.expires_at),
@@ -58,9 +60,9 @@ export function postgresShareRepo(query: Query): ShareRepo {
     },
     async insert(s) {
       const rows = await query(
-        `INSERT INTO shares (code, lat, lon, name, owner_hash, created_at, expires_at) VALUES ($1, $2, $3, $4, $5, $6, $7)
+        `INSERT INTO shares (code, lat, lon, name, place, owner_hash, created_at, expires_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          ON CONFLICT (code) DO NOTHING RETURNING code`,
-        [s.code, s.lat, s.lon, s.name, s.ownerHash, s.createdAt.toISOString(), s.expiresAt.toISOString()],
+        [s.code, s.lat, s.lon, s.name, s.place, s.ownerHash, s.createdAt.toISOString(), s.expiresAt.toISOString()],
       );
       return rows.length === 1;
     },
