@@ -8,6 +8,7 @@ export interface ShareText {
   howLong: string;
   hours: Record<1 | 24 | 72, string>;
   share: string;
+  needName: string;
   sharing: string;
   yourCode: string;
   until(time: string): string;
@@ -29,11 +30,12 @@ export interface ShareText {
 const en: ShareText = {
   title: "Share your location",
   intro: "Get a code a friend or family member can type here to see the weather where you are.",
-  nameLabel: "Your name (optional)",
+  nameLabel: "Your name",
   namePlaceholder: "e.g. Aisha",
   howLong: "Share for",
   hours: { 1: "1 hour", 24: "1 day", 72: "3 days" },
   share: "Share my location",
+  needName: "Type your name first, so people know whose location this is.",
   sharing: "Getting your location…",
   yourCode: "Your share code",
   until: (t) => `Shared until ${t}`,
@@ -62,11 +64,12 @@ const en: ShareText = {
 const ha: ShareText = {
   title: "Raba wurinka",
   intro: "Sami lamba da aboki ko ɗan uwa zai rubuta a nan don ganin yanayin inda kake.",
-  nameLabel: "Sunanka (ba dole ba)",
+  nameLabel: "Sunanka",
   namePlaceholder: "misali Aisha",
   howLong: "Raba na",
   hours: { 1: "Awa 1", 24: "Kwana 1", 72: "Kwana 3" },
   share: "Raba wurina",
+  needName: "Rubuta sunanka tukuna, don a san wurin wane ne.",
   sharing: "Ana neman wurinka…",
   yourCode: "Lambar rabawarka",
   until: (t) => `An raba har ${t}`,

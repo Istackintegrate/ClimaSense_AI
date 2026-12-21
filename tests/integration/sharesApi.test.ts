@@ -43,8 +43,8 @@ test("shares API: errors keep the standard shape", async () => {
 
 test("shares API: rejects bad bodies, wrong content type and oversized requests", async () => {
   const c = make();
-  assert.equal((await handleCreateShare(post("/api/shares", { lat: 200, lon: 0 }), c)).status, 400);
-  assert.equal((await handleCreateShare(post("/api/shares", { lat: 1, lon: 1, admin: true }), c)).status, 400);
+  assert.equal((await handleCreateShare(post("/api/shares", { lat: 200, lon: 0, name: "Isah" }), c)).status, 400);
+  assert.equal((await handleCreateShare(post("/api/shares", { lat: 1, lon: 1, name: "Isah", admin: true }), c)).status, 400);
   const text = new Request("http://localhost/api/shares", { method: "POST", body: "lat=1", headers: { "content-type": "text/plain" } });
   assert.equal((await handleCreateShare(text, c)).status, 400);
   const big = post("/api/shares", { lat: 1, lon: 1, name: "a".repeat(600) });
@@ -55,8 +55,8 @@ test("shares API: rejects bad bodies, wrong content type and oversized requests"
 
 test("shares API: creating shares is rate limited per address", async () => {
   const c = make({ SHARE_RATE_LIMIT: "2" });
-  for (let i = 0; i < 2; i++) assert.equal((await handleCreateShare(post("/api/shares", { lat: 1, lon: 1 }), c)).status, 201);
-  const r = await handleCreateShare(post("/api/shares", { lat: 1, lon: 1 }), c);
+  for (let i = 0; i < 2; i++) assert.equal((await handleCreateShare(post("/api/shares", { lat: 1, lon: 1, name: "Isah" }), c)).status, 201);
+  const r = await handleCreateShare(post("/api/shares", { lat: 1, lon: 1, name: "Isah" }), c);
   assert.equal(r.status, 429);
   assert.ok(r.headers.get("retry-after") || r.headers.get("x-ratelimit-remaining") !== null);
 });

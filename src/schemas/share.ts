@@ -27,7 +27,7 @@ const NAME = /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u;
 export interface CreateShareInput {
   lat: number;
   lon: number;
-  name: string | null;
+  name: string;
   hours: ShareHours;
 }
 
@@ -39,7 +39,8 @@ export function parseCreateShare(body: unknown): CreateShareInput {
   const lon = number(b.lon, "lon", -180, 180);
   if (lat === undefined || lon === undefined) throw errors.validation('"lat" and "lon" are required.');
   const name = text(b.name, "name", 30) ?? null;
-  if (name !== null && !NAME.test(name)) throw errors.validation('"name" can only contain letters, spaces, dots, apostrophes and hyphens.');
+  if (name === null) throw errors.validation("Type your name so people know whose location this is.");
+  if (!NAME.test(name)) throw errors.validation('"name" can only contain letters, spaces, dots, apostrophes and hyphens.');
   const hoursRaw = b.hours === undefined ? "24" : String(b.hours);
   const hours = Number(oneOf(hoursRaw, "hours", SHARE_HOURS.map(String), "24")) as ShareHours;
   return { lat, lon, name, hours };

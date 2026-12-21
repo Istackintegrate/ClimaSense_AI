@@ -41,6 +41,11 @@ export function ShareLocation({ lang, onOpen }: { lang: Lang; onOpen: (code: str
 
   const share = () => {
     setError(null);
+    if (!name.trim()) {
+      setError(t.needName);
+      document.getElementById("share-name")?.focus();
+      return;
+    }
     if (!navigator.geolocation) {
       setError(t.errors.location);
       return;
@@ -147,6 +152,9 @@ export function ShareLocation({ lang, onOpen }: { lang: Lang; onOpen: (code: str
           <label className="grid gap-1.5">
             <span className="text-[.9rem] font-bold">{t.nameLabel}</span>
             <input
+              id="share-name"
+              required
+              aria-required="true"
               value={name}
               onChange={(e: { target: { value: string } }) => setName(e.target.value)}
               maxLength={30}
