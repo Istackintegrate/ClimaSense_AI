@@ -55,11 +55,11 @@ test("create: validates the body (coordinates, name, hours, unknown fields)", ()
   }
 });
 
-test("create: rounds the location to about 1 km and never stores the owner token", async () => {
+test("create: keeps the exact spot (to about 1 m) and never stores the owner token", async () => {
   const { svc, repo } = setup();
   const { share, ownerToken } = await svc.create({ lat: 12.990834, lon: 7.601772, name: "Aisha", hours: 24 });
-  assert.equal(share.lat, 12.99);
-  assert.equal(share.lon, 7.6);
+  assert.equal(share.lat, 12.99083);
+  assert.equal(share.lon, 7.60177);
   assert.equal(share.name, "Aisha");
   assert.equal(share.expiresAt, "2026-12-22T12:00:00.000Z");
   assert.ok(ownerToken.length >= 40);
@@ -108,7 +108,7 @@ test("place: the town, state and country are looked up once and shown to whoever
   const repo = (await import("../../src/repositories/shareRepo")).memoryShareRepo();
   const svc = createShareService({ repo, log: quiet, reverse: async (lat, lon) => (calls.push([lat, lon]), "Dutsin-Ma, Katsina State, Nigeria") });
   const { share } = await svc.create({ lat: 12.4567, lon: 7.4912, name: "Aisha", hours: 24 });
-  assert.deepEqual(calls, [[12.46, 7.49]], "looked up with the rounded point only");
+  assert.deepEqual(calls, [[12.4567, 7.4912]], "looked up at the shared point");
   assert.equal((await svc.get(share.code)).place, "Dutsin-Ma, Katsina State, Nigeria");
   const failing = createShareService({ repo, log: quiet, reverse: async () => { throw new Error("down"); } });
   assert.equal((await failing.create({ lat: 1, lon: 1, name: "Isah", hours: 1 })).share.place, null, "a failed lookup never blocks sharing");

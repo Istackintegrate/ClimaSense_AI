@@ -6,8 +6,8 @@ import type { PublicShare, Share } from "../models/share";
 import type { ShareRepo } from "../repositories/shareRepo";
 import { CODE_ALPHABET, CODE_LENGTH, type CreateShareInput } from "../schemas/share";
 
-/** About 1.1 km at the equator: close enough for the weather, not precise enough to find a house. */
-export const SHARE_DECIMALS = 2;
+/** About 1 metre: the exact spot, so the Google Maps link points where the person really is. */
+export const SHARE_DECIMALS = 5;
 
 export interface ShareService {
   /** Returns the public share plus the owner's secret token (shown once, kept on the sharer's phone). */

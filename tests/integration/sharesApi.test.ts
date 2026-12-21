@@ -14,7 +14,7 @@ test("shares API: create, look up by code, stop", async () => {
   assert.equal(r.headers.get("cache-control"), "no-store");
   const { share, ownerToken } = (await r.json()) as { share: { code: string; lat: number; name: string }; ownerToken: string };
   assert.match(share.code, /^[A-Z2-9]{6}$/);
-  assert.equal(share.lat, 12.99);
+  assert.equal(share.lat, 12.9908);
 
   const g = await handleGetShare(get(`/api/shares/${share.code.toLowerCase()}`), c, share.code.toLowerCase());
   assert.equal(g.status, 200, "codes are not case sensitive");

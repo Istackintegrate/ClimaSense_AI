@@ -66,7 +66,7 @@ export function ShareLocation({ lang, onOpen }: { lang: Lang; onOpen: (code: str
         setBusy(false);
         setError(t.errors.location);
       },
-      { timeout: 10000 },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
     );
   };
 
