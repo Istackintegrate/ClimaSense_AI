@@ -24,7 +24,7 @@ export function FarmersPage() {
 
   return (
     <main>
-      <PageIntro title={t.farmTitle} intro={t.farmIntro} lang={lang} place={data?.place} onSearch={search}>
+      <PageIntro scene="farm" title={t.farmTitle} intro={t.farmIntro} lang={lang} place={data?.place} onSearch={search}>
         {f && u && (
           <div className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
             <Stat label={t.rainPast} value={`${f.rainPast7} ${u.precip}`} />

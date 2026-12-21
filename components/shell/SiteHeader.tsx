@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { SITE_TEXT } from "../../src/i18n/site";
 import { msg } from "../../src/i18n/messages";
 import type { Lang, Units } from "../../src/models/types";
@@ -47,6 +48,17 @@ export function SiteHeader() {
   const t = SITE_TEXT[lang];
   const m = msg(lang);
   const path = usePathname() ?? "/";
+  // The header sits on top of each page's blue area, so that area pads itself by the header's height.
+  const ref = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--hh", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const isOn = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const links = [
     { href: "/", label: t.home },
@@ -55,7 +67,7 @@ export function SiteHeader() {
   ];
   return (
     <>
-      <header className="site-header band relative z-20">
+      <header ref={ref} className="site-header absolute inset-x-0 top-0 z-20">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-2.5 pt-[max(.625rem,env(safe-area-inset-top))] sm:px-6 md:gap-x-6">
           <Link href="/" className="flex min-h-11 items-center gap-2 text-white no-underline">
             <Logo />

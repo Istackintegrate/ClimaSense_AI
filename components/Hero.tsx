@@ -60,7 +60,7 @@ export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMo
     <header
       data-hero
       data-motion={motion ? "on" : "off"}
-      className="band relative overflow-hidden rounded-b-[2.5rem] px-4 pb-16 pt-3 text-white sm:px-6"
+      className="band relative overflow-hidden rounded-b-[2.5rem] px-4 pb-16 pt-[calc(var(--hh,7.5rem)+.5rem)] text-white sm:px-6"
     >
       {data && <WeatherScene scene={sceneFor(data)} />}
       <div className="relative mx-auto max-w-[1180px]">

@@ -21,7 +21,7 @@ export function HealthPage() {
 
   return (
     <main>
-      <PageIntro title={t.healthTitle} intro={t.healthIntro} lang={lang} place={data?.place} onSearch={search} />
+      <PageIntro scene="health" title={t.healthTitle} intro={t.healthIntro} lang={lang} place={data?.place} onSearch={search} />
       <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-16 pt-8 sm:px-6 sm:pt-10 min-[900px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] min-[900px]:items-start">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
           {error !== null && (

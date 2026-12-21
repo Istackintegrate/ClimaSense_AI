@@ -122,6 +122,12 @@ input:focus, input:focus-visible, select:focus, select:focus-visible, textarea:f
 @keyframes ws-bolt { 0%, 86%, 92%, 100% { opacity: 0; } 87%, 89% { opacity: 1; } 88% { opacity: .3; } }
 @keyframes ws-splash { 0% { opacity: .9; transform: scale(.2); } 100% { opacity: 0; transform: scale(1.6); } }
 @keyframes ws-crystal { 0% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(14px, 50vh, 0) rotate(180deg); } 100% { transform: translate3d(-8px, 100vh, 0) rotate(360deg); } }
+@keyframes ws-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes ws-trace { 0% { stroke-dashoffset: 100; opacity: 1; } 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes ws-float-up { 0% { opacity: 0; transform: translateY(0) scale(.7); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-260px) scale(1.1); } }
+.ws-sway { transform-origin: 50% 100%; animation: ws-sway 3.4s ease-in-out infinite; }
+.ws-trace { stroke-dasharray: 100; animation: ws-trace 3.2s ease-in-out infinite; }
+.ws-float-up { animation: ws-float-up 9s ease-in infinite; }
 .ws-spin-fast { animation: ws-spin 24s linear infinite; }
 .ws-blaze { animation: ws-blaze 2.6s ease-in-out infinite; }
 .ws-heat { animation: ws-heat 4s ease-out infinite; }
