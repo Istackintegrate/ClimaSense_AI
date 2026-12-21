@@ -6,7 +6,16 @@ import { time12 } from "../src/i18n/time";
 import type { Lang, WeatherReport } from "../src/models/types";
 import { formatWhen, rd, sunInfo } from "../src/ui/format";
 import { MAX_PLACE_LENGTH } from "../src/ui/query";
-import { sceneFor } from "../src/ui/scene";
+import { sceneFor, sceneTags, TAG_TEXT, type SceneTag } from "../src/ui/scene";
+
+const TAG_ICON: Record<SceneTag, string> = {
+  hot: "M12 3v10.5M12 3a2 2 0 0 1 2 2v8.3a4 4 0 1 1-4 0V5a2 2 0 0 1 2-2z",
+  cold: "M12 2v20M4 6l16 12M4 18L20 6",
+  dust: "M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8",
+  windy: "M3 9h13a3 3 0 1 0-3-3M3 15h9a3 3 0 1 1-3 3",
+  rain: "M7 14a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 4.5a4.5 4.5 0 0 1 .5 9H7zM8 18l-1 3M12 18l-1 3M16 18l-1 3",
+  storm: "M7 13a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 3.5a4.5 4.5 0 0 1 .5 9M13 11l-3 5h4l-3 5",
+};
 import { minutesBetween } from "../src/ui/clock";
 import { SunArc } from "./SunArc";
 import { WeatherScene } from "./WeatherScene";
@@ -92,6 +101,16 @@ export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMo
               </svg>
               {m.ui.myLocation}
             </button>
+            <a href="#share" className={`${ghost} no-underline`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+              </svg>
+              <span className="sm:hidden">{lang === "ha" ? "Raba" : "Share"}</span>
+              <span className="max-sm:hidden">{lang === "ha" ? "Raba wuri" : "Share location"}</span>
+            </a>
             {data && (
               <button type="button" onClick={onToggleMotion} aria-pressed={!motion} className={ghost}>
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-[18px]">
@@ -130,6 +149,18 @@ export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMo
                 <p key={`c-${readingKey}`} className="fade mt-2.5 text-2xl font-medium tracking-[-0.01em] transition-opacity">
                   {condition(data.now.conditions, lang)}
                 </p>
+                {sceneTags(sceneFor(data)).length > 0 && (
+                  <ul className="m-0 mt-2.5 flex list-none flex-wrap gap-2 p-0" aria-label={lang === "ha" ? "Yanayin yanzu" : "What it's like now"}>
+                    {sceneTags(sceneFor(data)).map((tag) => (
+                      <li key={tag} className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white/18 px-3 text-[.9rem] font-bold text-white ring-1 ring-white/35">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d={TAG_ICON[tag]} />
+                        </svg>
+                        {TAG_TEXT[lang][tag]}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <div key={`t-${readingKey}`} className="mt-3.5 flex flex-wrap gap-x-7 gap-y-2">
                   <div>
                     <span className="mr-1.5">{m.ui.feelsLike}</span>

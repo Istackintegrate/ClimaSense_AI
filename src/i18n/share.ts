@@ -1,0 +1,104 @@
+import type { Lang } from "../models/types";
+
+export interface ShareText {
+  title: string;
+  intro: string;
+  nameLabel: string;
+  namePlaceholder: string;
+  howLong: string;
+  hours: Record<1 | 24 | 72, string>;
+  share: string;
+  sharing: string;
+  yourCode: string;
+  until(time: string): string;
+  copyCode: string;
+  copyLink: string;
+  copied: string;
+  whatsapp: string;
+  message(name: string | null, code: string, link: string): string;
+  stop: string;
+  privacy: string;
+  openTitle: string;
+  openLabel: string;
+  open: string;
+  openHint: string;
+  sharedBy(name: string | null): string;
+  errors: { location: string; notFound: string; badCode: string; tooMany: string; off: string; other: string };
+}
+
+const en: ShareText = {
+  title: "Share your location",
+  intro: "Get a code a friend or family member can type here to see the weather where you are.",
+  nameLabel: "Your name (optional)",
+  namePlaceholder: "e.g. Aisha",
+  howLong: "Share for",
+  hours: { 1: "1 hour", 24: "1 day", 72: "3 days" },
+  share: "Share my location",
+  sharing: "Getting your location…",
+  yourCode: "Your share code",
+  until: (t) => `Shared until ${t}`,
+  copyCode: "Copy code",
+  copyLink: "Copy link",
+  copied: "Copied",
+  whatsapp: "Send on WhatsApp",
+  message: (name, code, link) => `${name ? `${name} shared` : "I shared"} a location on ClimaSense. Open ${link} or type the code ${code} in the search box to see the weather there.`,
+  stop: "Stop sharing",
+  privacy: "Your location is rounded to about 1 km and is removed when the time runs out or you stop sharing.",
+  openTitle: "Open a shared location",
+  openLabel: "Share code",
+  open: "Open",
+  openHint: "You can also type a code in the search box at the top.",
+  sharedBy: (name) => (name ? `${name}'s location` : "Shared location"),
+  errors: {
+    location: "We couldn't get your location. Allow location access for this site and try again.",
+    notFound: "That code doesn't exist or has expired. Ask for a new one.",
+    badCode: "A share code is 6 letters and numbers, like KT4 F7Q.",
+    tooMany: "Too many shares just now. Try again in a little while.",
+    off: "Location sharing isn't switched on yet.",
+    other: "Something went wrong. Try again.",
+  },
+};
+
+const ha: ShareText = {
+  title: "Raba wurinka",
+  intro: "Sami lamba da aboki ko ɗan uwa zai rubuta a nan don ganin yanayin inda kake.",
+  nameLabel: "Sunanka (ba dole ba)",
+  namePlaceholder: "misali Aisha",
+  howLong: "Raba na",
+  hours: { 1: "Awa 1", 24: "Kwana 1", 72: "Kwana 3" },
+  share: "Raba wurina",
+  sharing: "Ana neman wurinka…",
+  yourCode: "Lambar rabawarka",
+  until: (t) => `An raba har ${t}`,
+  copyCode: "Kwafi lamba",
+  copyLink: "Kwafi mahaɗa",
+  copied: "An kwafa",
+  whatsapp: "Aika ta WhatsApp",
+  message: (name, code, link) => `${name ? `${name} ya raba` : "Na raba"} wuri a ClimaSense. Buɗe ${link} ko rubuta lamba ${code} a akwatin nema don ganin yanayin wurin.`,
+  stop: "Daina rabawa",
+  privacy: "Ana zagaye wurinka zuwa kimanin kilomita 1, kuma ana goge shi idan lokaci ya ƙare ko ka daina rabawa.",
+  openTitle: "Buɗe wurin da aka raba",
+  openLabel: "Lambar rabawa",
+  open: "Buɗe",
+  openHint: "Za ka iya rubuta lamba a akwatin nema a sama.",
+  sharedBy: (name) => (name ? `Wurin ${name}` : "Wurin da aka raba"),
+  errors: {
+    location: "Ba mu sami wurinka ba. Ba wa shafin izinin sanin wuri ka sake gwadawa.",
+    notFound: "Wannan lambar ba ta nan ko ta ƙare. Nemi sabuwa.",
+    badCode: "Lambar rabawa haruffa da lambobi 6 ce, kamar KT4 F7Q.",
+    tooMany: "An yi rabawa da yawa yanzu. Sake gwadawa nan gaba kaɗan.",
+    off: "Ba a kunna raba wuri ba tukuna.",
+    other: "Wani abu ya faru. Sake gwadawa.",
+  },
+};
+
+export const SHARE_TEXT: Record<Lang, ShareText> = { en, ha };
+
+export function shareErrorText(status: number, lang: Lang): string {
+  const e = SHARE_TEXT[lang].errors;
+  if (status === 404) return e.notFound;
+  if (status === 400) return e.badCode;
+  if (status === 429) return e.tooMany;
+  if (status === 503) return e.off;
+  return e.other;
+}

@@ -9,10 +9,21 @@ export interface Scene {
   feel: "cold" | "hot" | null;
   /** 1 = light, 2 = moderate, 3 = heavy. Sets how many drops or flakes fall. */
   intensity: 1 | 2 | 3;
+  /** Harmattan dust in the air: 0 none, 1 hazy, 2 heavy. */
+  dust: 0 | 1 | 2;
+  /** Strong wind (about 25 km/h and up). */
+  windy: boolean;
 }
+
+/** Short labels shown on the hero so the weather is named, not only animated. */
+export type SceneTag = "hot" | "cold" | "dust" | "windy" | "rain" | "storm";
 
 function celsius(value: number, unit: string): number {
   return unit === "°F" ? ((value - 32) * 5) / 9 : value;
+}
+
+function kmh(value: number, unit: string): number {
+  return unit === "mph" ? value * 1.609 : unit === "m/s" ? value * 3.6 : value;
 }
 
 export function sceneFor(d: WeatherReport): Scene {
@@ -27,10 +38,31 @@ export function sceneFor(d: WeatherReport): Scene {
   else if (/overcast|cloud/.test(c) || d.now.cloudCover > 65) kind = "cloudy";
   else kind = d.now.isDay ? "sunny" : "night";
 
+  // Tuned for Northern Nigeria: 15°C already feels cold, and 33°C is properly hot.
   const feels = celsius(d.now.feelsLike, d.units.temp);
-  const feel = feels <= 10 ? "cold" : feels >= 35 ? "hot" : null;
-  return { kind, feel, intensity };
+  const temp = celsius(d.now.temp, d.units.temp);
+  const feel = feels <= 15 ? "cold" : feels >= 33 || temp >= 35 ? "hot" : null;
+
+  const haze = d.local?.air?.haze;
+  const dust: 0 | 1 | 2 = haze === "heavy" || haze === "very_heavy" ? 2 : haze === "light" ? 1 : 0;
+  const windy = kmh(d.now.windSpeed, d.units.speed) >= 25;
+  return { kind, feel, intensity, dust, windy };
 }
+
+export function sceneTags(s: Scene): SceneTag[] {
+  const t: SceneTag[] = [];
+  if (s.kind === "storm") t.push("storm");
+  else if (s.kind === "rain") t.push("rain");
+  if (s.feel) t.push(s.feel);
+  if (s.dust === 2) t.push("dust");
+  if (s.windy) t.push("windy");
+  return t;
+}
+
+export const TAG_TEXT: Record<"en" | "ha", Record<SceneTag, string>> = {
+  en: { hot: "Hot", cold: "Cold", dust: "Harmattan dust", windy: "Windy", rain: "Rain", storm: "Thunderstorm" },
+  ha: { hot: "Zafi", cold: "Sanyi", dust: "Ƙurar hunturu", windy: "Iska mai ƙarfi", rain: "Ruwan sama", storm: "Hadari" },
+};
 
 /** Same numbers every render, so the scene never jumps when the page updates. */
 export function spread(count: number, seed: number): number[] {

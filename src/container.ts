@@ -3,7 +3,9 @@ import { createLogger, type Logger } from "./core/logger";
 import { RateLimiter } from "./core/rateLimit";
 import { ReportCache } from "./repositories/reportCache";
 import { createMailer, type Mailer } from "./repositories/mailer";
+import { memoryShareRepo, postgresShareRepo, type ShareRepo } from "./repositories/shareRepo";
 import { neonQuery, postgresRepo, type SubscriberRepo } from "./repositories/subscriberRepo";
+import { createShareService, type ShareService } from "./services/shareService";
 import { createSubscriptionService, type SubscriptionService } from "./services/subscriptionService";
 import { createReportService } from "./services/reportService";
 import { createWeatherService, type WeatherService } from "./services/weatherService";
@@ -18,10 +20,14 @@ export interface Container {
   subscribeLimiter: RateLimiter;
   /** Null when email alerts are not set up (no database, no mail account or no signing secret). */
   subscriptions(): Promise<SubscriptionService | null>;
+  shareCreateLimiter: RateLimiter;
+  /** Location sharing. Uses the database when there is one; in memory only outside production. */
+  shares(): Promise<ShareService | null>;
 }
 
 export interface Overrides {
   repo?: SubscriberRepo;
+  shareRepo?: ShareRepo;
   mailer?: Mailer;
   now?: () => Date;
 }
@@ -41,6 +47,15 @@ export function buildContainer(cfg: Config, fetchImpl: typeof fetch = fetch, ove
       const mailer = over.mailer ?? createMailer(cfg.mail!, http);
       return createSubscriptionService({ repo, mailer, getWeather: weather.getWeather, appUrl: cfg.appUrl, appSecret: cfg.appSecret!, log, ...(over.now ? { now: over.now } : {}) });
     })());
+  let shareSvc: Promise<ShareService | null> | null = null;
+  const shares = () =>
+    (shareSvc ??= (async () => {
+      let repo = over.shareRepo;
+      if (!repo && cfg.databaseUrl) repo = postgresShareRepo(await neonQuery(cfg.databaseUrl));
+      if (!repo && process.env.NODE_ENV !== "production") repo = memoryShareRepo();
+      if (!repo) return null;
+      return createShareService({ repo, log, ...(over.now ? { now: over.now } : {}) });
+    })());
   return {
     cfg,
     log,
@@ -49,6 +64,8 @@ export function buildContainer(cfg: Config, fetchImpl: typeof fetch = fetch, ove
     mcpLimiter: new RateLimiter(cfg.mcpRateLimit),
     subscribeLimiter: new RateLimiter(cfg.subscribeRateLimit, 3600_000),
     subscriptions,
+    shareCreateLimiter: new RateLimiter(cfg.shareRateLimit, 3600_000),
+    shares,
   };
 }
 

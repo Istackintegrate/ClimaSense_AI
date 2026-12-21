@@ -17,6 +17,8 @@ export interface Config {
   /** Public address used in email links. Never taken from the request, so links cannot be redirected. */
   appUrl: string;
   subscribeRateLimit: number;
+  /** Shares created or stopped per hour from one address. */
+  shareRateLimit: number;
 }
 
 export type MailConfig =
@@ -105,5 +107,6 @@ export function loadConfig(env: Env = process.env): Config {
     cronSecret: secretFrom(env, "CRON_SECRET"),
     appUrl: urlFrom(env, "APP_URL", "https://climasense-ai-theta.vercel.app"),
     subscribeRateLimit: intFrom(env, "SUBSCRIBE_RATE_LIMIT", 5, 1, 1000),
+    shareRateLimit: intFrom(env, "SHARE_RATE_LIMIT", 20, 1, 1000),
   };
 }

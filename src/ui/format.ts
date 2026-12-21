@@ -1,8 +1,9 @@
+import { sceneFor } from "./scene";
 import { msg } from "../i18n/messages";
 import { durationText, time12 } from "../i18n/time";
 import type { Lang, WeatherReport } from "../models/types";
 
-export type Sky = "clear-day" | "cloud-day" | "rain" | "night";
+export type Sky = "clear-day" | "cloud-day" | "rain" | "night" | "hot" | "dust";
 
 /** Browser toolbar colour for each sky, so the phone's address bar matches the page. */
 export const SKY_COLOR: Record<Sky, string> = {
@@ -10,6 +11,8 @@ export const SKY_COLOR: Record<Sky, string> = {
   "cloud-day": "#3d4b5c",
   rain: "#243342",
   night: "#0c1430",
+  hot: "#9a3412",
+  dust: "#5b4424",
 };
 
 export const rd = (n: number): number => Math.round(n) + 0;
@@ -49,6 +52,10 @@ export function skyFor(d: WeatherReport): Sky {
   if (/rain|drizzle|shower|thunder|snow|hail/.test(c)) return "rain";
   if (!d.now.isDay) return "night";
   if (/overcast|cloud|fog/.test(c) || d.now.cloudCover > 65) return "cloud-day";
+  // Hot days turn the sky orange; heavy Harmattan dust turns it sandy.
+  const s = sceneFor(d);
+  if (s.feel === "hot") return "hot";
+  if (s.dust === 2) return "dust";
   return "clear-day";
 }
 

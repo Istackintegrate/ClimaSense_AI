@@ -68,7 +68,7 @@ const t = (hhmm: unknown, lang: Lang) => (typeof hhmm === "string" && hhmm ? tim
 const en: Messages = {
   langName: "English",
   ui: {
-    search: "Search a city", searchButton: "Search", searchLabel: "City or place", searchHint: "You can also type coordinates, like 12.99, 7.60",
+    search: "Search a city", searchButton: "Search", searchLabel: "City or place", searchHint: "You can also type coordinates, like 12.99, 7.60, or a share code, like KT4 F7Q",
     myLocation: "My location", pause: "Pause animation", play: "Play animation", unitsLabel: "Temperature units", celsius: "Celsius", fahrenheit: "Fahrenheit",
     language: "Language", savePlace: "Save place", saved: "Saved", checking: "Checking the weather", noWeather: "No weather to show",
     searchToStart: "Search for a city to get started.", loading: "Loading the latest readings.", feelsLike: "Feels like", high: "High", low: "Low",
@@ -223,7 +223,7 @@ const en: Messages = {
 const ha: Messages = {
   langName: "Hausa",
   ui: {
-    search: "Nemi gari", searchButton: "Nema", searchLabel: "Gari ko wuri", searchHint: "Kana iya rubuta wurin da lambobi, kamar 12.99, 7.60",
+    search: "Nemi gari", searchButton: "Nema", searchLabel: "Gari ko wuri", searchHint: "Kana iya rubuta wurin da lambobi, kamar 12.99, 7.60, ko lambar rabawa, kamar KT4 F7Q",
     myLocation: "Wurina", pause: "Dakatar da motsi", play: "Kunna motsi", unitsLabel: "Ma'aunin zafi", celsius: "Selshiyas", fahrenheit: "Faranhit",
     language: "Harshe", savePlace: "Ajiye wuri", saved: "An ajiye", checking: "Ana duba yanayi", noWeather: "Babu bayanin yanayi",
     searchToStart: "Nemi gari don farawa.", loading: "Ana ɗauko sabbin bayanai.", feelsLike: "Yana ji kamar", high: "Mafi zafi", low: "Mafi sanyi",

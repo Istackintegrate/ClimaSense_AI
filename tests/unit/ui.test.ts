@@ -96,7 +96,7 @@ test("errors: each failure gets a plain message and the right retry advice", () 
   assert.match(explain(404, "ha").message, /Ba mu sami/);
 });
 
-import { sceneFor, spread } from "../../src/ui/scene";
+import { sceneFor, sceneTags, spread } from "../../src/ui/scene";
 
 test("scene: each kind of weather gets its own animation", () => {
   assert.equal(sceneFor(report()).kind, "sunny");
@@ -116,6 +116,24 @@ test("scene: cold and hot layers follow the feels-like temperature, in either un
   assert.equal(sceneFor(report({ apparent_temperature: 24 })).feel, null);
   const f = { ...report({ apparent_temperature: 41 }), units: { temp: "°F", speed: "mph", precip: "in" } };
   assert.equal(sceneFor(f).feel, "cold", "41°F is 5°C");
+});
+
+test("scene: hot and cold are tuned for Northern Nigeria", () => {
+  assert.equal(sceneFor(report({ apparent_temperature: 14 })).feel, "cold", "14°C feels cold here");
+  assert.equal(sceneFor(report({ apparent_temperature: 30, temperature_2m: 35.5 })).feel, "hot", "a 35°C day is hot even if it feels a bit cooler");
+  assert.equal(sceneFor(report({ apparent_temperature: 33 })).feel, "hot");
+});
+
+test("scene: Harmattan dust and strong wind add their own layers and labels", () => {
+  const d = { ...report({ wind_speed_10m: 30 }), local: buildLocalAdvice(rawForecast(), rawAir({ dust: 900, us_aqi: 400 }), "metric") };
+  const s = sceneFor(d);
+  assert.equal(s.dust, 2);
+  assert.equal(s.windy, true);
+  assert.deepEqual(sceneTags(s).filter((t) => t === "dust" || t === "windy"), ["dust", "windy"]);
+  const calm = sceneFor(report({ wind_speed_10m: 8 }));
+  assert.equal(calm.dust, 0, "no air data means no dust layer");
+  assert.equal(calm.windy, false);
+  assert.deepEqual(sceneTags(sceneFor(report({ weather_code: 95, apparent_temperature: 36 }))), ["storm", "hot"]);
 });
 
 test("scene: positions are stable between renders and inside 0..1", () => {

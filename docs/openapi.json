@@ -335,6 +335,189 @@
           }
         }
       }
+    },
+    "/api/shares": {
+      "post": {
+        "summary": "Share a location for a limited time",
+        "description": "Stores the location rounded to about 1 km. Returns a 6-character code others can open, and an owner token (shown once) that stops the share. Rate limited per address (SHARE_RATE_LIMIT per hour).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "lat",
+                  "lon"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "Optional first name; letters, spaces, . ' - only"
+                  },
+                  "hours": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      24,
+                      72
+                    ],
+                    "default": 24
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "share": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "KT4F7Q"
+                        },
+                        "lat": {
+                          "type": "number",
+                          "description": "Rounded to 2 decimals (about 1 km)"
+                        },
+                        "lon": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    },
+                    "ownerToken": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error: {\"error\":{\"code\",\"message\"}}"
+          },
+          "413": {
+            "description": "Error: {\"error\":{\"code\",\"message\"}}"
+          },
+          "429": {
+            "description": "Error: {\"error\":{\"code\",\"message\"}}"
+          },
+          "503": {
+            "description": "Error: {\"error\":{\"code\",\"message\"}}"
+          }
+        }
+      }
+    },
+    "/api/shares/{code}": {
+      "parameters": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "6 characters, case and separators ignored, e.g. kt4-f7q"
+        }
+      ],
+      "get": {
+        "summary": "Open a shared location",
+        "responses": {
+          "200": {
+            "description": "The shared location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "KT4F7Q"
+                    },
+                    "lat": {
+                      "type": "number",
+                      "description": "Rounded to 2 decimals (about 1 km)"
+                    },
+                    "lon": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error: {\"error\":{\"code\",\"message\"}}"
+          },
+          "404": {
+            "description": "Unknown or expired code"
+          },
+          "429": {
+            "description": "Error: {\"error\":{\"code\",\"message\"}}"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Stop sharing",
+        "description": "Requires Authorization: Bearer <ownerToken>.",
+        "responses": {
+          "204": {
+            "description": "Stopped"
+          },
+          "401": {
+            "description": "Error: {\"error\":{\"code\",\"message\"}}"
+          },
+          "403": {
+            "description": "Error: {\"error\":{\"code\",\"message\"}}"
+          },
+          "404": {
+            "description": "Error: {\"error\":{\"code\",\"message\"}}"
+          },
+          "429": {
+            "description": "Error: {\"error\":{\"code\",\"message\"}}"
+          }
+        }
+      }
     }
   }
 }

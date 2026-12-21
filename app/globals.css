@@ -43,6 +43,8 @@
 :root:has([data-sky="cloud-day"]) { --band-a: #45597c; --band-b: #5a7196; }
 :root:has([data-sky="rain"]) { --band-a: #24406a; --band-b: #3d6496; }
 :root:has([data-sky="night"]) { --band-a: #0e1f55; --band-b: #1f3f99; }
+:root:has([data-sky="hot"]) { --band-a: #9a3412; --band-b: #c2410c; }
+:root:has([data-sky="dust"]) { --band-a: #5b4424; --band-b: #7a5a2c; }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
@@ -112,6 +114,24 @@ input:focus, input:focus-visible, select:focus, select:focus-visible, textarea:f
 .ws-flash { opacity: 0; animation: ws-flash 7s linear infinite; }
 .ws-fog { animation: ws-fog 30s ease-in-out infinite; }
 .ws-shimmer { animation: ws-shimmer 8s linear infinite; }
+@keyframes ws-blaze { 0%, 100% { opacity: .8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes ws-heat { 0% { opacity: 0; transform: translateY(0) scaleX(1); } 25% { opacity: .9; } 100% { opacity: 0; transform: translateY(-260px) scaleX(1.25); } }
+@keyframes ws-dust { 0% { transform: translate3d(-5vw, 0, 0); } 50% { transform: translate3d(50vw, -14px, 0); } 100% { transform: translate3d(110vw, 6px, 0); } }
+@keyframes ws-haze { 0%, 100% { transform: translateX(-10%); } 50% { transform: translateX(10%); } }
+@keyframes ws-gust { 0% { opacity: 0; transform: translate3d(-40%, 0, 0) scaleX(.4); } 20% { opacity: 1; } 80% { opacity: .8; } 100% { opacity: 0; transform: translate3d(110vw, 0, 0) scaleX(1); } }
+@keyframes ws-bolt { 0%, 86%, 92%, 100% { opacity: 0; } 87%, 89% { opacity: 1; } 88% { opacity: .3; } }
+@keyframes ws-splash { 0% { opacity: .9; transform: scale(.2); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes ws-crystal { 0% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(14px, 50vh, 0) rotate(180deg); } 100% { transform: translate3d(-8px, 100vh, 0) rotate(360deg); } }
+.ws-spin-fast { animation: ws-spin 24s linear infinite; }
+.ws-blaze { animation: ws-blaze 2.6s ease-in-out infinite; }
+.ws-heat { animation: ws-heat 4s ease-out infinite; }
+.ws-dust { animation: ws-dust 5s linear infinite; }
+.ws-haze { animation: ws-haze 14s ease-in-out infinite; }
+.ws-gust { animation: ws-gust 3s ease-in-out infinite; }
+.ws-bolt { opacity: 0; animation: ws-bolt 7s linear infinite; }
+.ws-bolt-late { opacity: 0; animation: ws-bolt 9s linear infinite; animation-delay: -4s; }
+.ws-splash { animation: ws-splash 1.2s ease-out infinite; }
+.ws-crystal { animation: ws-crystal 10s linear infinite; }
 
 /* Pause button in the header. */
 [data-motion="off"] .ws * { animation-play-state: paused !important; }

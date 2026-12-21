@@ -1,5 +1,9 @@
 "use client";
 
+import { ShareLocation } from "./ShareLocation";
+import { SHARE_TEXT, shareErrorText } from "../src/i18n/share";
+import { normaliseCode } from "../src/schemas/share";
+import { fetchShare, ShareError } from "../src/ui/shares";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { condition, msg } from "../src/i18n/messages";
 import { time12 } from "../src/i18n/time";
@@ -67,11 +71,12 @@ export function WeatherApp() {
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const [offlineFrom, setOfflineFrom] = useState<string | null>(null);
   const [notice, setNotice] = useState<"locationFail" | "noGeo" | null>(null);
+  const [shareProblem, setShareProblem] = useState<string | null>(null);
   const [subNotice, setSubNotice] = useState<"subscribed" | "unsubscribed" | "badLink" | "serverError" | null>(null);
   const [busy, setBusy] = useState(true);
   const [saved, setSaved] = useState<SavedPlace[]>([]);
   const [ready, setReady] = useState(false);
-  const [motion, setMotion] = useState(false);
+  const [motion, setMotion] = useState(true);
   const [now, setNow] = useState<Date | null>(null);
   const lastFetch = useRef(0);
   const inflight = useRef<AbortController | null>(null);
@@ -117,7 +122,7 @@ export function WeatherApp() {
     queryRef.current = q;
     setQuery(q);
     setSaved(validSaved(readStore<unknown>("cs.places", [])));
-    setMotion(readStore<boolean>("cs.scene", false) === true);
+    setMotion(readStore<boolean>("cs.anim", true) !== false);
 
     // Coming back from a link in an email: show the result once, then tidy the address bar.
     const sp = new URLSearchParams(window.location.search);
@@ -131,6 +136,14 @@ export function WeatherApp() {
       }
     }
     setReady(true);
+    // A shared-location link: "/#s=KT4F7Q" (or "?s=KT4F7Q") opens that person's location.
+    const sharedCode = normaliseCode(new URLSearchParams(window.location.hash.replace(/^#/, "")).get("s") ?? sp.get("s") ?? "");
+    if (sharedCode) {
+      void openShare(sharedCode).then((err) => {
+        if (err) void load(q, u, l);
+      });
+      return;
+    }
     void load(q, u, l);
 
     // Offline support: the page itself opens without a connection after the first visit.
@@ -213,7 +226,33 @@ export function WeatherApp() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", SKY_COLOR[sky]);
   }, [sky]);
 
+  /** Opens someone's shared location; returns an error message to show, or null when it worked. */
+  const openShare = async (code: string, banner = true): Promise<string | null> => {
+    try {
+      const s = await fetchShare(code);
+      const q = { lat: s.lat.toFixed(2), lon: s.lon.toFixed(2) };
+      setQuery(q);
+      setLabel(SHARE_TEXT[lang].sharedBy(s.name));
+      setNotice(null);
+      setShareProblem(null);
+      void load(q, units, lang);
+      window.scrollTo({ top: 0 });
+      return null;
+    } catch (e) {
+      const text = shareErrorText(e instanceof ShareError ? e.status : 0, lang);
+      if (banner) setShareProblem(text);
+      return text;
+    }
+  };
+
   const search = (value: string) => {
+    // A share code like "KT4 F7Q" typed in the search box opens that person's location.
+    const code = normaliseCode(value);
+    if (code) {
+      void openShare(code);
+      return;
+    }
+    setShareProblem(null);
     const q = parseSearch(value);
     if (!q) return;
     setQuery(q);
@@ -262,7 +301,7 @@ export function WeatherApp() {
   const refresh = () => void load(query, units, lang);
   const toggleMotion = () => {
     setMotion(!motion);
-    writeStore("cs.scene", !motion);
+    writeStore("cs.anim", !motion);
   };
   const problem = errorStatus === null ? null : explain(errorStatus, lang);
   // A new key for each new reading re-mounts the panels, so their one-time motion plays again.
@@ -301,6 +340,11 @@ export function WeatherApp() {
             {SUBSCRIBE_TEXT[lang][subNotice]}
           </div>
         )}
+        {shareProblem && !problem && (
+          <div role="alert" className="mb-6 rounded-2xl border-l-4 border-warn bg-panel px-5 py-4">
+            <p className="m-0">{shareProblem}</p>
+          </div>
+        )}
         {(problem || noticeText) && (
           <div role="alert" className="mb-6 rounded-2xl border-l-4 border-warn bg-panel px-5 py-4">
             <p className="m-0 mb-1.5">{problem?.message ?? noticeText}</p>
@@ -333,6 +377,7 @@ export function WeatherApp() {
             {data && <Details key={`n-${readingKey}`} data={data} lang={lang} />}
             {data && <Subscribe lang={lang} units={units} query={query} place={shortPlace(currentLabel)} />}
             {data && <Farm key={`f-${readingKey}`} data={data} lang={lang} />}
+            <ShareLocation lang={lang} onOpen={(c) => openShare(c, false)} />
             <SavedPlaces places={saved} current={query} lang={lang} onGo={goSaved} onRemove={removeSaved} />
           </aside>
         </div>
