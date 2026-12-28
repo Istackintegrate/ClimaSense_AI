@@ -1,7 +1,8 @@
 "use client";
 
 import { useLastPlaceWeather } from "../../hooks/useLastPlaceWeather";
-import { CROPS, FARM_PRACTICE, farmSeason, MONTHS_SHORT } from "../../src/content/calendars";
+import { CROPS, FARM_PRACTICE, farmSeason, inNorthernNigeria, MONTHS_SHORT } from "../../src/content/calendars";
+import { RegionNote } from "./RegionNote";
 import { PAGE_TEXT } from "../../src/i18n/pages";
 import { explain } from "../../src/ui/api";
 import { dailyLitres, farmGuides, GUIDE_TEXT } from "../../src/content/guides";
@@ -22,6 +23,8 @@ export function FarmersPage() {
   const gain = f ? f.rainNext7 : 0;
   const scale = Math.max(loss, gain, 1);
 
+  // The seasonal calendars describe Northern Nigeria; elsewhere only the live, weather-based advice applies.
+  const regional = !data || inNorthernNigeria(data.lat, data.lon);
   return (
     <main>
       <PageIntro scene="farm" title={t.farmTitle} intro={t.farmIntro} lang={lang} place={data?.place} onSearch={search}>
@@ -68,7 +71,8 @@ export function FarmersPage() {
             />
           )}
 
-          <Panel title={t.calendarTitle} id="h-calendar">
+          {regional ? (
+            <Panel title={t.calendarTitle} id="h-calendar">
             <div className="relative overflow-x-auto">
               <table className="w-full table-fixed border-collapse text-[.85rem]">
                 <thead>
@@ -106,6 +110,9 @@ export function FarmersPage() {
             </div>
             <p className="m-0 mt-2 text-[.85rem] text-ink2">{t.calendarNote}</p>
           </Panel>
+          ) : (
+            <RegionNote place={data?.place} lang={lang} />
+          )}
         </div>
 
         <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
@@ -127,7 +134,8 @@ export function FarmersPage() {
               </div>
             </Panel>
           )}
-          <Panel title={t.practiceTitle} id="h-practice">
+          {regional && (
+            <Panel title={t.practiceTitle} id="h-practice">
             <ol className="m-0 grid gap-2.5 pl-5">
               {FARM_PRACTICE[lang][farmSeason(month)].map((p) => (
                 <li key={p}>{p}</li>
@@ -135,6 +143,7 @@ export function FarmersPage() {
             </ol>
             <p className="m-0 mt-3 text-[.85rem] text-ink2">{t.practiceNote}</p>
           </Panel>
+          )}
         </aside>
       </div>
     </main>

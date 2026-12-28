@@ -1,7 +1,8 @@
 "use client";
 
 import { useLastPlaceWeather } from "../../hooks/useLastPlaceWeather";
-import { HEALTH_RISKS, MONTHS_SHORT } from "../../src/content/calendars";
+import { HEALTH_RISKS, inNorthernNigeria, MONTHS_SHORT } from "../../src/content/calendars";
+import { RegionNote } from "./RegionNote";
 import { PAGE_TEXT } from "../../src/i18n/pages";
 import { explain } from "../../src/ui/api";
 import { GUIDE_TEXT, healthGuides } from "../../src/content/guides";
@@ -19,6 +20,8 @@ export function HealthPage() {
   const month = data ? Number(data.localTime.slice(5, 7)) : new Date().getMonth() + 1;
   const words = [t.low, t.some, t.high];
 
+  // The seasonal calendars describe Northern Nigeria; elsewhere only the live, weather-based advice applies.
+  const regional = !data || inNorthernNigeria(data.lat, data.lon);
   return (
     <main>
       <PageIntro scene="health" title={t.healthTitle} intro={t.healthIntro} lang={lang} place={data?.place} onSearch={search} />
@@ -35,7 +38,8 @@ export function HealthPage() {
         </div>
         <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
           {data && <Alerts data={data} lang={lang} />}
-          <Panel title={t.riskTitle} id="h-risks">
+          {regional ? (
+            <Panel title={t.riskTitle} id="h-risks">
             <div className="relative overflow-x-auto">
               <table className="w-full table-fixed border-collapse text-[.85rem]">
                 <thead>
@@ -75,6 +79,9 @@ export function HealthPage() {
             </div>
             <p className="m-0 mt-2 text-[.85rem] text-ink2">{t.riskNote}</p>
           </Panel>
+          ) : (
+            <RegionNote place={data?.place} lang={lang} />
+          )}
         </aside>
       </div>
     </main>

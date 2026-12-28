@@ -98,3 +98,11 @@ test("litres a day: 1 mm on a square metre is 1 litre; not shown in inches", () 
   assert.equal(dailyLitres(report({ precip: "inch" })), null);
   assert.match(GUIDE_TEXT.en.litres(6.3), /6\.3 litres/);
 });
+
+test("calendars: only shown for Northern Nigeria", async () => {
+  const { inNorthernNigeria } = await import("../../src/content/calendars");
+  assert.equal(inNorthernNigeria(12.99, 7.6), true, "Katsina");
+  assert.equal(inNorthernNigeria(12.0, 8.52), true, "Kano");
+  assert.equal(inNorthernNigeria(53.27, -9.05), false, "Galway, Ireland");
+  assert.equal(inNorthernNigeria(6.52, 3.38), false, "Lagos is the south");
+});

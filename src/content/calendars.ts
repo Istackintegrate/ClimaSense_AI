@@ -95,3 +95,8 @@ export function farmSeason(month: number): "harmattan" | "preseason" | "rains" |
   if (month <= 9) return "rains";
   return "harvest";
 }
+
+/** Roughly Northern Nigeria (Kwara and Niger states up to the Niger border): where these calendars hold. */
+export function inNorthernNigeria(lat: number, lon: number): boolean {
+  return lat >= 8.5 && lat <= 14.3 && lon >= 2.6 && lon <= 14.7;
+}
