@@ -2,7 +2,7 @@
 
 import { useLastPlaceWeather } from "../../hooks/useLastPlaceWeather";
 import { HEALTH_RISKS, inNorthernNigeria, MONTHS_SHORT } from "../../src/content/calendars";
-import { RegionNote } from "./RegionNote";
+import { ClimateCalendar } from "./ClimateCalendar";
 import { PAGE_TEXT } from "../../src/i18n/pages";
 import { explain } from "../../src/ui/api";
 import { GUIDE_TEXT, healthGuides } from "../../src/content/guides";
@@ -15,7 +15,7 @@ import { PageIntro } from "./PageIntro";
 const LEVEL = ["bg-[#e8eef9]", "bg-[#f5a524]", "bg-[#e5484d]"];
 
 export function HealthPage() {
-  const { data, error, busy, lang, search } = useLastPlaceWeather();
+  const { data, error, busy, lang, units, search } = useLastPlaceWeather();
   const t = PAGE_TEXT[lang];
   const month = data ? Number(data.localTime.slice(5, 7)) : new Date().getMonth() + 1;
   const words = [t.low, t.some, t.high];
@@ -80,7 +80,7 @@ export function HealthPage() {
             <p className="m-0 mt-2 text-[.85rem] text-ink2">{t.riskNote}</p>
           </Panel>
           ) : (
-            <RegionNote place={data?.place} lang={lang} />
+            data && <ClimateCalendar lat={data.lat} lon={data.lon} place={data.place} lang={lang} units={units} kind="health" />
           )}
         </aside>
       </div>

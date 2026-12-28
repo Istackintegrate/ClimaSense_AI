@@ -2,7 +2,7 @@
 
 import { useLastPlaceWeather } from "../../hooks/useLastPlaceWeather";
 import { CROPS, FARM_PRACTICE, farmSeason, inNorthernNigeria, MONTHS_SHORT } from "../../src/content/calendars";
-import { RegionNote } from "./RegionNote";
+import { ClimateCalendar } from "./ClimateCalendar";
 import { PAGE_TEXT } from "../../src/i18n/pages";
 import { explain } from "../../src/ui/api";
 import { dailyLitres, farmGuides, GUIDE_TEXT } from "../../src/content/guides";
@@ -14,7 +14,7 @@ import { PageIntro, Stat } from "./PageIntro";
 const CELL: Record<string, string> = { p: "bg-[#1d5ad8]", g: "bg-[#7fa8ee]", h: "bg-[#d9730d]", "": "bg-transparent" };
 
 export function FarmersPage() {
-  const { data, error, busy, lang, search } = useLastPlaceWeather();
+  const { data, error, busy, lang, units, search } = useLastPlaceWeather();
   const t = PAGE_TEXT[lang];
   const month = data ? Number(data.localTime.slice(5, 7)) : new Date().getMonth() + 1;
   const f = data?.local.farm;
@@ -111,7 +111,7 @@ export function FarmersPage() {
             <p className="m-0 mt-2 text-[.85rem] text-ink2">{t.calendarNote}</p>
           </Panel>
           ) : (
-            <RegionNote place={data?.place} lang={lang} />
+            data && <ClimateCalendar lat={data.lat} lon={data.lon} place={data.place} lang={lang} units={units} kind="farm" />
           )}
         </div>
 

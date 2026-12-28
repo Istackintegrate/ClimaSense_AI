@@ -3,6 +3,7 @@ import { createLogger, type Logger } from "./core/logger";
 import { RateLimiter } from "./core/rateLimit";
 import { ReportCache } from "./repositories/reportCache";
 import { createMailer, type Mailer } from "./repositories/mailer";
+import { createClimateService, type ClimateService } from "./services/climateService";
 import { reverseGeocode } from "./repositories/reverseGeocode";
 import { memoryShareRepo, postgresShareRepo, type ShareRepo } from "./repositories/shareRepo";
 import { neonQuery, postgresRepo, type SubscriberRepo } from "./repositories/subscriberRepo";
@@ -22,6 +23,7 @@ export interface Container {
   /** Null when email alerts are not set up (no database, no mail account or no signing secret). */
   subscriptions(): Promise<SubscriptionService | null>;
   shareCreateLimiter: RateLimiter;
+  climate: ClimateService;
   /** Location sharing. Uses the database when there is one; in memory only outside production. */
   shares(): Promise<ShareService | null>;
 }
@@ -67,6 +69,7 @@ export function buildContainer(cfg: Config, fetchImpl: typeof fetch = fetch, ove
     subscriptions,
     shareCreateLimiter: new RateLimiter(cfg.shareRateLimit, 3600_000),
     shares,
+    climate: createClimateService(http, over.now),
   };
 }
 

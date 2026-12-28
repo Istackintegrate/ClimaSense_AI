@@ -518,6 +518,48 @@
           }
         }
       }
+    },
+    "/api/climate": {
+      "get": {
+        "summary": "A place's typical year",
+        "description": "Monthly averages over the last 10 full years (Open-Meteo archive, cached per 0.1 degree for a week), with flags: growing, needsWater, wet, frost, heat, cold, mosquito.",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "12 months"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "429": {
+            "description": "Too many requests"
+          },
+          "502": {
+            "description": "Archive unavailable"
+          }
+        }
+      }
     }
   }
 }

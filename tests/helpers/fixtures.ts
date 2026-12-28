@@ -111,6 +111,7 @@ export function fakeFetch(
       if (opts.air === "fail") return json({}, 503);
       return json(opts.air ?? rawAir());
     }
+    if (url.startsWith("https://archive-api.open-meteo.com/")) return json({ daily: archiveDaily() });
     if (url.startsWith("https://api.open-meteo.com/")) {
       if (opts.fail === "forecast") return json({}, 500);
       return json(opts.forecast ?? rawForecast());
@@ -144,4 +145,16 @@ export function post(path: string, body: unknown, headers: Record<string, string
     headers: { "content-type": "application/json", ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
+}
+
+/** Two years of daily records for a Sahel-like place: hot and dry, with rain June to September. */
+export function archiveDaily() {
+  const time: string[] = [], t: number[] = [], tn: number[] = [], tx: number[] = [], p: number[] = [], e: number[] = [];
+  for (const y of [2024, 2025]) for (let m = 1; m <= 12; m++) for (let d = 1; d <= 28; d++) {
+    time.push(`${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`);
+    const hot = m >= 3 && m <= 5, wet = m >= 6 && m <= 9, cold = m === 12 || m === 1;
+    t.push(cold ? 22 : hot ? 32 : 27); tn.push(cold ? 12 : hot ? 24 : 21); tx.push(cold ? 31 : hot ? 39 : 33);
+    p.push(wet ? 5 : 0); e.push(5);
+  }
+  return { time, temperature_2m_mean: t, temperature_2m_min: tn, temperature_2m_max: tx, precipitation_sum: p, et0_fao_evapotranspiration: e };
 }
