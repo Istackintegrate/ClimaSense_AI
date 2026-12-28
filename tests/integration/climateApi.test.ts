@@ -6,7 +6,7 @@ import { containerWith, fakeFetch, get } from "../helpers/fixtures";
 test("climate API: returns twelve months and caches each place", async () => {
   const f = fakeFetch();
   const c = containerWith({}, f);
-  const r = await handleClimate(get("/api/climate?lat=12.99&lon=7.6"), c);
+  const r = await handleClimate(get("/api/climate?lat=12.99&lon=7.6&fbclid=abc&utm_source=wa"), c);
   assert.equal(r.status, 200);
   assert.match(r.headers.get("cache-control") ?? "", /s-maxage/);
   assert.equal(((await r.json()) as { months: unknown[] }).months.length, 12);
