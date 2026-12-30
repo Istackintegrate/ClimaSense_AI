@@ -130,6 +130,22 @@ export function SiteFooter() {
   const t = SITE_TEXT[lang];
   return (
     <footer className="mx-auto max-w-[1180px] px-4 pb-10 pt-4 text-[.875rem] text-ink2 sm:px-6">
+      <a
+        href="https://istackintegrated.com/?utm_source=climasense&utm_medium=footer"
+        target="_blank"
+        rel="noopener"
+        className="group mb-8 flex flex-col gap-4 rounded-[28px] bg-accent p-6 text-white no-underline shadow-[0_18px_40px_-24px_rgba(27,78,140,.6)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sun/60 sm:flex-row sm:items-center sm:justify-between sm:p-7"
+      >
+        <span className="min-w-0">
+          <span className="block text-[.85rem] font-semibold text-white/70">{t.madeBy}</span>
+          <span className="mt-0.5 block font-display text-[1.3rem] leading-tight tracking-[-0.02em]">{t.studio}</span>
+          <span className="mt-2 block max-w-[60ch] text-[.95rem] leading-relaxed text-white/85">{t.studioText}</span>
+        </span>
+        <span className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-sun px-5 font-bold text-[#122033] sm:self-center">
+          {t.visit}
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+        </span>
+      </a>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-5">
         <span className="flex items-center gap-2 font-display text-[1.1rem] text-accent">
           <Logo /> <span className="text-ink">ClimaSense</span>

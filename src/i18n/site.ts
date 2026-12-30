@@ -1,6 +1,6 @@
 import type { Lang } from "../models/types";
 
-export const SITE_TEXT: Record<Lang, { home: string; farmers: string; health: string; menu: string; tagline: string; footer: string; sources: string }> = {
+export const SITE_TEXT: Record<Lang, { home: string; farmers: string; health: string; menu: string; tagline: string; footer: string; sources: string; madeBy: string; studio: string; studioText: string; visit: string }> = {
   en: {
     home: "Weather",
     farmers: "Farmers",
@@ -9,6 +9,10 @@ export const SITE_TEXT: Record<Lang, { home: string; farmers: string; health: st
     tagline: "Climate, farm and health intelligence for anywhere in the world: search any place to see its weather and advice",
     footer: "Built in Katsina by Istack Integrated Solutions.",
     sources: "Data: Open-Meteo (CC BY 4.0), ECMWF and national weather models, CAMS air quality.",
+    madeBy: "Made by",
+    studio: "Istack Integrated Solutions Ltd.",
+    studioText: "A Katsina technology company building websites, school and organisation systems, custom software and data tools. Have an idea? Let's build it.",
+    visit: "Visit istackintegrated.com",
   },
   ha: {
     home: "Yanayi",
@@ -18,6 +22,10 @@ export const SITE_TEXT: Record<Lang, { home: string; farmers: string; health: st
     tagline: "Bayanan yanayi, noma da lafiya na ko'ina a duniya: nemi kowane wuri don ganin yanayinsa da shawarwari",
     footer: "An gina a Katsina ta Istack Integrated Solutions.",
     sources: "Bayanai: Open-Meteo (CC BY 4.0), samfuran yanayi na ECMWF da na ƙasashe, ingancin iska na CAMS.",
+    madeBy: "Wanda ya gina",
+    studio: "Istack Integrated Solutions Ltd.",
+    studioText: "Kamfanin fasaha a Katsina da ke gina shafukan yanar gizo, manhajojin makarantu da ƙungiyoyi, manhajoji na musamman da kayan tattara bayanai. Kana da wani tunani? Mu gina shi tare.",
+    visit: "Ziyarci istackintegrated.com",
   },
   fr: {
     home: "Météo",
@@ -27,5 +35,9 @@ export const SITE_TEXT: Record<Lang, { home: string; farmers: string; health: st
     tagline: "Informations climat, agriculture et santé pour partout dans le monde : cherchez n'importe quel lieu pour voir sa météo et des conseils",
     footer: "Conçu à Katsina par Istack Integrated Solutions.",
     sources: "Données : Open-Meteo (CC BY 4.0), modèles météo de l'ECMWF et nationaux, qualité de l'air CAMS.",
+    madeBy: "Conçu par",
+    studio: "Istack Integrated Solutions Ltd.",
+    studioText: "Une entreprise technologique de Katsina qui crée des sites web, des systèmes pour écoles et organisations, des logiciels sur mesure et des outils de données. Vous avez une idée ? Construisons-la.",
+    visit: "Visiter istackintegrated.com",
   },
 };
