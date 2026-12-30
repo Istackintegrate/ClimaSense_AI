@@ -14,6 +14,18 @@ interface Stats {
 }
 
 const KEY = "cs.admin";
+
+interface Sub {
+  email: string;
+  status: "pending" | "active";
+  place: string;
+  lang: "en" | "ha";
+  sendHour: number;
+  createdAt: string;
+  confirmedAt: string | null;
+  lastSentOn: string | null;
+}
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
 const PAGE_NAME: Record<string, string> = { "/": "Weather", "/farmers": "Farmers", "/health": "Health" };
 const regionNames = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
 const countryName = (c: string) => (c === "XX" ? "Unknown" : (regionNames?.of(c) ?? c));
@@ -28,6 +40,7 @@ export function AdminDashboard() {
   const [range, setRange] = useState(30);
   const [stats, setStats] = useState<Stats | null>(null);
   const [busy, setBusy] = useState(false);
+  const [subs, setSubs] = useState<Sub[] | null>(null);
 
   useEffect(() => {
     try {
@@ -48,6 +61,8 @@ export function AdminDashboard() {
       }
       if (!r.ok) throw new Error();
       setStats((await r.json()) as Stats);
+      const s = await fetch("/api/admin/subscribers", { headers: { authorization: `Bearer ${t}` }, cache: "no-store" });
+      if (s.ok) setSubs(((await s.json()) as { subscribers: Sub[] }).subscribers);
       setError(null);
     } catch {
       setError("Couldn't load the numbers. Try again.");
@@ -203,6 +218,41 @@ export function AdminDashboard() {
             </ul>
           </section>
         </div>
+        <section aria-labelledby="h-subs" className={card}>
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="h-subs" className="m-0 font-display text-[1.2rem] tracking-[-0.02em]">Email subscribers</h2>
+            {subs && (
+              <p className="m-0 text-[.9rem] text-ink2">
+                <b className="text-ink">{subs.filter((x) => x.status === "active").length}</b> confirmed, <b className="text-ink">{subs.filter((x) => x.status === "pending").length}</b> waiting to confirm
+              </p>
+            )}
+          </div>
+          {subs === null ? (
+            <p className="m-0 text-ink2">Loading…</p>
+          ) : subs.length === 0 ? (
+            <p className="m-0 text-ink2">No one has signed up yet.</p>
+          ) : (
+            <ul className="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-2.5 p-0 md:grid-cols-2">
+              {subs.map((x) => (
+                <li key={x.email} className="min-w-0 rounded-2xl border border-line px-4 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <a href={`mailto:${x.email}`} className="min-w-0 break-all font-bold text-ink">{x.email}</a>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[.75rem] font-bold ${x.status === "active" ? "bg-[#dcfce7] text-[#166534]" : "bg-[#fef3c7] text-[#92400e]"}`}>
+                      {x.status === "active" ? "Confirmed" : "Not confirmed yet"}
+                    </span>
+                  </div>
+                  <p className="m-0 mt-1 text-[.85rem] text-ink2">
+                    {x.place}, {x.lang === "ha" ? "Hausa" : "English"}, at {x.sendHour}:00 AM
+                  </p>
+                  <p className="m-0 mt-0.5 text-[.8rem] text-ink2">
+                    Signed up {shortDate(x.createdAt)}
+                    {x.lastSentOn ? `, last email ${x.lastSentOn}` : ""}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
         <p className="m-0 text-[.85rem] text-ink2">Counts only: no names or IP addresses are stored. Countries come from Vercel; bots are not counted.</p>
       </div>
     </main>

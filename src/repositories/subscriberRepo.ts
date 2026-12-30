@@ -32,6 +32,8 @@ export interface SubscriberRepo {
   removePendingOlderThan(cutoff: Date): Promise<number>;
   /** Counts only: active subscribers and distinct places (rounded to about 10 km). No personal data. */
   stats(): Promise<{ active: number; places: number }>;
+  /** Newest sign-ups first, confirmed or not: for the admin dashboard only. */
+  listRecent(limit: number): Promise<Subscriber[]>;
 }
 
 // ---------------------------------------------------------------- Postgres
@@ -128,6 +130,9 @@ export function postgresRepo(query: Query): SubscriberRepo {
     async remove(id) {
       await query("DELETE FROM subscribers WHERE id = $1", [id]);
     },
+    async listRecent(limit) {
+      return (await query(`SELECT ${COLUMNS} FROM subscribers ORDER BY created_at DESC LIMIT $1`, [limit])).map(rowToSubscriber);
+    },
     async listActive(limit, afterId) {
       const rows = afterId
         ? await query(`SELECT ${COLUMNS} FROM subscribers WHERE status = 'active' AND id > $1 ORDER BY id LIMIT $2`, [afterId, limit])
@@ -200,6 +205,9 @@ export function memoryRepo(): SubscriberRepo & { rows: Map<string, Subscriber> }
     },
     async remove(id) {
       rows.delete(id);
+    },
+    async listRecent(limit) {
+      return [...rows.values()].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, limit).map((s) => ({ ...s }));
     },
     async listActive(limit, afterId) {
       return [...rows.values()]

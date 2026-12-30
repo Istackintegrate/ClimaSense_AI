@@ -64,6 +64,29 @@ export async function handleAdminLogin(req: Request, c: Container): Promise<Resp
   }
 }
 
+function requireAdmin(req: Request, c: Container): void {
+  if (!c.cfg.adminPassword || !c.cfg.appSecret) throw off();
+  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /, "") || null;
+  if (!verifySession(c.cfg.appSecret, token, Date.now())) throw errors.unauthorized();
+}
+
+/** GET /api/admin/subscribers: everyone who signed up for the morning email, newest first. */
+export async function handleAdminSubscribers(req: Request, c: Container): Promise<Response> {
+  const requestId = requestIdFor(req.headers);
+  let headers: Record<string, string> = {};
+  try {
+    const limit = c.weatherLimiter.check(clientIp(req.headers));
+    headers = rateLimitHeaders(limit);
+    if (!limit.allowed) throw errors.tooManyRequests();
+    requireAdmin(req, c);
+    const svc = await c.subscriptions();
+    const list = svc ? await svc.listForAdmin() : [];
+    return jsonResponse({ subscribers: list, enabled: !!svc }, 200, requestId, { ...headers, "cache-control": "no-store" });
+  } catch (e) {
+    return errorResponse(e, requestId, c.log, headers);
+  }
+}
+
 /** GET /api/admin/stats?days=7|30|90 with "Authorization: Bearer <session>". */
 export async function handleAdminStats(req: Request, c: Container): Promise<Response> {
   const requestId = requestIdFor(req.headers);

@@ -118,3 +118,20 @@ test("morning run: only the scheduler with the right secret can start it", async
   assert.equal((await handleMorningRun(get("/api/cron/morning", { authorization: "Bearer " }), noSecret.c)).status, 401, "no secret configured means nobody can run it");
   assert.equal((await handleMorningRun(get("/api/cron/morning", { authorization: `Bearer ${ENV.CRON_SECRET}` }), c)).status, 200);
 });
+
+test("admin: sees who signed up (newest first, no tokens); others are refused", async () => {
+  const { handleAdminSubscribers } = await import("../../src/handlers/admin");
+  const { createSession } = await import("../../src/core/session");
+  const env = { ...ENV, ADMIN_PASSWORD: "katsina-admin-2026" };
+  const { c } = setup(env);
+  await handleSubscribe(post("/api/subscriptions", { email: "isah@gmail.com", q: "Katsina" }), c);
+  const req = (token?: string) => new Request("http://localhost/api/admin/subscribers", { headers: token ? { authorization: `Bearer ${token}` } : {} });
+  assert.equal((await handleAdminSubscribers(req(), c)).status, 401);
+  const r = await handleAdminSubscribers(req(createSession(env.APP_SECRET, Date.now()).token), c);
+  assert.equal(r.status, 200);
+  const body = await j(r);
+  assert.equal(body.subscribers.length, 1);
+  assert.equal(body.subscribers[0].email, "isah@gmail.com");
+  assert.equal(body.subscribers[0].status, "pending");
+  assert.ok(!/confirmHash|Hash"|token/i.test(JSON.stringify(body)), "no hashes or tokens leak");
+});

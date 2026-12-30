@@ -128,6 +128,21 @@ export function createSubscriptionService(deps: SubscriptionDeps) {
       return repo.stats();
     },
 
+    /** Admin only: who signed up, newest first, without any tokens or hashes. */
+    async listForAdmin(limit = 500) {
+      await ready();
+      return (await repo.listRecent(limit)).map((s) => ({
+        email: s.email,
+        status: s.status,
+        place: s.placeLabel,
+        lang: s.lang,
+        sendHour: s.sendHour,
+        createdAt: s.createdAt.toISOString(),
+        confirmedAt: s.confirmedAt?.toISOString() ?? null,
+        lastSentOn: s.lastSentOn,
+      }));
+    },
+
     /** Sends the morning email to everyone whose local time has reached their chosen hour today. */
     async sendDue(opts: { batch?: number; max?: number } = {}): Promise<SendResult> {
       await ready();
