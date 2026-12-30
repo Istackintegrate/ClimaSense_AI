@@ -28,7 +28,7 @@ function DayIcon({ kind }: { kind: Kind }) {
     <path className="ws-bob" d="M12 34h18a7 7 0 0 0 0-14 9 9 0 0 0-17-2 6.5 6.5 0 0 0-1 16z" fill={fill} />
   );
   return (
-    <svg viewBox="0 0 44 44" aria-hidden="true" className="mx-auto size-12">
+    <svg viewBox="0 0 44 44" aria-hidden="true" className="size-11">
       {kind === "sun" && sun}
       {kind === "partly" && (
         <>
@@ -64,23 +64,30 @@ export function WeekTable({ days, lang }: { days: DayFact[]; lang: Lang }) {
       <h2 id="h-week" className="m-0 mb-4 font-display text-[1.2rem] leading-tight tracking-[-0.02em]">
         {m.ui.next3}
       </h2>
-      <ol className="m-0 grid list-none grid-cols-4 gap-2 p-0 sm:grid-cols-7 sm:gap-3">
+      {/* Phones: one clear row per day. Wider screens: a timetable with one column per day. */}
+      <ol className="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-2.5 p-0 sm:grid-cols-7 sm:gap-3">
         {days.map((d, i) => {
           const cond = condition(d.conditions, lang);
+          const today = i === 0;
           return (
             <li
               key={d.date}
-              className={`ws-in flex min-w-0 flex-col items-center rounded-2xl px-1 py-3 text-center ${i === 0 ? "bg-accent text-white shadow-[0_12px_24px_-12px_rgba(29,90,216,.8)]" : "bg-paper"}`}
+              className={`ws-in grid min-w-0 grid-cols-[minmax(0,1fr)_2.75rem_auto_2.9rem] items-center gap-2 rounded-2xl px-3.5 py-2.5 sm:flex sm:flex-col sm:gap-1 sm:px-2 sm:py-4 sm:text-center ${today ? "bg-accent text-white shadow-[0_12px_24px_-12px_rgba(29,90,216,.8)]" : "bg-paper"}`}
               style={{ animationDelay: `${i * 70}ms` }}
             >
-              <span className="text-[.85rem] font-bold leading-tight">{dayName(d.date, i, lang)}</span>
-              <span className={`my-1 grid place-items-center rounded-full ${i === 0 ? "bg-white/90" : ""}`}>
+              <span className="min-w-0">
+                <span className="block whitespace-nowrap text-[.9rem] font-bold leading-tight [overflow-wrap:normal] sm:text-[.85rem]">{dayName(d.date, i, lang)}</span>
+                <span className={`block truncate text-[.78rem] sm:hidden ${today ? "text-white/85" : "text-ink2"}`}>{cond}</span>
+              </span>
+              <span className={`grid size-11 place-items-center rounded-full ${today ? "bg-white/90" : ""}`}>
                 <DayIcon kind={kindOf(d.conditions)} />
               </span>
-              <span className="sr-only">{cond}. </span>
-              <span className="font-display text-[1.25rem] leading-none">{rd(d.high)}°</span>
-              <span className={`mt-0.5 text-[.85rem] ${i === 0 ? "text-white/85" : "text-ink2"}`}>{rd(d.low)}°</span>
-              <span className={`mt-1.5 inline-flex items-center gap-0.5 text-[.75rem] font-bold ${i === 0 ? "text-white" : "text-[#1d4ed8]"}`}>
+              <span className="sr-only">{cond}</span>
+              <span className="flex items-baseline gap-1.5 sm:flex-col sm:items-center sm:gap-0.5">
+                <span className="font-display text-[1.25rem] leading-none">{rd(d.high)}°</span>
+                <span className={`text-[.9rem] ${today ? "text-white/85" : "text-ink2"}`}>{rd(d.low)}°</span>
+              </span>
+              <span className={`inline-flex items-center justify-end gap-0.5 text-[.8rem] font-bold sm:mt-1 sm:justify-center ${today ? "text-white" : "text-[#1d4ed8]"}`}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3" fill="currentColor"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z" /></svg>
                 {d.rainChance ?? 0}%
                 <span className="sr-only"> {lang === "ha" ? "damar ruwa" : "chance of rain"}</span>
