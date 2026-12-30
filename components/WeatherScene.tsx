@@ -41,7 +41,7 @@ const at = (style: CSSProperties) => style;
 function Sun({ hot, dim }: { hot: boolean; dim: boolean }) {
   const ray = hot ? "rgba(255,200,90,.55)" : "rgba(255,236,170,.45)";
   return (
-    <div className={`absolute -right-24 top-[34%] sm:-right-12 sm:-top-16 ${hot ? "size-80 sm:size-96" : "size-72 sm:size-80"} ${dim ? "opacity-60" : ""}`}>
+    <div className={`absolute -right-24 top-[34%] sm:-right-10 sm:top-[20%] ${hot ? "size-80 sm:size-80" : "size-72 sm:size-64"} ${dim ? "opacity-60" : ""}`}>
       <span className={`absolute inset-0 rounded-full ${hot ? "ws-blaze bg-[radial-gradient(circle,rgba(255,170,50,.75),rgba(255,120,40,0)_65%)]" : "ws-glow bg-[radial-gradient(circle,rgba(255,226,120,.55),rgba(255,226,120,0)_65%)]"}`} />
       <svg viewBox="-100 -100 200 200" className={`absolute inset-0 size-full ${hot ? "ws-spin-fast" : "ws-spin"}`}>
         {Array.from({ length: 12 }, (_, i) => (

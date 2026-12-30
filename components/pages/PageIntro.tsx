@@ -81,14 +81,16 @@ function PageScene({ kind }: { kind: "farm" | "health" }) {
           </svg>
           <svg viewBox="-100 -100 200 200" className="absolute inset-0 size-full"><circle r="34" fill="#ffd84a" /></svg>
         </div>
-        <svg viewBox="0 0 400 40" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-10 w-full text-white/15"><path d="M0 40V22Q100 6 200 20T400 16V40z" fill="currentColor" /></svg>
-        {r.map((x, i) => (
-          <svg key={i} viewBox="0 0 40 90" className="ws-sway absolute bottom-0 h-20 text-[#9be7a5] opacity-80 sm:h-28" style={{ left: `${x * 100}%`, animationDelay: `${-i * 0.45}s`, animationDuration: `${3 + (i % 3) * 0.6}s` }}>
-            <path d="M20 90V30" stroke="currentColor" strokeWidth="3" strokeLinecap="round" fill="none" />
-            <path d="M20 58C10 54 6 46 6 38c9 2 14 8 14 20zM20 46c10-4 14-12 14-20-9 2-14 8-14 20z" fill="currentColor" />
-            <ellipse cx="20" cy="22" rx="5" ry="12" fill="#f4d35e" />
-          </svg>
-        ))}
+        <div className="absolute right-4 top-[200px] hidden h-28 w-[300px] md:block lg:right-10">
+          <svg viewBox="0 0 300 30" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-6 w-full text-white/15"><path d="M0 30V14Q75 2 150 12T300 10V30z" fill="currentColor" /></svg>
+          {[0.04, 0.2, 0.36, 0.52, 0.68, 0.84].map((x, i) => (
+            <svg key={i} viewBox="0 0 40 90" className="ws-sway absolute bottom-2 h-24 text-[#9be7a5] opacity-90" style={{ left: `${x * 100}%`, animationDelay: `${-i * 0.45}s`, animationDuration: `${4 + (i % 3) * 0.8}s` }}>
+              <path d="M20 90V30" stroke="currentColor" strokeWidth="3" strokeLinecap="round" fill="none" />
+              <path d="M20 58C10 54 6 46 6 38c9 2 14 8 14 20zM20 46c10-4 14-12 14-20-9 2-14 8-14 20z" fill="currentColor" />
+              <ellipse cx="20" cy="22" rx="5" ry="12" fill="#f4d35e" />
+            </svg>
+          ))}
+        </div>
       </div>
     );
   }
