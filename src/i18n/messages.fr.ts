@@ -1,6 +1,9 @@
 import type { Messages } from "./messages";
 import { time12 } from "./time";
 
+/** "du nord", but "de l'est" before a vowel. */
+const from = (dir: string) => (/^[aeiouéèêh]/i.test(dir) ? `de l'${dir}` : `du ${dir}`);
+
 const t = (hhmm: unknown) => (typeof hhmm === "string" && hhmm ? time12(hhmm, "fr") : "");
 
 /** French wording. French is a working language in Niger and across francophone West Africa. */
@@ -30,7 +33,7 @@ export const fr: Messages = {
   updated: (n) => (n < 1 ? "Météo mise à jour à l'instant" : n === 1 ? "Météo mise à jour il y a 1 minute" : `Météo mise à jour il y a ${n} minutes`),
   sunriseIn: (d) => `Lever du soleil dans ${d}`,
   sunsetIn: (d) => `Coucher du soleil dans ${d}`,
-  windFrom: (speed, dir) => `${speed} du ${dir}`,
+  windFrom: (speed, dir) => `${speed} ${from(dir)}`,
   gusts: (v) => `Rafales jusqu'à ${v}`,
   rainNow: (v) => `${v} en ce moment`,
   chanceToday: (n) => `Probabilité aujourd'hui ${n} %`,
@@ -165,7 +168,7 @@ export const fr: Messages = {
   report: (x) =>
     [
       `En ce moment à ${x.place} (${x.time}, heure locale) : ${x.cond.toLowerCase()}, ${x.temp}, ressenti ${x.feels}.`,
-      `Humidité ${x.humidity} %, vent ${x.wind} du ${x.windFrom} (rafales ${x.gusts}), nébulosité ${x.cloud} %.`,
+      `Humidité ${x.humidity} %, vent ${x.wind} ${from(x.windFrom)} (rafales ${x.gusts}), nébulosité ${x.cloud} %.`,
       x.rainNow ? `Il pleut en ce moment : ${x.rainNow}.` : `Pas de pluie pour l'instant ; risque maximal de pluie dans les 6 prochaines heures : ${x.rainSoon} %.`,
       `Aujourd'hui : max ${x.high}, min ${x.low}, risque de pluie jusqu'à ${x.rainToday} %, indice UV jusqu'à ${x.uv}. Coucher du soleil à ${x.sunset}.`,
     ].join(" "),
