@@ -13,7 +13,6 @@ export function WeatherScene({ scene }: { scene: Scene }) {
   const hot = feel === "hot";
   return (
     <div aria-hidden="true" className="ws pointer-events-none absolute inset-0 overflow-hidden">
-      {hot && <span className="ws-glow absolute inset-x-0 bottom-0 h-2/3 bg-[radial-gradient(120%_80%_at_70%_100%,rgba(255,170,60,.45),transparent_70%)]" />}
       {kind === "sunny" && <Sun hot={hot} dim={dust === 2} />}
       {kind === "night" && (
         <>
@@ -201,11 +200,10 @@ function Flakes({ count, faint = false }: { count: number; faint?: boolean }) {
 
 /** Harmattan: a sandy haze rolling across, with dust grains blowing sideways. */
 function Dust({ heavy }: { heavy: boolean }) {
-  const count = heavy ? 22 : 10;
+  const count = heavy ? 14 : 8;
   const r = spread(count * 3, 53);
   return (
     <>
-      <span className={`ws-haze absolute -inset-x-1/4 inset-y-0 bg-[linear-gradient(100deg,transparent_0%,rgba(222,184,135,.35)_30%,rgba(210,170,120,.15)_55%,rgba(222,184,135,.35)_80%,transparent_100%)] ${heavy ? "" : "opacity-60"}`} />
       {Array.from({ length: count }, (_, i) => {
         const size = 2 + Math.round(r[i * 3 + 2]! * 3);
         return (

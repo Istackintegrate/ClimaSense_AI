@@ -14,7 +14,8 @@ import { placeTime } from "../src/ui/clock";
 import { fromHash, parseSearch, queryKey, toHash, type Query } from "../src/ui/query";
 import { Hero } from "./Hero";
 import { Alerts, Decisions, Farm } from "./LocalPanels";
-import { DailyRange, Details, HourlyStrip, Report } from "./Panels";
+import { Details, HourlyStrip, Report } from "./Panels";
+import { WeekTable } from "./WeekTable";
 import { ReportTools, SavedPlaces, type SavedPlace } from "./SideBits";
 import { Subscribe } from "./Subscribe";
 import { Health } from "./Health";
@@ -315,7 +316,7 @@ export function WeatherApp() {
   const status = busy ? m.ui.statusLoading : data ? m.status(shortPlace(currentLabel), rd(data.now.temp), condition(data.now.conditions, lang).toLowerCase()) : "";
 
   return (
-    <div data-sky={sky} className="min-h-dvh">
+    <div data-weather={sky} className="min-h-dvh">
       <p role="status" className="sr-only">
         {status}
       </p>
@@ -338,6 +339,11 @@ export function WeatherApp() {
       />
 
       <main aria-busy={busy} className="relative mx-auto max-w-[1180px] px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+        {data && (
+          <div className="mb-6">
+            <WeekTable key={`w-${readingKey}`} days={data.days} lang={lang} />
+          </div>
+        )}
         {subNotice && (
           <div role="status" className={`mb-6 rounded-2xl border-l-4 bg-panel px-5 py-4 font-semibold ${subNotice === "subscribed" || subNotice === "unsubscribed" ? "border-[#15803d]" : "border-warn"}`}>
             {SUBSCRIBE_TEXT[lang][subNotice]}
@@ -386,7 +392,6 @@ export function WeatherApp() {
             {data && <Health key={`hl-${readingKey}`} data={data} lang={lang} />}
             {data && <Decisions key={`d-${readingKey}`} data={data} lang={lang} />}
             {data && <HourlyStrip key={`h-${readingKey}`} hours={data.next6} lang={lang} />}
-            {data && <DailyRange key={`w-${readingKey}`} days={data.days} lang={lang} />}
           </div>
           <aside className="grid min-w-0 content-start gap-6">
             {data && <Details key={`n-${readingKey}`} data={data} lang={lang} />}
