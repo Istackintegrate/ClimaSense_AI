@@ -22,10 +22,10 @@ export function WeatherScene({ scene }: { scene: Scene }) {
         </>
       )}
       {(kind === "cloudy" || kind === "rain" || kind === "storm" || kind === "snow") && <Clouds dark={kind !== "cloudy"} fast={windy} />}
-      {(kind === "rain" || kind === "storm") && <Rain count={[34, 60, 90][intensity - 1]!} />}
+      {(kind === "rain" || kind === "storm") && <Rain count={[22, 36, 54][intensity - 1]!} />}
       {(kind === "rain" || kind === "storm") && <Splashes />}
       {kind === "storm" && <Lightning />}
-      {kind === "snow" && <Flakes count={[25, 40, 60][intensity - 1]!} />}
+      {kind === "snow" && <Flakes count={[16, 26, 38][intensity - 1]!} />}
       {kind === "fog" && <Fog />}
       {dust > 0 && <Dust heavy={dust === 2} />}
       {windy && <Gusts />}
@@ -67,12 +67,12 @@ function HeatWaves() {
   const r = spread(16, 31);
   return (
     <>
-      {Array.from({ length: 8 }, (_, i) => (
+      {Array.from({ length: 4 }, (_, i) => (
         <svg
           key={i}
           viewBox="0 0 120 30"
           className="ws-heat absolute bottom-0 w-28 text-[rgba(255,214,150,.6)] sm:w-40"
-          style={at({ left: `${r[i * 2]! * 92}%`, animationDuration: `${3.2 + r[i * 2 + 1]! * 2}s`, animationDelay: `${-r[i * 2 + 1]! * 5}s` })}
+          style={at({ left: `${r[i * 2]! * 92}%`, animationDuration: `${6 + r[i * 2 + 1]! * 3}s`, animationDelay: `${-r[i * 2 + 1]! * 5}s` })}
         >
           <path d="M0 15 Q15 3 30 15 T60 15 T90 15 T120 15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         </svg>
@@ -155,7 +155,7 @@ function Splashes() {
   const r = spread(20, 41);
   return (
     <>
-      {Array.from({ length: 10 }, (_, i) => (
+      {Array.from({ length: 5 }, (_, i) => (
         <span
           key={i}
           className="ws-splash absolute bottom-3 h-2 w-6 rounded-[50%] border border-white/60"
@@ -201,7 +201,7 @@ function Flakes({ count, faint = false }: { count: number; faint?: boolean }) {
 
 /** Harmattan: a sandy haze rolling across, with dust grains blowing sideways. */
 function Dust({ heavy }: { heavy: boolean }) {
-  const count = heavy ? 60 : 28;
+  const count = heavy ? 22 : 10;
   const r = spread(count * 3, 53);
   return (
     <>
@@ -212,7 +212,7 @@ function Dust({ heavy }: { heavy: boolean }) {
           <span
             key={i}
             className="ws-dust absolute left-0 rounded-full bg-[#f3d9a8]"
-            style={at({ top: `${r[i * 3]! * 100}%`, width: size, height: size, opacity: 0.5 + r[i * 3 + 2]! * 0.4, animationDuration: `${3 + r[i * 3 + 1]! * 4}s`, animationDelay: `${-r[i * 3 + 1]! * 7}s` })}
+            style={at({ top: `${r[i * 3]! * 100}%`, width: size, height: size, opacity: 0.5 + r[i * 3 + 2]! * 0.4, animationDuration: `${7 + r[i * 3 + 1]! * 6}s`, animationDelay: `${-r[i * 3 + 1]! * 13}s` })}
           />
         );
       })}
@@ -225,12 +225,12 @@ function Gusts() {
   const r = spread(14, 61);
   return (
     <>
-      {Array.from({ length: 7 }, (_, i) => (
+      {Array.from({ length: 3 }, (_, i) => (
         <svg
           key={i}
           viewBox="0 0 200 20"
           className="ws-gust absolute left-0 w-48 text-white/55 sm:w-64"
-          style={at({ top: `${10 + r[i * 2]! * 75}%`, animationDuration: `${2.2 + r[i * 2 + 1]! * 1.6}s`, animationDelay: `${-r[i * 2 + 1]! * 4}s` })}
+          style={at({ top: `${10 + r[i * 2]! * 75}%`, animationDuration: `${5 + r[i * 2 + 1]! * 3}s`, animationDelay: `${-r[i * 2 + 1]! * 4}s` })}
         >
           <path d={i % 2 ? "M0 10 H150 q20 0 20 -6" : "M0 10 H170"} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
@@ -257,7 +257,7 @@ function Frost() {
           </g>
         ))}
       </svg>
-      {Array.from({ length: 12 }, (_, i) => (
+      {Array.from({ length: 6 }, (_, i) => (
         <svg
           key={i}
           viewBox="-10 -10 20 20"

@@ -55,11 +55,11 @@ test("tools/call: current weather returns text with the exact numbers plus struc
   assert.deepEqual(d.seen[0], { input: { q: "Katsina", units: "metric" }, useAI: false });
 });
 
-test("tools/call: forecast lists six hours and three days", async () => {
+test("tools/call: forecast lists six hours and seven days", async () => {
   const r = (await handleRpc(call("get_forecast"), deps())) as Res;
   const text: string = r.result.content[0].text;
   assert.match(text, /Next 6 hours:/);
-  assert.match(text, /3-day outlook:/);
+  assert.match(text, /7-day outlook:/);
   assert.equal(text.split("\n").filter((l) => /^\d{1,2} (AM|PM)/.test(l)).length, 6);
   assert.match(text, /^4 PM  /m, "hours are on the 12-hour clock");
 });

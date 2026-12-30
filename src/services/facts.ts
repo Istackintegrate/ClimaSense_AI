@@ -47,7 +47,7 @@ export function buildFacts(place: Place, f: RawForecast, units: Units): WeatherF
   const today = c.time.slice(0, 10);
   let t0 = d.time.indexOf(today);
   if (t0 < 0) t0 = 0;
-  const days: DayFact[] = d.time.slice(t0, t0 + 3).map((date, j) => {
+  const days: DayFact[] = d.time.slice(t0, t0 + 7).map((date, j) => {
     const i = t0 + j;
     return {
     date,

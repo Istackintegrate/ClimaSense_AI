@@ -84,7 +84,7 @@ function forecastText(d: WeatherReport): string {
   const days = d.days
     .map((x) => `${x.date}  ${condition(x.conditions, L)}  ${x.high}${u.temp}/${x.low}${u.temp}  rain ${x.rainChance ?? 0}% (${x.rainTotal} ${u.precip})  UV ${x.uvMax}`)
     .join("\n");
-  return `${d.place} — as of ${time12(d.localTime.slice(11, 16), L)} local\n\nNext 6 hours:\n${hours}\n\n3-day outlook:\n${days}\n\nSource: Open-Meteo (live)`;
+  return `${d.place} — as of ${time12(d.localTime.slice(11, 16), L)} local\n\nNext 6 hours:\n${hours}\n\n7-day outlook:\n${days}\n\nSource: Open-Meteo (live)`;
 }
 
 function adviceText(d: WeatherReport): string {

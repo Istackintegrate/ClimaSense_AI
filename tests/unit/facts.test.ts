@@ -33,7 +33,7 @@ test("facts: place label, local time and units are filled in", () => {
   assert.deepEqual(f.units, { temp: "°C", speed: "km/h", precip: "mm" });
   assert.equal(f.now.windFrom, "NE");
   assert.equal(f.now.isDay, true);
-  assert.equal(f.days.length, 3);
+  assert.equal(f.days.length, 7);
   assert.equal(f.days[0]!.sunset, "18:12");
 });
 
@@ -56,8 +56,8 @@ test("facts: a current hour that is missing from the hourly list falls back to t
   assert.equal(f.days[0]!.date, "2026-12-03", "an unknown day falls back to the first one");
 });
 
-test("facts: the three days shown start today, not at the start of the past-week data", () => {
+test("facts: the seven days shown start today, not at the start of the past-week data", () => {
   const f = buildFacts(place, rawForecast(), "metric");
-  assert.deepEqual(f.days.map((d) => d.date), ["2026-12-10", "2026-12-11", "2026-12-12"]);
+  assert.deepEqual(f.days.map((d) => d.date), ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16"]);
   assert.equal(f.days[0]!.high, 33.1);
 });

@@ -111,7 +111,7 @@ input:focus, input:focus-visible, select:focus, select:focus-visible, textarea:f
 .ws-rain { animation: ws-rain 1s linear infinite; }
 .ws-snow { animation: ws-snow 9s linear infinite; }
 .ws-twinkle { animation: ws-twinkle 4s ease-in-out infinite; }
-.ws-flash { opacity: 0; animation: ws-flash 7s linear infinite; }
+.ws-flash { opacity: 0; animation: ws-flash 14s linear infinite; }
 .ws-fog { animation: ws-fog 30s ease-in-out infinite; }
 .ws-shimmer { animation: ws-shimmer 8s linear infinite; }
 @keyframes ws-blaze { 0%, 100% { opacity: .8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.15); } }
@@ -128,14 +128,14 @@ input:focus, input:focus-visible, select:focus, select:focus-visible, textarea:f
 .ws-sway { transform-origin: 50% 100%; animation: ws-sway 3.4s ease-in-out infinite; }
 .ws-trace { stroke-dasharray: 100; animation: ws-trace 3.2s ease-in-out infinite; }
 .ws-float-up { animation: ws-float-up 9s ease-in infinite; }
-.ws-spin-fast { animation: ws-spin 24s linear infinite; }
-.ws-blaze { animation: ws-blaze 2.6s ease-in-out infinite; }
+.ws-spin-fast { animation: ws-spin 60s linear infinite; }
+.ws-blaze { animation: ws-blaze 5s ease-in-out infinite; }
 .ws-heat { animation: ws-heat 4s ease-out infinite; }
 .ws-dust { animation: ws-dust 5s linear infinite; }
-.ws-haze { animation: ws-haze 14s ease-in-out infinite; }
+.ws-haze { animation: ws-haze 30s ease-in-out infinite; }
 .ws-gust { animation: ws-gust 3s ease-in-out infinite; }
-.ws-bolt { opacity: 0; animation: ws-bolt 7s linear infinite; }
-.ws-bolt-late { opacity: 0; animation: ws-bolt 9s linear infinite; animation-delay: -4s; }
+.ws-bolt { opacity: 0; animation: ws-bolt 14s linear infinite; }
+.ws-bolt-late { opacity: 0; animation: ws-bolt 19s linear infinite; animation-delay: -8s; }
 .ws-splash { animation: ws-splash 1.2s ease-out infinite; }
 .ws-crystal { animation: ws-crystal 10s linear infinite; }
 

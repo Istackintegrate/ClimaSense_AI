@@ -8,7 +8,7 @@ import { explain } from "../../src/ui/api";
 import { dailyLitres, farmGuides, GUIDE_TEXT } from "../../src/content/guides";
 import { Guides } from "../Guides";
 import { CardRow } from "../LocalPanels";
-import { Panel } from "../Panels";
+import { DailyRange, Panel } from "../Panels";
 import { PageIntro, Stat } from "./PageIntro";
 
 const CELL: Record<string, string> = { p: "bg-[#1d5ad8]", g: "bg-[#7fa8ee]", h: "bg-[#d9730d]", "": "bg-transparent" };
@@ -101,6 +101,7 @@ export function FarmersPage() {
         </div>
 
         <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
+          {data && <DailyRange days={data.days} lang={lang} />}
           {f && u && (
             <Panel title={t.waterTitle} id="h-water">
               <div className="grid gap-3">

@@ -9,7 +9,7 @@ import { GUIDE_TEXT, healthGuides } from "../../src/content/guides";
 import { Guides } from "../Guides";
 import { Health } from "../Health";
 import { Alerts } from "../LocalPanels";
-import { Panel } from "../Panels";
+import { DailyRange, Panel } from "../Panels";
 import { PageIntro } from "./PageIntro";
 
 const LEVEL = ["bg-[#e8eef9]", "bg-[#f5a524]", "bg-[#e5484d]"];
@@ -36,6 +36,7 @@ export function HealthPage() {
           {data && <Health data={data} lang={lang} more={false} />}
         </div>
         <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
+          {data && <DailyRange days={data.days} lang={lang} />}
           {data && <Alerts data={data} lang={lang} />}
           {regional ? (
             <Panel title={t.riskTitle} id="h-risks">
