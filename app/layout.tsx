@@ -12,7 +12,7 @@ const body = DM_Sans({ weight: ["400", "500", "700"], subsets: ["latin", "latin-
 
 export const metadata: Metadata = {
   title: { default: "ClimaSense: climate, farm and health intelligence", template: "%s | ClimaSense" },
-  description: "Live weather, Harmattan dust and heat alerts, farm and health advice in Hausa and English, and open climate data for Northern Nigeria.",
+  description: "Live weather, Harmattan dust and heat alerts, farm and health advice in Hausa and English, for anywhere in the world.",
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "ClimaSense", statusBarStyle: "black-translucent" },
 };
