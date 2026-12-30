@@ -23,6 +23,7 @@ const flag = (c: string) => (c === "XX" ? "🌐" : String.fromCodePoint(...[...c
 export function AdminDashboard() {
   const [token, setToken] = useState<string | null>(null);
   const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [range, setRange] = useState(30);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -91,7 +92,22 @@ export function AdminDashboard() {
             <p className="m-0 mt-3 text-white">Sign in to see visitors and where they come from.</p>
             <form onSubmit={signIn} className="mt-6 grid gap-3">
               <label htmlFor="admin-pw" className="font-bold">Password</label>
-              <input id="admin-pw" type="password" autoComplete="current-password" value={password} onChange={(e: { target: { value: string } }) => setPassword(e.target.value)} className="min-h-12 rounded-full border-0 bg-white px-5 text-ink" required />
+              <div className="relative">
+                <input id="admin-pw" type={showPw ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e: { target: { value: string } }) => setPassword(e.target.value)} className="min-h-12 w-full rounded-full border-0 bg-white pl-5 pr-14 text-ink" required />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((v) => !v)}
+                  aria-label={showPw ? "Hide password" : "Show password"}
+                  aria-pressed={showPw}
+                  className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink2 hover:bg-paper"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                    <circle cx="12" cy="12" r="3" />
+                    {showPw && <path d="M4 4l16 16" />}
+                  </svg>
+                </button>
+              </div>
               <button type="submit" className="min-h-12 rounded-full bg-sun px-6 font-bold text-ink">Sign in</button>
               {error && <p role="alert" className="m-0 rounded-2xl bg-white px-4 py-3 font-semibold text-warn">{error}</p>}
             </form>
