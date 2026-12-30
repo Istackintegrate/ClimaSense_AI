@@ -12,6 +12,8 @@ Location sharing: "Share location" on the weather page gives a 6-character code 
 
 The weather picture changes with the weather: a blazing sun and rising heat waves with an orange sky on hot days, blowing dust and a sandy sky in heavy Harmattan, frost on cold days, gusts when windy, rain with splashes, lightning in storms, and the moon at night. Labels such as "Hot" or "Harmattan dust" sit under the conditions.
 
+Admin dashboard: `/admin`, signed in with `ADMIN_PASSWORD` (12-hour session signed with `APP_SECRET`). It shows page views, unique visitors, countries (from Vercel's `x-vercel-ip-country`) and pages for 7, 30 or 90 days. Pages send one small count per view to `POST /api/visit`; only day, country, page and a salted daily hash of a random browser id are stored (tables `visits`, `visitor_days`), never IPs. Bots are skipped.
+
 Guides are in `src/content/guides.ts`; the live weather marks which matter today. Both pages refresh themselves every ten minutes and when the phone returns to the tab.
 
 Next.js (App Router) + Tailwind CSS. Weather data: Open-Meteo (no key). Report writer: Claude via the Anthropic API (optional).

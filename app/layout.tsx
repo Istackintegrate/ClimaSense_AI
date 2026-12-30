@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Manrope } from "next/font/google";
 import type { ReactNode } from "react";
 import { SettingsProvider } from "../components/shell/Settings";
+import { VisitBeacon } from "../components/shell/VisitBeacon";
 import { SiteFooter, SiteHeader } from "../components/shell/SiteHeader";
 import "./globals.css";
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <SiteHeader />
           {children}
           <SiteFooter />
+          <VisitBeacon />
         </SettingsProvider>
         <noscript>
           <p className="m-5 rounded-xl bg-panel p-4">ClimaSense needs JavaScript turned on to load the weather.</p>

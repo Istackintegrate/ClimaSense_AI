@@ -14,6 +14,8 @@ export interface Config {
   appSecret: string | undefined;
   /** Vercel sends this as a Bearer token when it runs the scheduled jobs. */
   cronSecret: string | undefined;
+  /** Password for the /admin dashboard; the dashboard is off until it is set. */
+  adminPassword: string | undefined;
   /** Public address used in email links. Never taken from the request, so links cannot be redirected. */
   appUrl: string;
   subscribeRateLimit: number;
@@ -105,6 +107,11 @@ export function loadConfig(env: Env = process.env): Config {
     mail: mailFrom(env),
     appSecret: secretFrom(env, "APP_SECRET"),
     cronSecret: secretFrom(env, "CRON_SECRET"),
+    adminPassword: (() => {
+      const v = textFrom(env, "ADMIN_PASSWORD");
+      if (v !== undefined && v.length < 10) throw new ConfigError("ADMIN_PASSWORD must be at least 10 characters.");
+      return v;
+    })(),
     appUrl: urlFrom(env, "APP_URL", "https://climasense-ai-theta.vercel.app"),
     subscribeRateLimit: intFrom(env, "SUBSCRIBE_RATE_LIMIT", 5, 1, 1000),
     shareRateLimit: intFrom(env, "SHARE_RATE_LIMIT", 20, 1, 1000),

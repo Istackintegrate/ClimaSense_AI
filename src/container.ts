@@ -4,6 +4,8 @@ import { RateLimiter } from "./core/rateLimit";
 import { ReportCache } from "./repositories/reportCache";
 import { createMailer, type Mailer } from "./repositories/mailer";
 import { createClimateService, type ClimateService } from "./services/climateService";
+import { memoryVisitRepo, postgresVisitRepo, type VisitRepo } from "./repositories/visitRepo";
+import { createVisitService, type VisitService } from "./services/visitService";
 import { reverseGeocode } from "./repositories/reverseGeocode";
 import { memoryShareRepo, postgresShareRepo, type ShareRepo } from "./repositories/shareRepo";
 import { neonQuery, postgresRepo, type SubscriberRepo } from "./repositories/subscriberRepo";
@@ -24,6 +26,9 @@ export interface Container {
   subscriptions(): Promise<SubscriptionService | null>;
   shareCreateLimiter: RateLimiter;
   climate: ClimateService;
+  loginLimiter: RateLimiter;
+  /** Visit counting for the admin dashboard (database in production, memory elsewhere). */
+  visits(): Promise<VisitService | null>;
   /** Location sharing. Uses the database when there is one; in memory only outside production. */
   shares(): Promise<ShareService | null>;
 }
@@ -31,6 +36,7 @@ export interface Container {
 export interface Overrides {
   repo?: SubscriberRepo;
   shareRepo?: ShareRepo;
+  visitRepo?: VisitRepo;
   mailer?: Mailer;
   now?: () => Date;
 }
@@ -49,6 +55,15 @@ export function buildContainer(cfg: Config, fetchImpl: typeof fetch = fetch, ove
       const repo = over.repo ?? postgresRepo(await neonQuery(cfg.databaseUrl!));
       const mailer = over.mailer ?? createMailer(cfg.mail!, http);
       return createSubscriptionService({ repo, mailer, getWeather: weather.getWeather, appUrl: cfg.appUrl, appSecret: cfg.appSecret!, log, ...(over.now ? { now: over.now } : {}) });
+    })());
+  let visitSvc: Promise<VisitService | null> | null = null;
+  const visits = () =>
+    (visitSvc ??= (async () => {
+      let repo = over.visitRepo;
+      if (!repo && cfg.databaseUrl) repo = postgresVisitRepo(await neonQuery(cfg.databaseUrl));
+      if (!repo && process.env.NODE_ENV !== "production") repo = memoryVisitRepo();
+      if (!repo) return null;
+      return createVisitService({ repo, salt: cfg.appSecret ?? "dev-salt", ...(over.now ? { now: over.now } : {}) });
     })());
   let shareSvc: Promise<ShareService | null> | null = null;
   const shares = () =>
@@ -70,6 +85,8 @@ export function buildContainer(cfg: Config, fetchImpl: typeof fetch = fetch, ove
     shareCreateLimiter: new RateLimiter(cfg.shareRateLimit, 3600_000),
     shares,
     climate: createClimateService(http, over.now),
+    loginLimiter: new RateLimiter(10, 3600_000),
+    visits,
   };
 }
 
