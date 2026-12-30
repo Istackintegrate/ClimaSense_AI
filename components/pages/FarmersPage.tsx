@@ -56,21 +56,6 @@ export function FarmersPage() {
             </Panel>
           )}
 
-          {data && (
-            <Guides
-              id="h-farm-guides"
-              title={GUIDE_TEXT[lang].farmTitle}
-              guides={farmGuides(data, lang)}
-              today={GUIDE_TEXT[lang].today}
-              note={GUIDE_TEXT[lang].note}
-              intro={
-                dailyLitres(data) !== null ? (
-                  <p className="m-0 rounded-2xl bg-frost px-4 py-3 font-semibold text-ink">{GUIDE_TEXT[lang].litres(dailyLitres(data)!)}</p>
-                ) : undefined
-              }
-            />
-          )}
-
           {regional ? (
             <Panel title={t.calendarTitle} id="h-calendar">
             <div className="relative overflow-x-auto">
@@ -145,6 +130,22 @@ export function FarmersPage() {
           </Panel>
           )}
         </aside>
+        <div className="min-w-0 min-[900px]:col-span-2">
+          {data && (
+            <Guides
+              id="h-farm-guides"
+              title={GUIDE_TEXT[lang].farmTitle}
+              guides={farmGuides(data, lang)}
+              today={GUIDE_TEXT[lang].today}
+              note={GUIDE_TEXT[lang].note}
+              intro={
+                dailyLitres(data) !== null ? (
+                  <p className="m-0 rounded-2xl bg-frost px-4 py-3 font-semibold text-ink">{GUIDE_TEXT[lang].litres(dailyLitres(data)!)}</p>
+                ) : undefined
+              }
+            />
+          )}
+        </div>
       </div>
     </main>
   );

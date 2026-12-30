@@ -9,7 +9,7 @@ export function Guides({ id, title, guides, today, note, intro }: { id: string; 
         {title}
       </h2>
       {intro}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-3">
         {guides.map((g) => (
           <article key={g.id} className={`rounded-3xl bg-panel p-4 sm:p-5 ${g.today ? "border-2 border-accent" : "border border-line"}`}>
             <div className="flex flex-wrap items-center gap-2">

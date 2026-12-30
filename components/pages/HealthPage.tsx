@@ -34,7 +34,6 @@ export function HealthPage() {
           )}
           {busy && !data && <div aria-hidden="true" className="cs-skeleton h-80" />}
           {data && <Health data={data} lang={lang} more={false} />}
-          {data && <Guides id="h-guides" title={GUIDE_TEXT[lang].healthTitle} guides={healthGuides(data, lang)} today={GUIDE_TEXT[lang].today} note={GUIDE_TEXT[lang].note} />}
         </div>
         <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
           {data && <Alerts data={data} lang={lang} />}
@@ -83,6 +82,9 @@ export function HealthPage() {
             data && <ClimateCalendar lat={data.lat} lon={data.lon} place={data.place} lang={lang} units={units} kind="health" />
           )}
         </aside>
+        <div className="min-w-0 min-[900px]:col-span-2">
+          {data && <Guides id="h-guides" title={GUIDE_TEXT[lang].healthTitle} guides={healthGuides(data, lang)} today={GUIDE_TEXT[lang].today} note={GUIDE_TEXT[lang].note} />}
+        </div>
       </div>
     </main>
   );
