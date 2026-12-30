@@ -10,14 +10,14 @@ import { esc, morningEmail } from "../../src/services/emailTemplates";
 import { createSubscriptionService, LATE_HOURS } from "../../src/services/subscriptionService";
 import { buildFacts } from "../../src/services/facts";
 import { buildLocalAdvice } from "../../src/services/localAdvice";
-import type { WeatherInput, WeatherReport } from "../../src/models/types";
+import type { Lang, WeatherInput, WeatherReport } from "../../src/models/types";
 import { rawAir, rawForecast } from "../helpers/fixtures";
 
 const SECRET = "test-secret-0123456789";
 const quiet = { info() {}, warn() {}, error() {} };
 const bad = (fn: () => unknown, re?: RegExp) => assert.throws(fn, (e: unknown) => e instanceof AppError && e.status === 400 && (!re || re.test(e.message)));
 
-function report(lang: "en" | "ha" = "en", place = "Katsina, Katsina State, Nigeria"): WeatherReport {
+function report(lang: Lang = "en", place = "Katsina, Katsina State, Nigeria"): WeatherReport {
   const raw = rawForecast();
   return {
     ...buildFacts({ name: place, region: "", country: "", lat: 12.99, lon: 7.6 }, raw, "metric"),
@@ -100,7 +100,7 @@ test("schema: bad emails, hours, places and extra fields are rejected", () => {
   bad(() => parseSubscribe({ email: "a@b.co", q: "Kano", lat: 1, lon: 2 }), /not both/);
   bad(() => parseSubscribe({ email: "a@b.co", admin: true }), /Unknown field/);
   bad(() => parseSubscribe([]), /JSON object/);
-  bad(() => parseSubscribe({ email: "a@b.co", lang: "fr" }), /one of/);
+  bad(() => parseSubscribe({ email: "a@b.co", lang: "yo" }), /one of/);
 });
 
 test("schema: confirmation and unsubscribe links must be well formed", () => {
@@ -198,7 +198,7 @@ test("unsubscribe: the signed link deletes that subscriber only; forged or swapp
 
 // ---- the morning run
 
-async function activeSubscriber(s: ReturnType<typeof setup>, email: string, sendHour: 5 | 6 | 7, lang: "en" | "ha" = "en") {
+async function activeSubscriber(s: ReturnType<typeof setup>, email: string, sendHour: 5 | 6 | 7, lang: Lang = "en") {
   await s.svc.subscribe({ email, q: "Katsina", units: "metric", lang, sendHour });
   const m = s.mailer.sent[s.mailer.sent.length - 1]!;
   await s.svc.confirm(linkFrom(m.text, "/api/subscriptions/confirm").searchParams.get("token")!);

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../src/i18n/pick";
 
 import { useState, type FormEvent } from "react";
 import { condition, msg } from "../src/i18n/messages";
@@ -108,8 +109,8 @@ export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMo
                 <circle cx="18" cy="19" r="3" />
                 <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
               </svg>
-              <span className="sm:hidden">{lang === "ha" ? "Raba" : "Share"}</span>
-              <span className="max-sm:hidden">{lang === "ha" ? "Raba wuri" : "Share location"}</span>
+              <span className="sm:hidden">{tr(lang, "Share", "Raba", "Partager")}</span>
+              <span className="max-sm:hidden">{tr(lang, "Share location", "Raba wuri", "Partager la position")}</span>
             </a>
             {data && (
               <button type="button" onClick={onToggleMotion} aria-pressed={!motion} className={ghost}>
@@ -150,7 +151,7 @@ export function Hero({ data, label, clock, busy, lang, saved, motion, onToggleMo
                   {condition(data.now.conditions, lang)}
                 </p>
                 {sceneTags(sceneFor(data)).length > 0 && (
-                  <ul className="m-0 mt-2.5 flex list-none flex-wrap gap-2 p-0" aria-label={lang === "ha" ? "Yanayin yanzu" : "What it's like now"}>
+                  <ul className="m-0 mt-2.5 flex list-none flex-wrap gap-2 p-0" aria-label={tr(lang, "What it's like now", "Yanayin yanzu", "Le temps en ce moment")}>
                     {sceneTags(sceneFor(data)).map((tag) => (
                       <li key={tag} className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-white/18 px-3 text-[.9rem] font-bold text-white ring-1 ring-white/35">
                         <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

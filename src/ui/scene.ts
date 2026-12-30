@@ -59,9 +59,10 @@ export function sceneTags(s: Scene): SceneTag[] {
   return t;
 }
 
-export const TAG_TEXT: Record<"en" | "ha", Record<SceneTag, string>> = {
+export const TAG_TEXT: Record<"en" | "ha" | "fr", Record<SceneTag, string>> = {
   en: { hot: "Hot", cold: "Cold", dust: "Harmattan dust", windy: "Windy", rain: "Rain", storm: "Thunderstorm" },
   ha: { hot: "Zafi", cold: "Sanyi", dust: "Ƙurar hunturu", windy: "Iska mai ƙarfi", rain: "Ruwan sama", storm: "Hadari" },
+  fr: { hot: "Chaud", cold: "Froid", dust: "Poussière d'harmattan", windy: "Venteux", rain: "Pluie", storm: "Orage" },
 };
 
 /** Same numbers every render, so the scene never jumps when the page updates. */

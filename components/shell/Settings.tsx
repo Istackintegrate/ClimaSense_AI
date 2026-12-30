@@ -40,7 +40,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const h = fromHash(window.location.hash);
-    const l = h.lang ?? (read<Lang>("cs.lang", "en") === "ha" ? "ha" : "en");
+    const saved = read<Lang>("cs.lang", "en");
+    const l = h.lang ?? (saved === "ha" || saved === "fr" ? saved : "en");
     const u = h.units ?? (read<Units>("cs.units", "metric") === "imperial" ? "imperial" : "metric");
     setLangState(l);
     setUnitsState(u);

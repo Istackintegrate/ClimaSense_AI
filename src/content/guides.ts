@@ -203,6 +203,99 @@ const HA: Text = {
   },
 };
 
+const FR: Text = {
+  breathing: {
+    title: "Asthme et problèmes de poitrine",
+    points: [
+      "Dehors les jours de poussière, couvrez le nez et la bouche avec un masque ou un tissu propre et humide. Changez-le quand il est sale.",
+      "Gardez votre inhalateur de secours sur vous chaque jour, et continuez votre traitement de fond comme l'a dit votre agent de santé.",
+      "Évitez la fumée : feux de cuisine, ordures brûlées et feux de brousse peuvent déclencher une crise.",
+      "Les matins froids, respirez à travers une écharpe jusqu'à ce que l'air se réchauffe.",
+      "Quand la poussière souffle, fermez portes et fenêtres, et essuyez avec un chiffon humide au lieu de balayer.",
+      "Demandez de l'aide tout de suite si l'inhalateur n'agit pas, si vous ne pouvez plus finir vos phrases ou si vos lèvres deviennent grises ou bleues.",
+    ],
+  },
+  sickle: {
+    title: "Drépanocytose",
+    points: [
+      "Buvez souvent toute la journée : l'air sec de l'harmattan et la chaleur déshydratent le corps.",
+      "Restez au chaud aux heures froides avec plusieurs couches, des chaussettes et un bonnet, et évitez les bains froids.",
+      "Reposez-vous et évitez les gros efforts aux heures les plus chaudes et les plus froides.",
+      "Allez vite au centre de santé en cas de douleur qui ne passe pas, de fièvre, de douleur à la poitrine ou de gêne respiratoire.",
+    ],
+  },
+  heart: {
+    title: "Problèmes cardiaques et hypertension",
+    points: [
+      "Prenez vos médicaments chaque jour, même quand vous vous sentez bien.",
+      "Évitez les gros efforts tôt le matin quand il fait froid et à midi quand il fait chaud.",
+      "Buvez de l'eau dans la journée, sauf si un agent de santé vous a dit de limiter.",
+      "Demandez une aide urgente en cas de douleur à la poitrine, d'essoufflement soudain ou de faiblesse d'un côté du corps.",
+    ],
+  },
+  elderly_babies: {
+    title: "Personnes âgées, bébés et jeunes enfants",
+    points: [
+      "Les nuits froides, habillez les bébés en couches avec bonnet et chaussettes. Touchez leur poitrine ou leur dos, pas leurs mains, pour vérifier qu'ils ont chaud.",
+      "Donnez souvent de l'eau aux personnes âgées et aux enfants : ils peuvent ne pas sentir la soif.",
+      "Gardez-les à l'intérieur quand la poussière est forte ou la chaleur dangereuse.",
+      "Prenez des nouvelles des voisins âgés et des personnes qui vivent seules.",
+    ],
+  },
+  weather_changes: {
+    title: "Quand le temps change : pour tous",
+    points: [
+      "Les journées d'harmattan commencent froides et finissent chaudes. Portez des couches que vous pouvez enlever en journée.",
+      "Protégez vos yeux de la poussière. Rincez-les à l'eau propre et ne les frottez pas.",
+      "Mettez du beurre de karité ou de la vaseline sur la peau sèche et les lèvres gercées.",
+      "Pendant l'orage, abritez-vous dans un bâtiment solide, éloignez-vous des grands arbres et des poteaux métalliques, et ne traversez jamais l'eau d'une inondation à pied ou en voiture.",
+      "Buvez de l'eau propre et lavez-vous les mains au savon, surtout en saison des pluies.",
+    ],
+  },
+  watering: {
+    title: "Arroser les cultures",
+    points: [
+      "Arrosez tôt le matin ou en fin d'après-midi, jamais à midi, pour perdre moins d'eau à la chaleur et au vent.",
+      "Enfoncez un doigt dans le sol. S'il est sec jusqu'à la deuxième phalange, il est temps d'arroser.",
+      "Arrosez les racines, pas les feuilles. Le goutte-à-goutte et les sillons gaspillent moins que l'aspersion.",
+      "Couvrez le sol d'un paillis (herbe sèche, tiges de mil ou feuilles) pour garder l'humidité.",
+      "Les jours de vent et de poussière, arrosez un peu plus, car le sol sèche plus vite.",
+    ],
+  },
+  planting: {
+    title: "Semer",
+    points: [
+      "Attendez que les pluies soient installées : environ 20 mm en un à trois jours, et un sol humide sur une profondeur de main. Une seule averse précoce ne suffit pas.",
+      "Utilisez de bonnes semences certifiées, traitées contre les ravageurs si possible.",
+      "Semez à la bonne profondeur, environ 3 à 5 cm pour le mil, le sorgho et le maïs, et recouvrez doucement.",
+      "Semez en lignes bien espacées pour que les plantes ne se disputent pas l'eau.",
+      "Pour le maraîchage de saison sèche, faites des plants en pépinière ombragée et repiquez à la fraîche, le soir.",
+      "Si une période sèche suit le semis, soyez prêt à combler les vides ou à ressemer.",
+    ],
+  },
+  solar: {
+    title: "Panneaux et pompes solaires",
+    points: [
+      "La poussière d'harmattan peut réduire beaucoup l'énergie solaire. Essuyez les panneaux avec un chiffon doux et de l'eau propre tôt le matin, quand ils sont frais.",
+      "N'utilisez ni sable, ni lessive en poudre, ni brosse dure, et ne versez jamais d'eau froide sur des panneaux chauds : le verre peut se fendre.",
+      "Orientez les panneaux vers le sud pour que la poussière et la pluie glissent.",
+      "Gardez batteries et régulateurs à l'ombre et bien aérés : la chaleur raccourcit la vie des batteries.",
+      "Avant un orage, vérifiez que les supports et les câbles sont bien serrés.",
+      "Faites tourner les pompes solaires vers midi, quand le soleil est le plus fort, et stockez l'eau pour le soir.",
+    ],
+  },
+  field_work: {
+    title: "Prendre soin de soi au champ",
+    points: [
+      "Par temps chaud, commencez tôt et reposez-vous à l'ombre de midi à 16 h environ.",
+      "Buvez de l'eau toutes les 20 à 30 minutes pendant le travail, même sans soif.",
+      "Portez un chapeau large et des manches longues et amples, et couvrez nez et bouche dans la poussière.",
+      "Pour traiter, portez des gants et un masque, gardez le vent dans le dos, et lavez-vous bien après.",
+      "Arrêtez-vous et mettez-vous à l'ombre si vous avez des vertiges, si vous êtes confus ou si vous ne transpirez plus dans la chaleur.",
+    ],
+  },
+};
+
 type Reason = "dust" | "cold" | "heat" | "dry" | "rain" | "weakSun" | "always";
 const TODAY: Record<Lang, Record<Reason, string>> = {
   en: {
@@ -221,6 +314,15 @@ const TODAY: Record<Lang, Record<Reason, string>> = {
     dry: "Amfanin gona na buƙatar ruwa a wannan mako.",
     rain: "Ruwa na zuwa: dama ce ta shuka.",
     weakSun: "Wutar sola ba ta da ƙarfi kamar yadda aka saba yau.",
+    always: "",
+  },
+  fr: {
+    dust: "Poussière dans l'air aujourd'hui.",
+    cold: "Heures froides à venir.",
+    heat: "Temps chaud à venir.",
+    dry: "Les cultures manquent d'eau cette semaine.",
+    rain: "La pluie arrive : occasion de semer.",
+    weakSun: "L'énergie solaire est plus faible que d'habitude aujourd'hui.",
     always: "",
   },
 };
@@ -242,7 +344,7 @@ function signals(d: WeatherReport) {
 }
 
 function pick(lang: Lang, ids: GuideId[], why: (id: GuideId) => string | null): Guide[] {
-  const text = lang === "ha" ? HA : EN;
+  const text = lang === "ha" ? HA : lang === "fr" ? FR : EN;
   const list = ids.map((id) => ({ id, title: text[id].title, today: why(id), points: text[id].points }));
   // Guides that matter today come first; the rest keep their order.
   return [...list.filter((g) => g.today), ...list.filter((g) => !g.today)];
@@ -299,5 +401,12 @@ export const GUIDE_TEXT: Record<Lang, { healthTitle: string; farmTitle: string; 
     today: "Yau",
     litres: (n) => `A wannan mako amfanin gonarka na rasa kimanin lita ${n} na ruwa a kullum ga kowane murabba'in mita na gona.`,
     note: "Shawara ce ta gaba ɗaya. Bi shawarar ma'aikacin lafiya ko jami'in gona game da halin da kake ciki.",
+  },
+  fr: {
+    healthTitle: "Comment vous protéger",
+    farmTitle: "Guides agricoles",
+    today: "Aujourd'hui",
+    litres: (n) => `Cette semaine, vos cultures perdent environ ${n} litres d'eau par jour et par mètre carré de champ.`,
+    note: "Conseils généraux. Suivez l'avis de votre agent de santé ou de votre agent agricole pour votre propre cas.",
   },
 };

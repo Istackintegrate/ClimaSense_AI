@@ -4,7 +4,7 @@ import type { WeatherInput } from "../models/types";
 
 export const MAX_PLACE_LENGTH = 100;
 const UNITS = ["metric", "imperial"] as const;
-const LANGS = ["en", "ha"] as const;
+const LANGS = ["en", "ha", "fr"] as const;
 
 function build(raw: { q?: unknown; lat?: unknown; lon?: unknown; units?: unknown; lang?: unknown }): WeatherInput {
   const q = text(raw.q, "q", MAX_PLACE_LENGTH);

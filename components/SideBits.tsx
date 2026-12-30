@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../src/i18n/pick";
 
 import { useEffect, useState } from "react";
 import { msg } from "../src/i18n/messages";
@@ -112,7 +113,7 @@ export function ReportTools({ data, lang, label }: { data: WeatherReport; lang: 
     const u = new SpeechSynthesisUtterance(speechText(data, lang));
     const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang));
     if (voice) u.voice = voice;
-    u.lang = lang === "ha" ? "ha-NG" : "en-NG";
+    u.lang = tr(lang, "en-NG", "ha-NG", "fr-FR");
     setNote(lang === "ha" && !voice ? m.ui.noHausaVoice : null);
     u.onend = () => setSpeaking(false);
     u.onerror = () => setSpeaking(false);

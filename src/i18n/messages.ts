@@ -1,11 +1,12 @@
 import type { AirFacts, Card, HeatFacts, Lang } from "../models/types";
+import { fr } from "./messages.fr";
 import { durationText, time12 } from "./time";
 
 type V = Card["values"];
 type Units = { temp: string; speed: string; precip: string };
 type ReasonText = (v: V, u: Units, lang: Lang) => string;
 
-/** Every word the page and the reports show, in English and Hausa. Hausa wording should be reviewed by a native speaker. */
+/** Every word the page and the reports show, in English, Hausa and French. Hausa wording should be reviewed by a native speaker. */
 export interface Messages {
   langName: string;
   ui: Record<
@@ -387,18 +388,18 @@ const ha: Messages = {
     ].join(" "),
 };
 
-export const MESSAGES: Record<Lang, Messages> = { en, ha };
+export const MESSAGES: Record<Lang, Messages> = { en, ha, fr };
 
 export function msg(lang: Lang): Messages {
   return MESSAGES[lang] ?? en;
 }
 
 export function condition(text: string, lang: Lang): string {
-  return lang === "ha" ? (ha.conditions[text] ?? text) : text;
+  return lang === "en" ? text : (MESSAGES[lang].conditions[text] ?? text);
 }
 
 export function direction(code: string, lang: Lang): string {
-  return lang === "ha" ? (ha.compass[code] ?? code) : code;
+  return lang === "en" ? code : (MESSAGES[lang].compass[code] ?? code);
 }
 
 /** Card text for a language: title, the yes/take care/no verdict, and the reason. */
@@ -414,9 +415,9 @@ export function cardText(c: Card, lang: Lang, units: Units): { title: string; ve
 }
 
 export function windowsText(w: HeatFacts["saferWindows"], lang: Lang): string {
-  const joiner = lang === "ha" ? " da " : " and ";
-  const to = lang === "ha" ? " zuwa " : " to ";
-  const tomorrow = lang === "ha" ? "gobe " : "tomorrow ";
+  const joiner = lang === "ha" ? " da " : lang === "fr" ? " et " : " and ";
+  const to = lang === "ha" ? " zuwa " : lang === "fr" ? " à " : " to ";
+  const tomorrow = lang === "ha" ? "gobe " : lang === "fr" ? "demain " : "tomorrow ";
   return w.map((x) => `${x.day === "tomorrow" ? tomorrow : ""}${time12(x.from, lang)}${to}${time12(x.to, lang)}`).join(joiner);
 }
 

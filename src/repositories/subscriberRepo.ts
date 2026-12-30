@@ -66,6 +66,13 @@ export const MIGRATIONS: { id: string; statements: string[] }[] = [
       `CREATE INDEX IF NOT EXISTS subscribers_status_id_idx ON subscribers (status, id)`,
     ],
   },
+  {
+    id: "005_subscribers_fr",
+    statements: [
+      `ALTER TABLE subscribers DROP CONSTRAINT IF EXISTS subscribers_lang_check`,
+      `ALTER TABLE subscribers ADD CONSTRAINT subscribers_lang_check CHECK (lang IN ('en', 'ha', 'fr'))`,
+    ],
+  },
 ];
 
 const COLUMNS =
@@ -83,7 +90,7 @@ function rowToSubscriber(r: Record<string, unknown>): Subscriber {
     lon: Number(r.lon),
     timezone: String(r.timezone),
     units: r.units === "imperial" ? "imperial" : "metric",
-    lang: r.lang === "ha" ? "ha" : "en",
+    lang: r.lang === "ha" || r.lang === "fr" ? r.lang : "en",
     sendHour: Number(r.send_hour) as SendHour,
     confirmHash: r.confirm_hash === null || r.confirm_hash === undefined ? null : String(r.confirm_hash),
     confirmExpiresAt: asDate(r.confirm_expires_at),

@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../src/i18n/pick";
 
 import { useEffect, useState } from "react";
 import { SHARE_TEXT, shareErrorText } from "../src/i18n/share";
@@ -12,9 +13,9 @@ const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full
 
 function untilText(iso: string, lang: Lang): string {
   const d = new Date(iso);
-  const time = d.toLocaleTimeString(lang === "ha" ? "ha-NG" : "en-NG", { hour: "numeric", minute: "2-digit", hour12: true });
+  const time = d.toLocaleTimeString(tr(lang, "en-NG", "ha-NG", "fr-FR"), { hour: "numeric", minute: "2-digit", hour12: true });
   const sameDay = d.toDateString() === new Date().toDateString();
-  return sameDay ? time : `${d.toLocaleDateString(lang === "ha" ? "ha-NG" : "en-NG", { weekday: "short", day: "numeric", month: "short" })}, ${time}`;
+  return sameDay ? time : `${d.toLocaleDateString(tr(lang, "en-NG", "ha-NG", "fr-FR"), { weekday: "short", day: "numeric", month: "short" })}, ${time}`;
 }
 
 /**

@@ -1,3 +1,4 @@
+import { tr } from "../src/i18n/pick";
 import { condition, msg } from "../src/i18n/messages";
 import type { DayFact, Lang } from "../src/models/types";
 import { dayName, rd } from "../src/ui/format";
@@ -90,7 +91,7 @@ export function WeekTable({ days, lang }: { days: DayFact[]; lang: Lang }) {
               <span className={`inline-flex items-center justify-end gap-0.5 text-[.8rem] font-bold sm:mt-1 sm:justify-center ${today ? "text-white" : "text-[#1d4ed8]"}`}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3" fill="currentColor"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z" /></svg>
                 {d.rainChance ?? 0}%
-                <span className="sr-only"> {lang === "ha" ? "damar ruwa" : "chance of rain"}</span>
+                <span className="sr-only"> {tr(lang, "chance of rain", "damar ruwa", "risque de pluie")}</span>
               </span>
             </li>
           );

@@ -10,6 +10,11 @@ export function parts(hhmm: string, lang: Lang): { h: number; m: string; period:
     const period = h24 >= 5 && h24 < 12 ? "na safe" : h24 >= 12 && h24 < 16 ? "na rana" : h24 >= 16 && h24 < 19 ? "na yamma" : "na dare";
     return { h, m: ms, period };
   }
+  if (lang === "fr") {
+    // French on the 12-hour clock: "du matin", "de l'après-midi", "du soir".
+    const period = h24 < 12 ? "du matin" : h24 < 18 ? "de l'après-midi" : "du soir";
+    return { h, m: ms, period };
+  }
   return { h, m: ms, period: h24 < 12 ? "AM" : "PM" };
 }
 
@@ -29,5 +34,6 @@ export function durationText(totalMinutes: number, lang: Lang = "en"): string {
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
   if (lang === "ha") return h ? `awa ${h} da minti ${m}` : `minti ${m}`;
+  if (lang === "fr") return h ? `${h} h ${m} min` : `${m} min`;
   return h ? `${h}h ${m}m` : `${m}m`;
 }

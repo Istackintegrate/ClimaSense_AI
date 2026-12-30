@@ -4,6 +4,7 @@ import type { Lang, WeatherFacts } from "../models/types";
 const LANGUAGE_NOTE: Record<Lang, string> = {
   en: "",
   ha: " Write the whole report in Hausa, in plain words a Northern Nigerian reader uses. Write times like 6:12 na yamma (na safe, na rana, na yamma, na dare).",
+  fr: " Rédigez tout le rapport en français simple et clair. Écrivez les heures sur 12 heures, par exemple 6:12 du soir (du matin, de l'après-midi, du soir).",
 };
 import type { HttpDeps } from "./openMeteo";
 

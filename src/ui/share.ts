@@ -1,3 +1,4 @@
+import { tr } from "../i18n/pick";
 import { cardText, condition, msg, windowsText } from "../i18n/messages";
 import type { Lang, WeatherReport } from "../models/types";
 import { rd, shortPlace } from "./format";
@@ -42,9 +43,9 @@ export function speechText(d: WeatherReport, lang: Lang): string {
   // Read units as words so speech engines do not spell them out.
   return parts
     .join(" ")
-    .replace(/°C/g, lang === "ha" ? " digiri" : " degrees")
-    .replace(/°F/g, lang === "ha" ? " digiri F" : " degrees Fahrenheit")
-    .replace(/km\/h/g, lang === "ha" ? " kilomita a awa" : " kilometres per hour")
+    .replace(/°C/g, tr(lang, " degrees", " digiri", " degrés"))
+    .replace(/°F/g, tr(lang, " degrees Fahrenheit", " digiri F", " degrés Fahrenheit"))
+    .replace(/km\/h/g, tr(lang, " kilometres per hour", " kilomita a awa", " kilomètres par heure"))
     .replace(/µg\/m³/g, "");
 }
 

@@ -101,7 +101,43 @@ const ha: ShareText = {
   },
 };
 
-export const SHARE_TEXT: Record<Lang, ShareText> = { en, ha };
+const fr: ShareText = {
+  title: "Partager votre position",
+  intro: "Obtenez un code qu'un ami ou un proche peut saisir ici pour voir la météo là où vous êtes.",
+  nameLabel: "Votre nom",
+  namePlaceholder: "ex. Aïcha",
+  howLong: "Partager pendant",
+  hours: { 1: "1 heure", 24: "1 jour", 72: "3 jours" },
+  share: "Partager ma position",
+  needName: "Saisissez d'abord votre nom, pour qu'on sache à qui est cette position.",
+  sharing: "Recherche de votre position…",
+  yourCode: "Votre code de partage",
+  until: (t) => `Partagé jusqu'à ${t}`,
+  copyCode: "Copier le code",
+  copyLink: "Copier le lien",
+  maps: "Ouvrir dans Google Maps",
+  mapsNote: "La carte montre l'endroit exact qui a été partagé.",
+  copied: "Copié",
+  whatsapp: "Envoyer sur WhatsApp",
+  message: (name, code, link, map) => `${name ? `${name} a partagé` : "J'ai partagé"} une position sur ClimaSense. Ouvrez ${link} ou saisissez le code ${code} dans la recherche pour voir la météo là-bas. Carte : ${map}`,
+  stop: "Arrêter le partage",
+  privacy: "Votre position exacte est visible par toute personne qui a le code, jusqu'à la fin du délai ou jusqu'à ce que vous arrêtiez.",
+  openTitle: "Ouvrir une position partagée",
+  openLabel: "Code de partage",
+  open: "Ouvrir",
+  openHint: "Vous pouvez aussi saisir un code dans la recherche en haut.",
+  sharedBy: (name, place) => (place ? (name ? `${name} à ${place}` : `Position partagée : ${place}`) : name ? `Position de ${name}` : "Position partagée"),
+  errors: {
+    location: "Impossible d'obtenir votre position. Autorisez la localisation pour ce site et réessayez.",
+    notFound: "Ce code n'existe pas ou a expiré. Demandez-en un nouveau.",
+    badCode: "Un code de partage a 6 lettres et chiffres, comme KT4F7Q.",
+    tooMany: "Trop de partages pour le moment. Réessayez un peu plus tard.",
+    off: "Le partage de position n'est pas encore activé.",
+    other: "Un problème est survenu. Réessayez.",
+  },
+};
+
+export const SHARE_TEXT: Record<Lang, ShareText> = { en, ha, fr };
 
 export function shareErrorText(status: number, lang: Lang): string {
   const e = SHARE_TEXT[lang].errors;

@@ -1,3 +1,4 @@
+import { tr } from "../src/i18n/pick";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cardText, msg, windowsText } from "../src/i18n/messages";
@@ -122,7 +123,7 @@ export function Farm({ data, lang }: { data: WeatherReport; lang: Lang }) {
         ))}
       </ul>
       <p className="m-0 mt-2 text-[.85rem] text-ink2">{m.ui.farmNote}</p>
-      <MoreLink href="/farmers">{lang === "ha" ? "Jagororin ban ruwa, shuka da sola" : "Watering, planting and solar guides"}</MoreLink>
+      <MoreLink href="/farmers">{tr(lang, "Watering, planting and solar guides", "Jagororin ban ruwa, shuka da sola", "Guides arrosage, semis et solaire")}</MoreLink>
     </Panel>
   );
 }

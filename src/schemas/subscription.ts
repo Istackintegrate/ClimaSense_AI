@@ -25,7 +25,7 @@ export function parseSubscribe(body: unknown): SubscribeInput & { bot: boolean }
   if ((lat === undefined) !== (lon === undefined)) throw errors.validation('Give both "lat" and "lon", or neither.');
   if (q !== undefined && lat !== undefined) throw errors.validation('Give either "q" or "lat" and "lon", not both.');
   const units = oneOf(b.units, "units", ["metric", "imperial"] as const, "metric");
-  const lang = oneOf(b.lang, "lang", ["en", "ha"] as const, "en");
+  const lang = oneOf(b.lang, "lang", ["en", "ha", "fr"] as const, "en");
   const hourRaw = typeof b.sendHour === "string" ? Number(b.sendHour) : b.sendHour;
   if (hourRaw !== undefined && !SEND_HOURS.includes(hourRaw as SendHour)) throw errors.validation('"sendHour" must be 5, 6 or 7.');
   const sendHour = (hourRaw ?? 6) as SendHour;

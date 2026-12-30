@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../../src/i18n/pick";
 
 import { useEffect, useState } from "react";
 import { MONTHS_SHORT } from "../../src/content/calendars";
@@ -9,17 +10,17 @@ import { RegionNote } from "./RegionNote";
 type Row = { key: keyof ClimateMonth; label: Record<Lang, string>; color: string };
 
 const FARM: Row[] = [
-  { key: "growing", label: { en: "Warm enough to grow", ha: "Lokacin noma" }, color: "bg-[#15803d]" },
-  { key: "needsWater", label: { en: "Needs watering", ha: "Ana buƙatar ban ruwa" }, color: "bg-[#d9730d]" },
-  { key: "wet", label: { en: "Rainy months", ha: "Watannin ruwa" }, color: "bg-accent" },
-  { key: "frost", label: { en: "Frost", ha: "Ƙanƙara" }, color: "bg-[#7dd3fc]" },
-  { key: "heat", label: { en: "Very hot", ha: "Zafi sosai" }, color: "bg-[#dc2626]" },
+  { key: "growing", label: { en: "Warm enough to grow", ha: "Lokacin noma", fr: "Assez chaud pour cultiver" }, color: "bg-[#15803d]" },
+  { key: "needsWater", label: { en: "Needs watering", ha: "Ana buƙatar ban ruwa", fr: "Arrosage nécessaire" }, color: "bg-[#d9730d]" },
+  { key: "wet", label: { en: "Rainy months", ha: "Watannin ruwa", fr: "Mois pluvieux" }, color: "bg-accent" },
+  { key: "frost", label: { en: "Frost", ha: "Ƙanƙara", fr: "Gel" }, color: "bg-[#7dd3fc]" },
+  { key: "heat", label: { en: "Very hot", ha: "Zafi sosai", fr: "Très chaud" }, color: "bg-[#dc2626]" },
 ];
 const HEALTH: Row[] = [
-  { key: "cold", label: { en: "Cold", ha: "Sanyi" }, color: "bg-accent" },
-  { key: "heat", label: { en: "Heat", ha: "Zafi" }, color: "bg-[#dc2626]" },
-  { key: "mosquito", label: { en: "Mosquito season", ha: "Lokacin sauro" }, color: "bg-[#7c3aed]" },
-  { key: "wet", label: { en: "Rainy months", ha: "Watannin ruwa" }, color: "bg-[#0e7490]" },
+  { key: "cold", label: { en: "Cold", ha: "Sanyi", fr: "Froid" }, color: "bg-accent" },
+  { key: "heat", label: { en: "Heat", ha: "Zafi", fr: "Chaleur" }, color: "bg-[#dc2626]" },
+  { key: "mosquito", label: { en: "Mosquito season", ha: "Lokacin sauro", fr: "Saison des moustiques" }, color: "bg-[#7c3aed]" },
+  { key: "wet", label: { en: "Rainy months", ha: "Watannin ruwa", fr: "Mois pluvieux" }, color: "bg-[#0e7490]" },
 ];
 
 /** A typical year for any place, worked out from its last ten years of weather. */
@@ -46,7 +47,7 @@ export function ClimateCalendar({ lat, lon, place, lang, units, kind }: { lat: n
   const temp = (c: number) => Math.round(units === "imperial" ? (c * 9) / 5 + 32 : c);
   const rain = (mm: number) => (units === "imperial" ? (mm / 25.4).toFixed(1) : Math.round(mm));
   const maxRain = data ? Math.max(1, ...data.months.map((m) => m.rain)) : 1;
-  const title = lang === "ha" ? `Yanayin shekara a ${place}` : `The year in ${place}`;
+  const title = tr(lang, `The year in ${place}`, `Yanayin shekara a ${place}`, `L'année à ${place}`);
 
   return (
     <section aria-labelledby={`h-climate-${kind}`} className="rounded-3xl bg-panel p-5 sm:p-6">
@@ -54,7 +55,7 @@ export function ClimateCalendar({ lat, lon, place, lang, units, kind }: { lat: n
         {title}
       </h2>
       <p className="m-0 mb-4 text-[.88rem] text-ink2">
-        {data ? (lang === "ha" ? `Matsakaicin yanayi na shekarun ${data.years}.` : `Typical weather, averaged over ${data.years}.`) : lang === "ha" ? "Ana loda yanayin shekarun baya…" : "Loading the past ten years of weather…"}
+        {data ? tr(lang, `Typical weather, averaged over ${data.years}.`, `Matsakaicin yanayi na shekarun ${data.years}.`, `Météo habituelle, moyenne sur ${data.years}.`) : tr(lang, "Loading the past ten years of weather…", "Ana loda yanayin shekarun baya…", "Chargement des dix dernières années de météo…")}
       </p>
       {data && (
         <div className="relative overflow-x-auto">
@@ -72,7 +73,7 @@ export function ClimateCalendar({ lat, lon, place, lang, units, kind }: { lat: n
             <tbody>
               <tr className="border-t border-line">
                 <th scope="row" className="py-2 pr-2 text-left font-semibold leading-tight">
-                  {lang === "ha" ? "Ruwan sama" : "Rain"} ({units === "imperial" ? "in" : "mm"})
+                  {tr(lang, "Rain", "Ruwan sama", "Pluie")} ({units === "imperial" ? "in" : "mm"})
                 </th>
                 {data.months.map((m) => (
                   <td key={m.month} className={`h-14 px-px align-bottom ${m.month === now ? "bg-frost" : ""}`}>
@@ -83,7 +84,7 @@ export function ClimateCalendar({ lat, lon, place, lang, units, kind }: { lat: n
               </tr>
               <tr className="border-t border-line">
                 <th scope="row" className="py-2 pr-2 text-left font-semibold leading-tight">
-                  {lang === "ha" ? "Ɗumi" : "Temp"} ({units === "imperial" ? "°F" : "°C"})
+                  {tr(lang, "Temp", "Ɗumi", "Temp.")} ({units === "imperial" ? "°F" : "°C"})
                 </th>
                 {data.months.map((m) => (
                   <td key={m.month} className={`py-2 text-center text-[.72rem] font-bold ${m.month === now ? "bg-frost" : ""}`}>
@@ -108,9 +109,12 @@ export function ClimateCalendar({ lat, lon, place, lang, units, kind }: { lat: n
         </div>
       )}
       <p className="m-0 mt-3 text-[.82rem] text-ink2">
-        {lang === "ha"
-          ? "An lissafa daga yanayin shekaru 10 da suka wuce. Kowace shekara daban ce, don haka bi shawarwarin yau da ke sama."
-          : "Worked out from the last 10 years of weather. Every year differs, so follow today's live advice above."}
+        {tr(
+          lang,
+          "Worked out from the last 10 years of weather. Every year differs, so follow today's live advice above.",
+          "An lissafa daga yanayin shekaru 10 da suka wuce. Kowace shekara daban ce, don haka bi shawarwarin yau da ke sama.",
+          "Calculé à partir des 10 dernières années de météo. Chaque année est différente : suivez les conseils du jour ci-dessus.",
+        )}
       </p>
     </section>
   );

@@ -90,7 +90,7 @@ export function SiteHeader() {
 
           <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 md:ml-2">
             <Toggle<Units> label={m.ui.unitsLabel} value={units} onChange={setUnits} options={[{ v: "metric", text: "°C", name: m.ui.celsius }, { v: "imperial", text: "°F", name: m.ui.fahrenheit }]} />
-            <Toggle<Lang> label={m.ui.language} value={lang} onChange={setLang} options={[{ v: "en", text: "EN", name: "English", lang: "en" }, { v: "ha", text: "HA", name: "Hausa", lang: "ha" }]} />
+            <Toggle<Lang> label={m.ui.language} value={lang} onChange={setLang} options={[{ v: "en", text: "EN", name: "English", lang: "en" }, { v: "ha", text: "HA", name: "Hausa", lang: "ha" }, { v: "fr", text: "FR", name: "Français", lang: "fr" }]} />
           </div>
         </div>
 

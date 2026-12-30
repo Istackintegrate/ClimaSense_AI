@@ -141,7 +141,66 @@ const ha: HealthText = {
   allClear: "Babu haɗarin yanayi ga lafiya yanzu. Ci gaba da shan ruwa, ka ji daɗin yini.",
 };
 
-export const HEALTH_TEXT: Record<Lang, HealthText> = { en, ha };
+const fr: HealthText = {
+  title: "Santé et météo",
+  coldLevel: { cool: "Matinée fraîche", cold: "Froid : prudence", very_cold: "Très froid", severe: "Froid dangereux" },
+  coldest: (feels, time, day) => `Le ressenti descendra jusqu'à ${feels} à ${time} ${day === "today" ? "aujourd'hui" : "demain"}.`,
+  stayTitle: "Restez à l'intérieur si possible",
+  stay: {
+    cold: "Si vous êtes malade, âgé, si vous gardez un bébé ou si vous supportez mal le froid, restez à l'intérieur aux heures froides et couvrez-vous. Sortez seulement quand le soleil est levé et que l'air s'est réchauffé.",
+    heat: "Si vous êtes malade, âgé, enceinte ou si vous gardez de jeunes enfants, restez à l'intérieur, à l'ombre, aux heures les plus chaudes.",
+    air: "L'air est mauvais. Tout le monde devrait rester à l'intérieur autant que possible, surtout les personnes asthmatiques ou souffrant du cœur ou de la poitrine.",
+  },
+  groupsTitle: "Qui doit faire attention aujourd'hui",
+  group: {
+    ill: "Les personnes malades",
+    elderly: "Les personnes âgées",
+    children: "Les bébés et jeunes enfants",
+    breathing: "Les personnes asthmatiques ou souffrant de la poitrine",
+    sickle: "Les personnes drépanocytaires",
+    heart: "Les personnes cardiaques",
+    pregnant: "Les femmes enceintes",
+  },
+  reason: {
+    ill: { cold: "Le froid oblige le corps à travailler plus pour guérir. Restez au chaud et reposez-vous à l'intérieur.", cool: "Couvrez-vous bien tôt le matin.", heat: "La chaleur peut aggraver la maladie. Buvez de l'eau et reposez-vous à l'ombre." },
+    elderly: { cold: "Le corps âgé perd vite sa chaleur. Superposez les vêtements et gardez la pièce chaude.", cool: "Portez un pull ou un pagne dans la fraîcheur du matin.", heat: "Buvez souvent, même sans soif.", air: "La poussière fatigue les poumons. Restez à l'intérieur quand elle est forte." },
+    children: { cold: "Les bébés ne peuvent pas se réchauffer seuls. Habillez-les en couches avec bonnet et chaussettes.", cool: "Gardez les bébés couverts tôt le matin.", heat: "Donnez-leur souvent de l'eau et gardez-les à l'abri du soleil de midi.", air: "Gardez les enfants à l'intérieur quand la poussière est forte." },
+    breathing: { cold: "L'air froid peut déclencher une crise. Couvrez votre nez et votre bouche dehors.", air: "La poussière peut déclencher une crise. Restez à l'intérieur et gardez votre inhalateur à portée." },
+    sickle: { cold: "Le froid peut déclencher une crise. Restez au chaud et buvez beaucoup d'eau.", cool: "Restez au chaud et buvez de l'eau pendant la fraîcheur du matin.", heat: "Buvez beaucoup d'eau : la déshydratation peut déclencher une crise." },
+    heart: { cold: "Le froid fait travailler le cœur. Restez au chaud et évitez les gros efforts tôt le matin.", heat: "La chaleur fatigue le cœur. Reposez-vous à l'ombre et buvez de l'eau.", air: "L'air pollué fatigue le cœur. Limitez le temps passé dehors." },
+    pregnant: { heat: "Reposez-vous à l'ombre et buvez souvent.", air: "Limitez le temps dehors quand la poussière est forte." },
+  },
+  tipsTitle: "Conseil santé",
+  tipsListTitle: "Conseils santé pour cette météo",
+  tip: {
+    warm_layers: "Plusieurs couches fines tiennent plus chaud qu'une seule épaisse.",
+    warm_drinks: "Les boissons chaudes et les repas chauds aident le corps à rester au chaud.",
+    cover_head: "Couvrez la tête, les mains et les pieds : ce sont eux qui perdent la chaleur le plus vite.",
+    check_neighbours: "Prenez des nouvelles des voisins âgés et des personnes seules pendant les nuits froides.",
+    water_often: "Buvez de l'eau toute la journée, même sans soif.",
+    shade_midday: "Évitez le soleil entre midi et 16 h environ.",
+    light_clothes: "Des vêtements légers, amples et clairs aident à rester au frais.",
+    mask_dust: "Couvrez votre nez et votre bouche avec un masque ou un tissu dehors.",
+    close_windows: "Gardez les fenêtres fermées et couvrez l'eau et la nourriture contre la poussière.",
+    inhaler_ready: "Si vous utilisez un inhalateur, gardez-le sur vous aujourd'hui.",
+    dry_skin: "L'air sec gerce la peau et les lèvres. Utilisez du beurre de karité ou de la vaseline.",
+    nosebleed: "L'air sec peut faire saigner du nez. Buvez de l'eau ; un peu de vaseline dans le nez aide.",
+    eyes_dust: "La poussière irrite les yeux. Rincez-les à l'eau propre ; ne les frottez pas.",
+    fever_neck: "En saison sèche, une forte fièvre avec la nuque raide exige d'aller tout de suite au centre de santé.",
+    mosquito_net: "La pluie amène les moustiques. Dormez sous une moustiquaire imprégnée contre le paludisme.",
+    clean_water: "Faites bouillir ou traitez l'eau de boisson en saison des pluies contre le choléra et la typhoïde.",
+    see_health_worker: "Si vous vous sentez très mal, n'attendez pas que le temps change : consultez un agent de santé.",
+  },
+  pause: "Mettre en pause",
+  play: "Lancer les conseils",
+  next: "Conseil suivant",
+  previous: "Conseil précédent",
+  tipOf: (n, total) => `Conseil ${n} sur ${total}`,
+  note: "Conseils généraux selon la météo, pas un diagnostic. Pour tout souci de santé, consultez un agent de santé.",
+  allClear: "Aucun risque météo pour la santé en ce moment. Continuez à boire de l'eau et bonne journée.",
+};
+
+export const HEALTH_TEXT: Record<Lang, HealthText> = { en, ha, fr };
 
 /** One line per group: "People with sickle cell: Cold can trigger a crisis…". */
 export function groupLines(h: HealthFacts, lang: Lang): { id: HealthGroup; title: string; text: string }[] {

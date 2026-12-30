@@ -68,10 +68,11 @@ test("tool arguments: unknown fields, wrong shapes and bad values are rejected",
   bad(() => parseToolArguments({ location: "x".repeat(101) }), /at most/);
 });
 
-test("language: en is the default, ha is accepted, anything else is rejected", () => {
+test("language: en is the default, ha and fr are accepted, anything else is rejected", () => {
   assert.deepEqual(q("q=Kano&lang=ha"), { q: "Kano", units: "metric", lang: "ha" });
   assert.deepEqual(q("q=Kano&lang=en"), { q: "Kano", units: "metric" });
-  bad(() => q("lang=fr"), /one of: en, ha/);
+  assert.deepEqual(q("q=Kano&lang=fr"), { q: "Kano", units: "metric", lang: "fr" });
+  bad(() => q("lang=yo"), /one of: en, ha, fr/);
   assert.equal(parseToolArguments({ language: "ha" }).lang, "ha");
   bad(() => parseToolArguments({ language: "yo" }), /one of/);
 });

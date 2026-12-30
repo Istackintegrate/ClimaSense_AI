@@ -21,7 +21,7 @@ test("stats: counts active subscribers and distinct places only, never emails", 
   const j = (await r.json()) as Record<string, unknown>;
   assert.equal(j.activeSubscribers, 3, "the pending one is not counted");
   assert.equal(j.placesCovered, 2, "two Katsina addresses round to one place");
-  assert.deepEqual(j.languages, ["en", "ha"]);
+  assert.deepEqual(j.languages, ["en", "ha", "fr"]);
   assert.ok(!JSON.stringify(j).includes("@"));
 });
 

@@ -14,7 +14,7 @@ export async function handleStats(req: Request, c: Container): Promise<Response>
     const svc = await c.subscriptions().catch(() => null);
     const s = svc ? await svc.stats() : null;
     return jsonResponse(
-      { activeSubscribers: s?.active ?? null, placesCovered: s?.places ?? null, languages: ["en", "ha"], updatedAt: new Date().toISOString() },
+      { activeSubscribers: s?.active ?? null, placesCovered: s?.places ?? null, languages: ["en", "ha", "fr"], updatedAt: new Date().toISOString() },
       200,
       requestId,
       { ...headers, "cache-control": "public, s-maxage=600, stale-while-revalidate=600" },

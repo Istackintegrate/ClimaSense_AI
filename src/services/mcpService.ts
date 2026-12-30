@@ -31,7 +31,7 @@ const LOCATION_PROPS = {
   latitude: { type: "number", minimum: -90, maximum: 90, description: "Latitude (use with longitude instead of location)." },
   longitude: { type: "number", minimum: -180, maximum: 180, description: "Longitude (use with latitude instead of location)." },
   units: { type: "string", enum: ["metric", "imperial"], description: "metric = °C, km/h, mm (default). imperial = °F, mph, in." },
-  language: { type: "string", enum: ["en", "ha"], description: "Answer language: en = English (default), ha = Hausa." },
+  language: { type: "string", enum: ["en", "ha", "fr"], description: "Answer language: en = English (default), ha = Hausa, fr = French." },
 };
 
 export const TOOLS = [

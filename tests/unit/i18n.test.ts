@@ -64,3 +64,17 @@ test("sign-up form text exists in both languages", () => {
   assert.deepEqual(Object.keys(SUBSCRIBE_TEXT.ha).sort(), Object.keys(SUBSCRIBE_TEXT.en).sort());
   assert.match(SUBSCRIBE_TEXT.ha.intro("Katsina"), /Katsina/);
 });
+
+test("French has every English message, card reason, condition and direction", () => {
+  const { en, fr } = MESSAGES;
+  for (const k of Object.keys(en.ui)) assert.ok((fr.ui as Record<string, string>)[k], `ui.${k}`);
+  for (const [id, def] of Object.entries(en.cards)) {
+    for (const reason of Object.keys(def.reasons)) assert.ok(fr.cards[id as keyof typeof fr.cards].reasons[reason], `${id}.${reason}`);
+  }
+  for (let code = 0; code < 100; code++) assert.ok(fr.conditions[describe(code)], `condition ${describe(code)}`);
+  for (const d of ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]) assert.ok(fr.compass[d]);
+  assert.equal(fr.weekdays.length, 7);
+  assert.equal(fr.months.length, 12);
+  assert.equal(time12("06:05", "fr"), "6:05 du matin");
+  assert.equal(time12("18:12", "fr"), "6:12 du soir");
+});

@@ -1,5 +1,5 @@
 export type Units = "metric" | "imperial";
-export type Lang = "en" | "ha";
+export type Lang = "en" | "ha" | "fr";
 
 export interface Place {
   name: string;

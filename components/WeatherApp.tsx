@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../src/i18n/pick";
 
 import { ShareLocation } from "./ShareLocation";
 import { SHARE_TEXT, shareErrorText } from "../src/i18n/share";
@@ -216,7 +217,7 @@ export function WeatherApp() {
   // Keep the address bar, tab title, page language and phone toolbar colour in step with the screen.
   useEffect(() => {
     if (!data) return;
-    document.title = `${rd(data.now.temp)}${data.units.temp} ${lang === "ha" ? "a" : "in"} ${shortPlace(currentLabel)} | ClimaSense`;
+    document.title = `${rd(data.now.temp)}${data.units.temp} ${tr(lang, "in", "a", "à")} ${shortPlace(currentLabel)} | ClimaSense`;
     try {
       window.history.replaceState(null, "", toHash(query, units, lang) || window.location.pathname);
     } catch {
@@ -274,7 +275,7 @@ export function WeatherApp() {
       (p) => {
         const q = { lat: p.coords.latitude.toFixed(4), lon: p.coords.longitude.toFixed(4) };
         setQuery(q);
-        setLabel(lang === "ha" ? "Wurina" : "Your location");
+        setLabel(tr(lang, "Your location", "Wurina", "Ma position"));
         void load(q, units, lang);
       },
       () => setNotice("locationFail"),

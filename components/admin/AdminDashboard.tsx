@@ -19,7 +19,7 @@ interface Sub {
   email: string;
   status: "pending" | "active";
   place: string;
-  lang: "en" | "ha";
+  lang: "en" | "ha" | "fr";
   sendHour: number;
   createdAt: string;
   confirmedAt: string | null;
@@ -242,7 +242,7 @@ export function AdminDashboard() {
                     </span>
                   </div>
                   <p className="m-0 mt-1 text-[.85rem] text-ink2">
-                    {x.place}, {x.lang === "ha" ? "Hausa" : "English"}, at {x.sendHour}:00 AM
+                    {x.place}, {x.lang === "ha" ? "Hausa" : x.lang === "fr" ? "French" : "English"}, at {x.sendHour}:00 AM
                   </p>
                   <p className="m-0 mt-0.5 text-[.8rem] text-ink2">
                     Signed up {shortDate(x.createdAt)}

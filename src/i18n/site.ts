@@ -19,4 +19,13 @@ export const SITE_TEXT: Record<Lang, { home: string; farmers: string; health: st
     footer: "An gina a Katsina ta Istack Integrated Solutions.",
     sources: "Bayanai: Open-Meteo (CC BY 4.0), samfuran yanayi na ECMWF da na ƙasashe, ingancin iska na CAMS.",
   },
+  fr: {
+    home: "Météo",
+    farmers: "Agriculteurs",
+    health: "Santé",
+    menu: "Menu principal",
+    tagline: "Informations climat, agriculture et santé pour partout dans le monde : cherchez n'importe quel lieu pour voir sa météo et des conseils",
+    footer: "Conçu à Katsina par Istack Integrated Solutions.",
+    sources: "Données : Open-Meteo (CC BY 4.0), modèles météo de l'ECMWF et nationaux, qualité de l'air CAMS.",
+  },
 };

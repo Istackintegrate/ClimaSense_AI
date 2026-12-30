@@ -61,7 +61,7 @@ export function fromHash(hash: string): { query: Query | null; units: Units | nu
   const u = p.get("u");
   const units: Units | null = u === "imperial" || u === "metric" ? u : null;
   const l = p.get("l");
-  const lang: Lang | null = l === "ha" || l === "en" ? l : null;
+  const lang: Lang | null = l === "ha" || l === "en" || l === "fr" ? l : null;
   const q = p.get("q");
   if (q) return { query: { q: q.slice(0, MAX_PLACE_LENGTH) }, units, lang };
   const lat = p.get("lat");

@@ -101,7 +101,7 @@ test("health: group lines combine every reason, in both languages, with no gaps"
   const f = forecast({ apparent_temperature: 22 });
   feels(f, 24 + 3, 24 + 5, 7);
   const h = healthFacts(f, "metric", airFacts(rawAir({ us_aqi: 160, dust: 200 })), heatFacts(f, "metric"), KATSINA);
-  for (const lang of ["en", "ha"] as const) {
+  for (const lang of ["en", "ha", "fr"] as const) {
     for (const g of groupLines(h, lang)) assert.ok(g.text.length > 10, `${lang} ${g.id}`);
   }
   const breathing = groupLines(h, "en").find((g) => g.id === "breathing")!;
@@ -114,4 +114,12 @@ test("health text: Hausa has every key English has", () => {
   assert.deepEqual(Object.keys(ha.group).sort(), Object.keys(en.group).sort());
   for (const g of Object.keys(en.reason) as HealthGroup[]) assert.deepEqual(Object.keys(ha.reason[g]).sort(), Object.keys(en.reason[g]).sort(), g);
   assert.deepEqual(Object.keys(ha.stay).sort(), Object.keys(en.stay).sort());
+});
+
+test("health text: French has every key English has", () => {
+  const { en, fr } = HEALTH_TEXT;
+  assert.deepEqual(Object.keys(fr.tip).sort(), Object.keys(en.tip).sort());
+  assert.deepEqual(Object.keys(fr.group).sort(), Object.keys(en.group).sort());
+  for (const g of Object.keys(en.reason) as HealthGroup[]) assert.deepEqual(Object.keys(fr.reason[g]).sort(), Object.keys(en.reason[g]).sort(), g);
+  assert.deepEqual(Object.keys(fr.stay).sort(), Object.keys(en.stay).sort());
 });

@@ -40,6 +40,20 @@ const T = {
     goodMorning: (place: string, day: string) => `Barka da safiya. Ga yanayin ${place}, ${day}.`,
     farm: "Don manoma",
   },
+  fr: {
+    confirmSubject: "Confirmez votre météo du matin ClimaSense",
+    confirmIntro: (place: string, at: string) => `Touchez le bouton pour recevoir la météo de ${place} par e-mail chaque matin vers ${at}.`,
+    confirmButton: "Confirmer mon abonnement",
+    confirmIgnore: "Si vous n'avez rien demandé, ignorez cet e-mail : rien ne sera envoyé. Le lien est valable 48 heures.",
+    alreadySubject: "Vous recevez déjà la météo du matin ClimaSense",
+    alreadyBody: (place: string) => `Cette adresse reçoit déjà la météo du matin pour ${place}. Pour changer de lieu ou d'heure, désabonnez-vous ci-dessous puis réinscrivez-vous.`,
+    unsubscribe: "Se désabonner",
+    openSite: "Ouvrir ClimaSense",
+    footer: "Vous recevez ceci car vous vous êtes inscrit sur ClimaSense. Météo fournie par Open-Meteo.",
+    morningSubject: (place: string, t: string, cond: string, alert: string | null) => `${place} : ${t}, ${cond}${alert ? ` · ${alert}` : ""}`,
+    goodMorning: (place: string, day: string) => `Bonjour. Voici la météo pour ${place}, ${day}.`,
+    farm: "Pour les agriculteurs",
+  },
 } as const;
 
 function layout(lang: Lang, inner: string, foot: string): string {

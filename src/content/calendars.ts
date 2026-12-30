@@ -12,12 +12,12 @@ export interface CropRow {
 
 /** Typical rain-fed calendar for the Sudan savanna around Katsina. Exact dates move with the start of the rains. */
 export const CROPS: CropRow[] = [
-  { id: "millet", name: { en: "Millet", ha: "Gero" }, months: ["", "", "", "", "", "p", "g", "g", "h", "h", "", ""] },
-  { id: "sorghum", name: { en: "Sorghum", ha: "Dawa" }, months: ["", "", "", "", "", "p", "p", "g", "g", "h", "h", ""] },
-  { id: "maize", name: { en: "Maize", ha: "Masara" }, months: ["", "", "", "", "", "p", "g", "g", "h", "", "", ""] },
-  { id: "cowpea", name: { en: "Cowpea", ha: "Wake" }, months: ["", "", "", "", "", "", "p", "p", "g", "h", "", ""] },
-  { id: "groundnut", name: { en: "Groundnut", ha: "Gyaɗa" }, months: ["", "", "", "", "", "p", "p", "g", "h", "h", "", ""] },
-  { id: "vegetables", name: { en: "Dry-season vegetables (irrigated)", ha: "Kayan lambu na rani (ban ruwa)" }, months: ["h", "h", "h", "", "", "", "", "", "", "p", "p", "g"] },
+  { id: "millet", name: { en: "Millet", ha: "Gero", fr: "Mil" }, months: ["", "", "", "", "", "p", "g", "g", "h", "h", "", ""] },
+  { id: "sorghum", name: { en: "Sorghum", ha: "Dawa", fr: "Sorgho" }, months: ["", "", "", "", "", "p", "p", "g", "g", "h", "h", ""] },
+  { id: "maize", name: { en: "Maize", ha: "Masara", fr: "Maïs" }, months: ["", "", "", "", "", "p", "g", "g", "h", "", "", ""] },
+  { id: "cowpea", name: { en: "Cowpea", ha: "Wake", fr: "Niébé" }, months: ["", "", "", "", "", "", "p", "p", "g", "h", "", ""] },
+  { id: "groundnut", name: { en: "Groundnut", ha: "Gyaɗa", fr: "Arachide" }, months: ["", "", "", "", "", "p", "p", "g", "h", "h", "", ""] },
+  { id: "vegetables", name: { en: "Dry-season vegetables (irrigated)", ha: "Kayan lambu na rani (ban ruwa)", fr: "Maraîchage de saison sèche (irrigué)" }, months: ["h", "h", "h", "", "", "", "", "", "", "p", "p", "g"] },
 ];
 
 export interface RiskRow {
@@ -28,17 +28,18 @@ export interface RiskRow {
 
 /** Typical yearly pattern of weather-related health risks in Northern Nigeria. */
 export const HEALTH_RISKS: RiskRow[] = [
-  { id: "cold", name: { en: "Cold nights", ha: "Dararen sanyi" }, months: [2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2] },
-  { id: "dust", name: { en: "Harmattan dust", ha: "Ƙurar hunturu" }, months: [2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2] },
-  { id: "meningitis", name: { en: "Meningitis season", ha: "Lokacin sanƙarau" }, months: [1, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 1] },
-  { id: "heat", name: { en: "Heat stress", ha: "Zafi mai tsanani" }, months: [0, 0, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0] },
-  { id: "malaria", name: { en: "Malaria", ha: "Zazzaɓin cizon sauro" }, months: [0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 1, 0] },
-  { id: "cholera", name: { en: "Cholera and floods", ha: "Kwalara da ambaliya" }, months: [0, 0, 0, 0, 0, 1, 2, 2, 2, 1, 0, 0] },
+  { id: "cold", name: { en: "Cold nights", ha: "Dararen sanyi", fr: "Nuits froides" }, months: [2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2] },
+  { id: "dust", name: { en: "Harmattan dust", ha: "Ƙurar hunturu", fr: "Poussière d'harmattan" }, months: [2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2] },
+  { id: "meningitis", name: { en: "Meningitis season", ha: "Lokacin sanƙarau", fr: "Saison de la méningite" }, months: [1, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 1] },
+  { id: "heat", name: { en: "Heat stress", ha: "Zafi mai tsanani", fr: "Coups de chaleur" }, months: [0, 0, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0] },
+  { id: "malaria", name: { en: "Malaria", ha: "Zazzaɓin cizon sauro", fr: "Paludisme" }, months: [0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 1, 0] },
+  { id: "cholera", name: { en: "Cholera and floods", ha: "Kwalara da ambaliya", fr: "Choléra et inondations" }, months: [0, 0, 0, 0, 0, 1, 2, 2, 2, 1, 0, 0] },
 ];
 
 export const MONTHS_SHORT: Record<Lang, string[]> = {
   en: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
   ha: ["J", "F", "M", "A", "M", "Y", "Y", "A", "S", "O", "N", "D"],
+  fr: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
 };
 
 /** Good practice for the time of year, from standard extension advice. */
@@ -85,6 +86,28 @@ export const FARM_PRACTICE: Record<Lang, Record<"harmattan" | "preseason" | "rai
       "Shanya hatsi sosai a kan tabarma mai tsabta, ba a ƙasa ba, don hana gurɓatar aflatoxin.",
       "Ajiye hatsi a buhunan da ba sa shiga iska bayan ya bushe sosai.",
       "Bar sauran kara a gona don kare ƙasa a lokacin rani.",
+    ],
+  },
+  fr: {
+    harmattan: [
+      "Arrosez les cultures de saison sèche tôt le matin ou en fin d'après-midi pour perdre moins d'eau au vent sec.",
+      "Couvrez le sol de paille ou de résidus de culture (paillage) pour garder l'humidité.",
+      "Gardez les grains au sec dans des sacs hermétiques pour éviter les charançons.",
+    ],
+    preseason: [
+      "Défrichez et préparez la terre, et épandez la fumure avant les pluies.",
+      "Achetez tôt des semences certifiées, et choisissez des variétés précoces si les pluies sont souvent courtes.",
+      "Réparez les diguettes et les billons pour que les premières pluies s'infiltrent au lieu de ruisseler.",
+    ],
+    rains: [
+      "Semez après environ 20 mm de pluie qui ont mouillé le sol, pas après la première averse.",
+      "Désherbez tôt : les 2 à 3 premières semaines après le semis comptent le plus.",
+      "Vérifiez chaque semaine les feuilles de maïs contre la chenille légionnaire, et demandez à votre agent agricole avant de traiter.",
+    ],
+    harvest: [
+      "Séchez bien les grains sur une bâche propre, pas sur le sol nu, pour éviter les moisissures à aflatoxine.",
+      "Stockez les grains dans des sacs hermétiques une fois bien secs.",
+      "Laissez les résidus de culture au champ pour protéger le sol pendant la saison sèche.",
     ],
   },
 };
